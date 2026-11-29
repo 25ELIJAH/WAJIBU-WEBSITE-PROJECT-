@@ -8,6 +8,16 @@ export const dynamic = "force-dynamic";
 
 const LABEL: Record<string, string> = { NEW: "New", IN_PROGRESS: "In progress", CLOSED: "Closed" };
 
+/** A person's name and a mailto link, or a plain note when the organisation has no login yet. */
+function Contact({ person }: { person?: { name: string; email: string } }) {
+  if (!person) return <span className="pt-hint">No administrator assigned</span>;
+  return (
+    <>
+      {person.name} &ndash; <a href={`mailto:${person.email}`} style={{ textDecoration: "underline" }}>{person.email}</a>
+    </>
+  );
+}
+
 export default async function ConnectionsPage({ searchParams }: { searchParams: Promise<{ status?: string; msg?: string }> }) {
   await requireUser("ADMIN");
   const { status, msg } = await searchParams;
@@ -15,7 +25,10 @@ export default async function ConnectionsPage({ searchParams }: { searchParams: 
 
   const rows = await db.connection.findMany({
     where: filter ? { status: filter } : {},
-    include: { company: true, charity: { include: { organisation: true } } },
+    include: {
+      company: { include: { company: true, users: { select: { name: true, email: true }, orderBy: { createdAt: "asc" }, take: 1 } } },
+      charity: { include: { organisation: { include: { users: { select: { name: true, email: true }, orderBy: { createdAt: "asc" }, take: 1 } } } } },
+    },
     orderBy: { createdAt: "desc" },
     take: 200,
   });
@@ -51,6 +64,21 @@ export default async function ConnectionsPage({ searchParams }: { searchParams: 
                 {r.company.country} → {r.charity.organisation.country} · requested {r.createdAt.toLocaleString("en-GB")}
               </p>
               {r.note && <p style={{ margin: "0 0 12px", fontSize: 14 }}><strong>Company note:</strong> {r.note}</p>}
+              <dl className="pt-dl" style={{ margin: "0 0 14px" }}>
+                <dt>Company contact</dt>
+                <dd><Contact person={r.company.users[0]} /></dd>
+                <dt>Charity contact</dt>
+                <dd><Contact person={r.charity.organisation.users[0]} /></dd>
+                {(r.company.company?.industry || r.company.company?.values) && (
+                  <>
+                    <dt>Company priorities</dt>
+                    <dd style={{ whiteSpace: "pre-line" }}>
+                      {r.company.company?.industry && <strong>{r.company.company.industry}. </strong>}
+                      {r.company.company?.values}
+                    </dd>
+                  </>
+                )}
+              </dl>
               <form action={updateConnection} className="pt-form">
                 <input type="hidden" name="connectionId" value={r.id} />
                 <div className="pt-grid cols2">
