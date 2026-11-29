@@ -68,7 +68,7 @@ Photos are stored in the database, so no separate file storage is needed.
 
 ## Demo data and monitoring
 
-- **Demo data** – `npm run db:demo` fills a local database with six clearly-labelled "(Demo)" charities, two companies and a little
+- **Demo data** – `npm run db:demo` fills a local database with six clearly-labelled "(Demo)" charities, two companies, a demo staff login (admin@demo.wajibu.test) and a little
   activity, and prints their sign-in details once, so you can show stakeholders a populated portal. Remove it all with
   `npm run db:demo:clean`. It refuses to run against a PostgreSQL / production database unless `ALLOW_DEMO=1` is set.
 - **Uptime check** – `GET /api/health` returns `{"status":"ok"}` (or 503 if the database is unreachable) and reveals nothing else.

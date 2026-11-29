@@ -33,6 +33,14 @@ export default async function PortalHome({ searchParams }: { searchParams: Promi
       include: { organisation: true, photos: { orderBy: { sort: "asc" } } },
     });
     if (!charity) return <main className="pt-main" id="main"><div className="pt-empty">Your profile is being prepared by WAJIBU.</div></main>;
+    const since30 = new Date(Date.now() - 30 * 24 * 60 * 60 * 1000);
+    // counts only, never which company: companies stay private to WAJIBU
+    const [viewers, shortlists] = charity.published
+      ? await Promise.all([
+          db.profileView.findMany({ where: { charityId: charity.id, createdAt: { gte: since30 } }, select: { companyId: true }, distinct: ["companyId"] }),
+          db.shortlist.count({ where: { charityId: charity.id, createdAt: { gte: since30 } } }),
+        ])
+      : [[], 0];
     return (
       <main className="pt-main" id="main">
         {pw && <div className="pt-msg ok">Your password has been updated.</div>}
@@ -40,6 +48,17 @@ export default async function PortalHome({ searchParams }: { searchParams: Promi
           {!charity.published && (
             <div className="pt-msg info">
               Your profile is not yet visible to companies. WAJIBU will publish it once it has been reviewed.
+            </div>
+          )}
+          {charity.published && (
+            <div className="pt-card" style={{ marginBottom: 20 }}>
+              <h3 style={{ fontSize: 18 }}>Interest in the last 30 days</h3>
+              <p style={{ margin: "8px 0 0", fontSize: 15 }}>
+                {viewers.length === 0 && shortlists === 0
+                  ? "No companies have looked at your profile yet. WAJIBU will tell you as soon as one does."
+                  : <>{viewers.length} {viewers.length === 1 ? "company has" : "companies have"} viewed your profile and {shortlists} {shortlists === 1 ? "has" : "have"} shortlisted it.</>}
+              </p>
+              <p className="pt-hint" style={{ marginTop: 6 }}>Counts only &ndash; company names stay private. WAJIBU introduces you when a company asks to connect.</p>
             </div>
           )}
           <p className="pt-hint" style={{ marginBottom: 20 }}>
@@ -186,8 +205,8 @@ export default async function PortalHome({ searchParams }: { searchParams: Promi
                 <input id="note" name="note" maxLength={1000} placeholder="e.g. interested in a long-term partnership" />
               </div>
               <div className="pt-row">
-                <button type="submit" formAction={requestConnection} formMethod="post" className="pt-btn">Connect me via WAJIBU</button>
-                <button type="submit" formAction={removeFromShortlist} formMethod="post" className="pt-btn ghost" style={{ color: "#fff", borderColor: "#fff" }}>Remove selected</button>
+                <button type="submit" formAction={requestConnection} className="pt-btn">Connect me via WAJIBU</button>
+                <button type="submit" formAction={removeFromShortlist} className="pt-btn ghost" style={{ color: "#fff", borderColor: "#fff" }}>Remove selected</button>
               </div>
             </div>
           </div>
@@ -200,21 +219,28 @@ export default async function PortalHome({ searchParams }: { searchParams: Promi
           {connections.length === 0 ? (
             <div className="pt-empty">No requests yet.</div>
           ) : (
-            <div className="pt-tablewrap">
-              <table className="pt-table">
-                <thead><tr><th>Charity</th><th>Requested</th><th>Status</th></tr></thead>
-                <tbody>
-                  {connections.map((c) => (
-                    <tr key={c.id}>
-                      <td>{c.charity.organisation.name}</td>
-                      <td>{c.createdAt.toLocaleDateString("en-GB")}</td>
-                      <td><span className={`pt-pill ${c.status === "NEW" ? "new" : c.status === "CLOSED" ? "" : "ok"}`}>
-                        {c.status === "NEW" ? "Received" : c.status === "IN_PROGRESS" ? "WAJIBU in contact" : "Closed"}
-                      </span></td>
-                    </tr>
-                  ))}
-                </tbody>
-              </table>
+            <div className="pt-grid">
+              {connections.map((c) => {
+                const step = c.status === "NEW" ? 1 : c.status === "IN_PROGRESS" ? 2 : 3;
+                const steps = [
+                  { label: "Received", date: c.createdAt },
+                  { label: "WAJIBU in contact", date: step >= 2 ? c.updatedAt : null },
+                  { label: "Closed", date: step === 3 ? c.updatedAt : null },
+                ];
+                return (
+                  <div key={c.id} className="pt-card" style={{ padding: 16 }}>
+                    <strong>{c.charity.organisation.name}</strong>
+                    <ol className="pt-steps" aria-label={`Progress of your request to ${c.charity.organisation.name}`}>
+                      {steps.map((s, i) => (
+                        <li key={s.label} className={i + 1 < step ? "done" : i + 1 === step ? "now" : ""} aria-current={i + 1 === step ? "step" : undefined}>
+                          <span>{s.label}</span>
+                          {s.date && <small>{s.date.toLocaleDateString("en-GB")}</small>}
+                        </li>
+                      ))}
+                    </ol>
+                  </div>
+                );
+              })}
             </div>
           )}
         </section>
