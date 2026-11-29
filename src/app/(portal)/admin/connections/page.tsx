@@ -1,6 +1,9 @@
 import Link from "next/link";
 import { db } from "@/lib/portal/db";
 import { requireUser } from "@/lib/portal/session";
+import { parseSectors } from "@/lib/portal/constants";
+import { getSectorLabels } from "@/lib/portal/sectors";
+import { suggest } from "@/lib/portal/matching";
 import { updateConnection } from "../actions";
 
 export const metadata = { title: "Connections" };
@@ -32,6 +35,27 @@ export default async function ConnectionsPage({ searchParams }: { searchParams: 
     orderBy: { createdAt: "desc" },
     take: 200,
   });
+
+  // Other charities that fit each open request, from the company's own priorities (same matching as its dashboard)
+  const labels = await getSectorLabels();
+  const open = rows.filter((r) => r.status !== "CLOSED");
+  const [pool, existing] = open.length
+    ? await Promise.all([
+        db.charityProfile.findMany({
+          where: { published: true, organisation: { status: "APPROVED" } },
+          include: { organisation: true },
+          orderBy: [{ featured: "desc" }, { complianceLevel: "desc" }, { organisation: { name: "asc" } }],
+        }),
+        db.connection.findMany({ where: { companyId: { in: open.map((r) => r.companyId) } }, select: { companyId: true, charityId: true } }),
+      ])
+    : [[], []];
+  const candidates = pool.map((c) => ({ id: c.id, name: c.organisation.name, text: `${c.organisation.name} ${c.summary}`, sectorLabels: parseSectors(c.sectors).map((k) => labels[k] ?? k) }));
+  const nameById = new Map(candidates.map((c) => [c.id, c.name]));
+  const alsoFits = (r: (typeof rows)[number]) => {
+    const text = r.company.company?.values?.trim() || r.company.company?.industry || "";
+    const taken = new Set(existing.filter((e) => e.companyId === r.companyId).map((e) => e.charityId));
+    return suggest(text, candidates.filter((c) => !taken.has(c.id)), 3);
+  };
 
   return (
     <main className="pt-main" id="main">
@@ -78,6 +102,23 @@ export default async function ConnectionsPage({ searchParams }: { searchParams: 
                     </dd>
                   </>
                 )}
+                {r.status !== "CLOSED" && (() => {
+                  const more = alsoFits(r);
+                  return more.length > 0 ? (
+                    <>
+                      <dt>Also fits this company</dt>
+                      <dd>
+                        {more.map((m, i) => (
+                          <span key={m.id}>
+                            {i > 0 && <br />}
+                            <Link href={`/portal/charity/${m.id}`} style={{ textDecoration: "underline" }}>{nameById.get(m.id)}</Link>
+                            <span className="pt-hint"> &ndash; {m.because.join(", ")}</span>
+                          </span>
+                        ))}
+                      </dd>
+                    </>
+                  ) : null;
+                })()}
               </dl>
               <form action={updateConnection} className="pt-form">
                 <input type="hidden" name="connectionId" value={r.id} />
