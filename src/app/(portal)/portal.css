@@ -1,7 +1,7 @@
 /* WAJIBU portal – uses the same palette, fonts and component language as the public site. */
 .pt {
   --gd: #0A3D2A; --gdp: #072B1E; --gold: #D4A017; --golds: #E5C46A; --cream: #F8F5F0;
-  --char: #1A2521; --gray: #7B8580; --line: rgba(10, 61, 42, 0.12);
+  --char: #1A2521; --gray: #5E6964; --gold-text: #8A6508; --line: rgba(10, 61, 42, 0.12);
   --serif: 'Cormorant Garamond', Georgia, serif; --sans: 'Inter', system-ui, sans-serif;
   font-family: var(--sans); color: var(--char); background: var(--cream);
   min-height: 100vh; display: flex; flex-direction: column; -webkit-font-smoothing: antialiased;
@@ -26,7 +26,7 @@
 /* layout */
 .pt-main { flex: 1; width: 100%; max-width: 1200px; margin: 0 auto; padding: 40px 5% 72px; }
 .pt-main.narrow { max-width: 560px; }
-.pt-eyebrow { font-size: 11px; letter-spacing: 3px; text-transform: uppercase; color: var(--gold); font-weight: 600; margin-bottom: 10px; display: flex; align-items: center; gap: 12px; }
+.pt-eyebrow { font-size: 11px; letter-spacing: 3px; text-transform: uppercase; color: var(--gold-text); font-weight: 600; margin-bottom: 10px; display: flex; align-items: center; gap: 12px; }
 .pt-eyebrow::before { content: ''; width: 28px; height: 1px; background: var(--gold); }
 .pt-title { font-size: clamp(32px, 4vw, 48px); margin-bottom: 10px; }
 .pt-sub { color: var(--gray); font-size: 15px; line-height: 1.7; max-width: 640px; margin-bottom: 28px; }
@@ -38,7 +38,7 @@
 .pt-card h3 { font-size: 22px; margin-bottom: 8px; }
 .pt-card + .pt-card { margin-top: 20px; }
 .pt-grid > .pt-card + .pt-card { margin-top: 0; }
-.pt-stat { font-family: var(--serif); font-size: 44px; font-weight: 700; color: var(--gold); line-height: 1; }
+.pt-stat { font-family: var(--serif); font-size: 44px; font-weight: 700; color: var(--gold-text); line-height: 1; }
 .pt-stat-l { font-size: 12px; letter-spacing: 1px; text-transform: uppercase; color: var(--gray); margin-top: 8px; }
 
 /* directory */
@@ -148,3 +148,10 @@
 .pt-steps li.done { border-top-color: var(--gd); color: var(--gd); }
 .pt-steps li.now { border-top-color: var(--gold); color: var(--gd); font-weight: 700; }
 .pt-steps small { font-size: 11px; font-weight: 400; color: var(--gray); }
+
+/* text for screen readers only */
+.pt-sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+/* respect "reduce motion" */
+@media (prefers-reduced-motion: reduce) {
+  .pt *, .pt *::before, .pt *::after { transition: none !important; animation: none !important; scroll-behavior: auto !important; }
+}

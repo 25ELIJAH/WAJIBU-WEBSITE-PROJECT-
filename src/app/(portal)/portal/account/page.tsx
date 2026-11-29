@@ -2,7 +2,7 @@ import { requireUserAllowPasswordChange } from "@/lib/portal/session";
 import { db } from "@/lib/portal/db";
 import { companyCompleteness } from "@/lib/portal/readiness";
 import Meter from "../../Meter";
-import { changePassword } from "../../auth-actions";
+import { changePassword, signOutEverywhere } from "../../auth-actions";
 import { requestDeletion, updateCompanyProfile } from "../actions";
 
 export const metadata = { title: "Account" };
@@ -55,6 +55,16 @@ export default async function AccountPage({ searchParams }: { searchParams: Prom
         </div>
         <button type="submit" className="pt-btn">Update password</button>
       </form>
+
+      {!forced && (
+        <section className="pt-card" style={{ marginTop: 20 }} aria-labelledby="sess">
+          <h3 id="sess">Where you are signed in</h3>
+          <p className="pt-hint" style={{ margin: "8px 0 14px" }}>
+            Used a shared computer, or lost a device? This signs you out everywhere, including here. Sign-ins last 8 hours.
+          </p>
+          <form action={signOutEverywhere}><button type="submit" className="pt-btn small ghost">Sign out on all devices</button></form>
+        </section>
+      )}
 
       {user.role === "COMPANY" && !forced && (
         <section className="pt-card" style={{ marginTop: 20 }} aria-labelledby="prof">
