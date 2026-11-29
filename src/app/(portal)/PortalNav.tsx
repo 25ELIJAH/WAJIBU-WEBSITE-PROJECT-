@@ -3,7 +3,7 @@
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 
-export default function PortalNav({ links }: { links: { href: string; label: string; exact?: boolean }[] }) {
+export default function PortalNav({ links }: { links: { href: string; label: string; exact?: boolean; badge?: number }[] }) {
   const path = usePathname();
   return (
     <>
@@ -12,6 +12,7 @@ export default function PortalNav({ links }: { links: { href: string; label: str
         return (
           <Link key={l.href} href={l.href} aria-current={active ? "page" : undefined}>
             {l.label}
+            {l.badge ? <span className="pt-badge" aria-label={`${l.badge} waiting`}>{l.badge}</span> : null}
           </Link>
         );
       })}
