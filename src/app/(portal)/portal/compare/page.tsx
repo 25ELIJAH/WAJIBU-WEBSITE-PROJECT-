@@ -1,4 +1,5 @@
 import Link from "next/link";
+import PrintButton from "../../PrintButton";
 import { db } from "@/lib/portal/db";
 import { requireUser } from "@/lib/portal/session";
 import { COMPLIANCE_LEVELS, parseSectors } from "@/lib/portal/constants";
@@ -47,7 +48,10 @@ export default async function ComparePage({ searchParams }: { searchParams: Prom
         </Link>
       </p>
       <p className="pt-eyebrow">{fromPicks ? "Directory" : "Shortlist"}</p>
-      <h1 className="pt-title">Compare charities</h1>
+      <div className="pt-row" style={{ justifyContent: "space-between", alignItems: "baseline" }}>
+        <h1 className="pt-title">Compare charities</h1>
+        <PrintButton />
+      </div>
 
       {charities.length < 2 ? (
         <div className="pt-empty">

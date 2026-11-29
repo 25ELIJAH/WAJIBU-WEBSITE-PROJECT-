@@ -155,3 +155,11 @@
 @media (prefers-reduced-motion: reduce) {
   .pt *, .pt *::before, .pt *::after { transition: none !important; animation: none !important; scroll-behavior: auto !important; }
 }
+
+/* Printing: keep the content, drop navigation and controls */
+@media print {
+  .pt-head, .pt-skip, .pt-foot, .pt-sticky, .pt-noprint, .pt-pick, footer { display: none !important; }
+  .pt { background: #fff !important; }
+  .pt-card, .pt-charity { box-shadow: none !important; break-inside: avoid; }
+  a { color: inherit; text-decoration: none; }
+}
