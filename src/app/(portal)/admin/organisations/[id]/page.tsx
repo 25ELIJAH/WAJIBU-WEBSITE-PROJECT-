@@ -4,6 +4,8 @@ import { db } from "@/lib/portal/db";
 import { requireUser } from "@/lib/portal/session";
 import { COMPLIANCE_LEVELS, parseSectors } from "@/lib/portal/constants";
 import { getAllSectors } from "@/lib/portal/sectors";
+import { charityCompleteness, companyCompleteness } from "@/lib/portal/readiness";
+import Meter from "../../../Meter";
 import {
   deleteOrganisation,
   deletePhoto,
@@ -47,6 +49,9 @@ export default async function OrganisationPage({
   const admin = org.users[0];
   const c = org.charity;
   const selected = parseSectors(c?.sectors);
+  const complete = c
+    ? charityCompleteness({ summary: c.summary, registeredNumber: c.registeredNumber, sectors: c.sectors, photoCount: c.photos.length }, !!admin)
+    : companyCompleteness(org.company, !!admin);
   // active sectors, plus any hidden sector this charity already carries (so saving never drops it silently)
   const sectorChoices = (await getAllSectors()).filter((s) => s.active || selected.includes(s.key));
 
@@ -57,6 +62,7 @@ export default async function OrganisationPage({
       </p>
       <p className="pt-eyebrow">{org.type === "CHARITY" ? "Charity" : "Company"}</p>
       <h1 className="pt-title">{org.name}</h1>
+      <div style={{ maxWidth: 420, marginBottom: 20 }}><Meter c={complete} label="Profile" /></div>
       <FlashBox />
       {deletionRequest && (
         <div className="pt-msg err" role="status">

@@ -1,5 +1,7 @@
 import { requireUserAllowPasswordChange } from "@/lib/portal/session";
 import { db } from "@/lib/portal/db";
+import { companyCompleteness } from "@/lib/portal/readiness";
+import Meter from "../../Meter";
 import { changePassword } from "../../auth-actions";
 import { requestDeletion, updateCompanyProfile } from "../actions";
 
@@ -60,6 +62,7 @@ export default async function AccountPage({ searchParams }: { searchParams: Prom
           <p className="pt-hint" style={{ margin: "8px 0 14px" }}>
             Private to your company and WAJIBU. Tell us your industry and the causes you care about &ndash; WAJIBU uses this to suggest suitable charities.
           </p>
+          <div style={{ marginBottom: 14 }}><Meter c={companyCompleteness(company, true)} label="Your profile" /></div>
           {saved && <div className="pt-msg ok" role="status">Saved.</div>}
           <form action={updateCompanyProfile} className="pt-form">
             <div className="pt-field">

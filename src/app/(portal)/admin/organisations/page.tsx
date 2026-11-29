@@ -75,7 +75,8 @@ export default async function OrganisationsPage({ searchParams }: { searchParams
                         {o.charity.featured && <> <span className="pt-pill new">Featured</span></>}
                         {!o.charity.published && (() => {
                           const need = missingForPublish({ summary: o.charity.summary, registeredNumber: o.charity.registeredNumber, sectors: o.charity.sectors, photoCount: o.charity._count.photos }, o.users.length > 0);
-                          return <div className="pt-hint" style={{ marginTop: 4 }}>{need.length ? `Needs: ${need.join(", ")}` : "Ready to publish"}</div>;
+                          const pct = Math.round(((5 - need.length) / 5) * 100);
+                          return <div className="pt-hint" style={{ marginTop: 4 }}>{pct}% complete · {need.length ? `Needs: ${need.join(", ")}` : "Ready to publish"}</div>;
                         })()}
                       </>
                     )}
