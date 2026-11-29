@@ -5,7 +5,9 @@ import { requireUser } from "@/lib/portal/session";
 import { parseSectors } from "@/lib/portal/constants";
 import { getSectorLabels } from "@/lib/portal/sectors";
 import { suggest, words } from "@/lib/portal/matching";
+import { companyCompleteness } from "@/lib/portal/readiness";
 import CharityView from "../CharityView";
+import Meter from "../Meter";
 import { removeFromShortlist, requestConnection } from "./actions";
 
 export const metadata = { title: "Dashboard" };
@@ -86,6 +88,7 @@ export default async function PortalHome({ searchParams }: { searchParams: Promi
   // The causes a company cares about come from its "values & priorities". Its industry says what it does, not
   // what it wants to support ("Food & beverage" is not an interest in hunger), so it is only a fallback.
   const companyText = profile?.values?.trim() || profile?.industry || "";
+  const profileDone = companyCompleteness(profile, true);
   const poolById = new Map(pool.map((c) => [c.id, c]));
   const suggestions = suggest(
     companyText,
@@ -107,7 +110,8 @@ export default async function PortalHome({ searchParams }: { searchParams: Promi
       {words(companyText).length === 0 ? (
         <div className="pt-msg info" style={{ marginBottom: 32 }}>
           Want suggestions? Tell us your industry and the causes you care about on your{" "}
-          <Link href="/portal/account" style={{ textDecoration: "underline" }}>Account page</Link> and we will point you to charities that fit.
+          <Link href="/portal/account#prof" style={{ textDecoration: "underline" }}>Account page</Link> and we will point you to charities that fit.
+          <div style={{ maxWidth: 320, marginTop: 10 }}><Meter c={profileDone} label="Your profile" /></div>
         </div>
       ) : suggestions.length > 0 ? (
         <section aria-labelledby="suggested" style={{ marginBottom: 40 }}>
