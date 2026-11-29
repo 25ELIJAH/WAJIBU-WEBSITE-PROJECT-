@@ -8,7 +8,7 @@ import { suggest, words } from "@/lib/portal/matching";
 import { companyCompleteness } from "@/lib/portal/readiness";
 import CharityView from "../CharityView";
 import Meter from "../Meter";
-import { removeFromShortlist, requestConnection } from "./actions";
+import { removeFromShortlist, requestChange, requestConnection } from "./actions";
 
 export const metadata = { title: "Dashboard" };
 export const dynamic = "force-dynamic";
@@ -19,6 +19,9 @@ const MSG: Record<string, string> = {
   connected: "Request sent. WAJIBU will take over and be in touch.",
   exists: "You already have an open connection request with the selected charities.",
   none: "Please select at least one charity first.",
+  changesent: "Request sent. WAJIBU will be in touch.",
+  changeempty: "Please describe the change you would like.",
+  changelimit: "You have sent several requests today. WAJIBU will reply to them before you send more.",
 };
 
 export default async function PortalHome({ searchParams }: { searchParams: Promise<{ msg?: string; pw?: string }> }) {
@@ -44,6 +47,7 @@ export default async function PortalHome({ searchParams }: { searchParams: Promi
     return (
       <main className="pt-main" id="main">
         {pw && <div className="pt-msg ok">Your password has been updated.</div>}
+        {msg && MSG[msg] && <div className={`pt-msg ${msg === "changeempty" || msg === "changelimit" ? "info" : "ok"}`} role="status">{MSG[msg]}</div>}
         <CharityView charity={charity}>
           {!charity.published && (
             <div className="pt-msg info">
@@ -63,8 +67,18 @@ export default async function PortalHome({ searchParams }: { searchParams: Promi
           )}
           <p className="pt-hint" style={{ marginBottom: 20 }}>
             Profile content and photos are managed by WAJIBU. To request a change, email{" "}
-            <a href="mailto:Admin1@wajibu.uk" style={{ textDecoration: "underline" }}>Admin1@wajibu.uk</a>.
+            <a href="mailto:Admin1@wajibu.uk" style={{ textDecoration: "underline" }}>Admin1@wajibu.uk</a>, or send a request below.
           </p>
+          <details className="pt-card" style={{ marginBottom: 20 }}>
+            <summary style={{ cursor: "pointer", fontWeight: 600, color: "var(--gd)" }}>Request a change to your profile</summary>
+            <form action={requestChange} className="pt-form" style={{ marginTop: 14 }}>
+              <div className="pt-field">
+                <label htmlFor="change">What would you like changed?</label>
+                <textarea id="change" name="change" required maxLength={1500} placeholder="e.g. please update our summary, or add a photo of our new school" />
+              </div>
+              <div><button type="submit" className="pt-btn small">Send to WAJIBU</button></div>
+            </form>
+          </details>
         </CharityView>
       </main>
     );

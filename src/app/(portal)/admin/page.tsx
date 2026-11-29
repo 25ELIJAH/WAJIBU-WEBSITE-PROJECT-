@@ -3,6 +3,7 @@ import { db } from "@/lib/portal/db";
 import { requireUser } from "@/lib/portal/session";
 import { emailConfigured } from "@/lib/portal/mail";
 import { missingForPublish } from "@/lib/portal/readiness";
+import { FEED_ACTIONS, describeEvent } from "@/lib/portal/feed";
 import FlashBox from "./FlashBox";
 
 export const metadata = { title: "Admin overview" };
@@ -30,6 +31,12 @@ export default async function AdminHome({ searchParams }: { searchParams: Promis
     db.charityProfile.findMany({ where: { published: false, organisation: { status: "APPROVED" } }, include: { organisation: { include: { users: { select: { id: true }, take: 1 } } }, _count: { select: { photos: true } } } }),
     db.organisation.count({ where: { status: "APPROVED", users: { some: {}, none: { lastLoginAt: { not: null } } } } }),
   ]);
+  // recent happenings, from the audit log (the full log is under Activity)
+  const events = await db.auditLog.findMany({ where: { action: { in: FEED_ACTIONS } }, orderBy: { createdAt: "desc" }, take: 8 });
+  const actorIds = [...new Set(events.map((e) => e.actorId).filter((x): x is string => !!x))];
+  const actors = new Map(
+    (await db.user.findMany({ where: { id: { in: actorIds } }, select: { id: true, name: true, organisation: { select: { name: true } } } })).map((u) => [u.id, u])
+  );
   const readyDrafts = drafts.filter((d) => missingForPublish({ summary: d.summary, registeredNumber: d.registeredNumber, sectors: d.sectors, photoCount: d._count.photos }, d.organisation.users.length > 0).length === 0).length;
   const attention = [
     { n: staleConns, text: `connection request${staleConns === 1 ? " has" : "s have"} waited more than 5 days with no response`, href: "/admin/connections?status=NEW" },
@@ -79,7 +86,25 @@ export default async function AdminHome({ searchParams }: { searchParams: Promis
         ))}
       </div>
 
-      <h2 style={{ fontSize: 28, margin: "40px 0 14px" }}>Latest activity</h2>
+      <h2 style={{ fontSize: 28, margin: "40px 0 14px" }}>Recent happenings</h2>
+      {events.length === 0 ? (
+        <div className="pt-empty">Nothing yet.</div>
+      ) : (
+        <ul className="pt-note">
+          {events.map((e) => {
+            const who = e.actorId ? actors.get(e.actorId) : null;
+            return (
+              <li key={e.id}>
+                <b>{who ? who.name : "A former user"}{who?.organisation ? ` (${who.organisation.name})` : ""} {describeEvent(e.action)}</b>
+                <span>{e.createdAt.toLocaleString("en-GB")}</span>
+              </li>
+            );
+          })}
+        </ul>
+      )}
+      <p className="pt-hint" style={{ marginTop: 8 }}><Link href="/admin/activity" style={{ textDecoration: "underline" }}>Full activity log</Link></p>
+
+      <h2 style={{ fontSize: 28, margin: "40px 0 14px" }}>Your notifications</h2>
       {recent.length === 0 ? (
         <div className="pt-empty">Nothing yet.</div>
       ) : (

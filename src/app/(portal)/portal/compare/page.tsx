@@ -3,46 +3,66 @@ import { db } from "@/lib/portal/db";
 import { requireUser } from "@/lib/portal/session";
 import { COMPLIANCE_LEVELS, parseSectors } from "@/lib/portal/constants";
 import { getSectorLabels } from "@/lib/portal/sectors";
-import { removeFromShortlist, requestConnection } from "../actions";
+import { addToShortlist, removeFromShortlist, requestConnection } from "../actions";
 
-export const metadata = { title: "Compare shortlist" };
+export const metadata = { title: "Compare charities" };
 export const dynamic = "force-dynamic";
 
 const MAX = 6; // more columns than this stop being comparable on a screen
+const live = { published: true, organisation: { status: "APPROVED" } } as const;
 
-export default async function ComparePage() {
+/**
+ * Compares charities side by side. With `?charityId=…` repeated (ticked in the directory) it compares exactly
+ * those; with none it compares the company's whole shortlist.
+ */
+export default async function ComparePage({ searchParams }: { searchParams: Promise<{ charityId?: string | string[] }> }) {
   const user = await requireUser("COMPANY");
   const labels = await getSectorLabels();
+  const sp = await searchParams;
 
-  const rows = await db.shortlist.findMany({
-    where: { companyId: user.organisationId!, charity: { published: true, organisation: { status: "APPROVED" } } },
+  const picked = [...new Set([sp.charityId ?? []].flat().filter((s) => /^[a-z0-9]{20,30}$/.test(s)))].slice(0, MAX);
+  const shortlistRows = await db.shortlist.findMany({
+    where: { companyId: user.organisationId!, charity: live },
     include: { charity: { include: { organisation: true } } },
     orderBy: { createdAt: "desc" },
   });
-  const charities = rows.map((r) => r.charity).slice(0, MAX);
+  const shortlisted = new Set(shortlistRows.map((r) => r.charityId));
+
+  let charities;
+  let total = shortlistRows.length;
+  if (picked.length > 0) {
+    const found = await db.charityProfile.findMany({ where: { id: { in: picked }, ...live }, include: { organisation: true } });
+    charities = picked.map((id) => found.find((c) => c.id === id)).filter((c): c is (typeof found)[number] => !!c);
+    total = charities.length;
+  } else {
+    charities = shortlistRows.map((r) => r.charity).slice(0, MAX);
+  }
+  const fromPicks = picked.length > 0;
 
   return (
     <main className="pt-main" id="main">
       <p className="pt-hint" style={{ marginBottom: 16 }}>
-        <Link href="/portal" style={{ textDecoration: "underline" }}>&larr; Back to dashboard</Link>
+        <Link href={fromPicks ? "/portal/directory" : "/portal"} style={{ textDecoration: "underline" }}>
+          &larr; Back to {fromPicks ? "the directory" : "dashboard"}
+        </Link>
       </p>
-      <p className="pt-eyebrow">Shortlist</p>
+      <p className="pt-eyebrow">{fromPicks ? "Directory" : "Shortlist"}</p>
       <h1 className="pt-title">Compare charities</h1>
 
       {charities.length < 2 ? (
         <div className="pt-empty">
-          Shortlist at least two charities to compare them side by side.{" "}
+          {fromPicks ? "Pick at least two charities to compare them side by side." : "Shortlist at least two charities to compare them side by side."}{" "}
           <Link href="/portal/directory" style={{ textDecoration: "underline" }}>Browse the Charity Directory</Link>.
         </div>
       ) : (
         <>
           <p className="pt-sub">
-            Your shortlisted charities side by side. When you are ready, ask WAJIBU to connect you &ndash; WAJIBU takes over from there.
-            {rows.length > MAX && ` Showing the ${MAX} most recently added of ${rows.length}.`}
+            {fromPicks ? "The charities you picked" : "Your shortlisted charities"} side by side. When you are ready, ask WAJIBU to connect you &ndash; WAJIBU takes over from there.
+            {!fromPicks && total > MAX && ` Showing the ${MAX} most recently added of ${total}.`}
           </p>
           <div className="pt-tablewrap">
             <table className="pt-table" style={{ minWidth: 220 + charities.length * 220 }}>
-              <caption style={{ position: "absolute", left: -9999 }}>Shortlisted charities compared</caption>
+              <caption style={{ position: "absolute", left: -9999 }}>Charities compared</caption>
               <thead>
                 <tr>
                   <th scope="col">&nbsp;</th>
@@ -97,10 +117,18 @@ export default async function ComparePage() {
                         <input type="hidden" name="charityId" value={c.id} />
                         <button type="submit" className="pt-btn small">Connect me via WAJIBU</button>
                       </form>
-                      <form action={removeFromShortlist}>
-                        <input type="hidden" name="charityId" value={c.id} />
-                        <button type="submit" className="pt-btn small ghost">Remove</button>
-                      </form>
+                      {shortlisted.has(c.id) ? (
+                        <form action={removeFromShortlist}>
+                          <input type="hidden" name="charityId" value={c.id} />
+                          <button type="submit" className="pt-btn small ghost">Remove from shortlist</button>
+                        </form>
+                      ) : (
+                        <form action={addToShortlist}>
+                          <input type="hidden" name="charityId" value={c.id} />
+                          <input type="hidden" name="back" value="/portal/directory" />
+                          <button type="submit" className="pt-btn small ghost">Add to shortlist</button>
+                        </form>
+                      )}
                     </td>
                   ))}
                 </tr>

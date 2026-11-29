@@ -114,8 +114,7 @@ export default async function DirectoryPage({
           No charities to show{active || q || country ? " for this search" : " yet"}. New organisations are added as WAJIBU approves them.
         </div>
       ) : (
-        <form action={addToShortlist}>
-          <input type="hidden" name="back" value="/portal/directory" />
+        <form action="/portal/compare" method="get">
           <p className="pt-hint" style={{ marginBottom: 14 }}>
             {matches.length} charit{matches.length === 1 ? "y" : "ies"}
           </p>
@@ -126,13 +125,14 @@ export default async function DirectoryPage({
                 <h3><Link href={`/portal/charity/${c.id}`}>{c.organisation.name}</Link></h3>
                 <p className="pt-country">{c.organisation.country}</p>
                 {user.role === "COMPANY" &&
-                  (shortlisted.has(c.id) ? (
-                    <p className="pt-pick"><span className="pt-pill ok">On your shortlist</span></p>
-                  ) : (
-                    <label className="pt-pick">
-                      <input type="checkbox" name="charityId" value={c.id} /> Select for shortlist
-                    </label>
-                  ))}
+                  (
+                    <>
+                      {shortlisted.has(c.id) && <p className="pt-pick"><span className="pt-pill ok">On your shortlist</span></p>}
+                      <label className="pt-pick">
+                        <input type="checkbox" name="charityId" value={c.id} /> Select
+                      </label>
+                    </>
+                  )}
               </div>
             ))}
           </div>
@@ -148,8 +148,11 @@ export default async function DirectoryPage({
           {user.role === "COMPANY" && (
             <div className="pt-sticky">
               <div className="pt-bar">
-                <span>Tick one or more charities, then add them to your dashboard.</span>
-                <button type="submit" className="pt-btn">Add selected to shortlist</button>
+                <span>Tick charities to add them to your dashboard, or two or more to compare them.</span>
+                <div className="pt-row">
+                  <button type="submit" formAction={addToShortlist} className="pt-btn">Add selected to shortlist</button>
+                  <button type="submit" className="pt-btn ghost" style={{ color: "#fff", borderColor: "#fff" }}>Compare selected</button>
+                </div>
               </div>
             </div>
           )}

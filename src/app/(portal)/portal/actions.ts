@@ -133,6 +133,32 @@ export async function requestDeletion(formData: FormData) {
 }
 
 /**
+ * A charity (or company) asks WAJIBU to change something on its profile. Organisations cannot edit these
+ * pages themselves, so this replaces ad-hoc emails: every admin is notified (and WAJIBU's mailbox emailed).
+ * Limited to 5 a day per organisation so it cannot be used to flood the inbox.
+ */
+export async function requestChange(formData: FormData) {
+  const user = await requireUser("COMPANY", "CHARITY");
+  const org = user.organisation!;
+  const text = String(formData.get("change") ?? "").trim().slice(0, 1500);
+  if (!text) redirect("/portal?msg=changeempty");
+
+  const today = await db.auditLog.count({
+    where: { action: "change.request", detail: { startsWith: org.id }, createdAt: { gte: new Date(Date.now() - 24 * 60 * 60 * 1000) } },
+  });
+  if (today >= 5) redirect("/portal?msg=changelimit");
+
+  await audit(user.id, "change.request", `${org.id}: ${text.slice(0, 200)}`);
+  await notifyAdmins(
+    `Change requested: ${org.name}`,
+    `${user.name} (${user.email}) asks: ${text}`,
+    `/admin/organisations/${org.id}`
+  );
+  await notifyOrganisation(org.id, "Change request received", "WAJIBU has your request and will update your profile or be in touch.");
+  redirect("/portal?msg=changesent");
+}
+
+/**
  * A company administrator keeps their own industry and "values & priorities" up to date. This is text only
  * (no uploads) and stays private to the company and WAJIBU; it is the input for the future AI matching.
  */
