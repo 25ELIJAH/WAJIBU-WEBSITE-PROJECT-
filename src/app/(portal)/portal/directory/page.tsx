@@ -3,23 +3,32 @@ import { db } from "@/lib/portal/db";
 import { requireUser } from "@/lib/portal/session";
 import { parseSectors } from "@/lib/portal/constants";
 import { getActiveSectors } from "@/lib/portal/sectors";
+import { ci } from "@/lib/portal/search";
 import { addToShortlist } from "../actions";
 
 export const metadata = { title: "Charity Directory" };
 export const dynamic = "force-dynamic";
 
 const PAGE_SIZE = 24;
-// SQLite's LIKE is already case-insensitive; PostgreSQL needs mode: "insensitive".
-const ci = /^postgres/i.test(process.env.DATABASE_URL ?? "") ? ({ mode: "insensitive" } as const) : {};
 
 export default async function DirectoryPage({
   searchParams,
 }: {
-  searchParams: Promise<{ sector?: string; q?: string; page?: string; msg?: string }>;
+  searchParams: Promise<{ sector?: string; q?: string; country?: string; page?: string; msg?: string }>;
 }) {
   const user = await requireUser("COMPANY", "ADMIN");
   const sp = await searchParams;
   const sectors = await getActiveSectors();
+  const countries = (
+    await db.organisation.findMany({
+      where: { type: "CHARITY", status: "APPROVED", charity: { is: { published: true } } },
+      select: { country: true },
+      distinct: ["country"],
+    })
+  )
+    .map((o) => o.country)
+    .sort((a, b) => a.localeCompare(b));
+  const country = countries.find((c) => c === sp.country) ?? null;
   const active = sectors.find((s) => s.key === sp.sector)?.key ?? null;
   const q = (sp.q ?? "").trim().slice(0, 80);
   const page = Math.max(parseInt(sp.page ?? "1", 10) || 1, 1);
@@ -29,6 +38,7 @@ export default async function DirectoryPage({
       published: true,
       organisation: {
         status: "APPROVED",
+        ...(country ? { country } : {}),
         ...(q ? { OR: [{ name: { contains: q, ...ci } }, { country: { contains: q, ...ci } }] } : {}),
       },
       ...(active ? { sectors: { contains: active } } : {}), // coarse; exact match below
@@ -47,11 +57,14 @@ export default async function DirectoryPage({
       ? new Set((await db.shortlist.findMany({ where: { companyId: user.organisationId! }, select: { charityId: true } })).map((s) => s.charityId))
       : new Set<string>();
 
-  const href = (over: { sector?: string | null; page?: number }) => {
+  // undefined = keep the current value, null = clear it
+  const href = (over: { sector?: string | null; q?: string | null; page?: number }) => {
     const p = new URLSearchParams();
-    const s = over.sector === undefined ? active : over.sector;
-    if (s) p.set("sector", s);
-    if (q) p.set("q", q);
+    const sec = over.sector === undefined ? active : over.sector;
+    const query = over.q === undefined ? q : over.q;
+    if (sec) p.set("sector", sec);
+    if (query) p.set("q", query);
+    if (country) p.set("country", country);
     if (over.page && over.page > 1) p.set("page", String(over.page));
     const qs = p.toString();
     return `/portal/directory${qs ? `?${qs}` : ""}`;
@@ -77,8 +90,14 @@ export default async function DirectoryPage({
           className="pt-search"
           maxLength={80}
         />
+        {countries.length > 1 && (
+          <select name="country" defaultValue={country ?? ""} aria-label="Filter by country" className="pt-search" style={{ maxWidth: 220 }}>
+            <option value="">All countries</option>
+            {countries.map((c) => <option key={c} value={c}>{c}</option>)}
+          </select>
+        )}
         <button type="submit" className="pt-btn small dark">Search</button>
-        {q && <Link href={href({ page: 1 }).replace(/([?&])q=[^&]*&?/, "$1").replace(/[?&]$/, "")} className="pt-chip">Clear search</Link>}
+        {(q || country) && <Link href={href({ q: null }).replace(/([?&])country=[^&]*&?/, "$1").replace(/[?&]$/, "")} className="pt-chip">Clear search</Link>}
       </form>
 
       <nav className="pt-filter" aria-label="Filter by sector">
@@ -92,7 +111,7 @@ export default async function DirectoryPage({
 
       {charities.length === 0 ? (
         <div className="pt-empty">
-          No charities to show{active || q ? " for this search" : " yet"}. New organisations are added as WAJIBU approves them.
+          No charities to show{active || q || country ? " for this search" : " yet"}. New organisations are added as WAJIBU approves them.
         </div>
       ) : (
         <form action={addToShortlist}>
