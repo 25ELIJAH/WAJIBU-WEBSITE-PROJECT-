@@ -218,6 +218,38 @@ export async function deletePhoto(formData: FormData) {
   redirect(`/admin/organisations/${photo.charity.organisationId}?msg=saved`);
 }
 
+export async function updatePhotoCaption(formData: FormData) {
+  const admin = await requireUser("ADMIN");
+  const id = cuid.safeParse(formData.get("photoId"));
+  if (!id.success) redirect("/admin/organisations?error=invalid");
+  const photo = await db.photo.findUnique({ where: { id: id.data }, include: { charity: true } });
+  if (!photo) redirect("/admin/organisations?error=invalid");
+  const caption = String(formData.get("caption") ?? "").trim().slice(0, 160);
+  await db.photo.update({ where: { id: photo.id }, data: { caption } });
+  await audit(admin.id, "photo.caption", photo.id);
+  revalidatePath(`/admin/organisations/${photo.charity.organisationId}`);
+  redirect(`/admin/organisations/${photo.charity.organisationId}?msg=saved`);
+}
+
+/** Moves a photo one place earlier or later; the first photo is the one companies see first. */
+export async function movePhoto(formData: FormData) {
+  const admin = await requireUser("ADMIN");
+  const id = cuid.safeParse(formData.get("photoId"));
+  const dir = formData.get("dir") === "up" ? -1 : formData.get("dir") === "down" ? 1 : 0;
+  if (!id.success || !dir) redirect("/admin/organisations?error=invalid");
+  const photo = await db.photo.findUnique({ where: { id: id.data }, include: { charity: true } });
+  if (!photo) redirect("/admin/organisations?error=invalid");
+  const all = await db.photo.findMany({ where: { charityId: photo.charityId }, orderBy: [{ sort: "asc" }, { createdAt: "asc" }], select: { id: true } });
+  const from = all.findIndex((p) => p.id === photo.id);
+  const to = from + dir;
+  if (from >= 0 && to >= 0 && to < all.length) {
+    [all[from], all[to]] = [all[to], all[from]];
+    await db.$transaction(all.map((p, i) => db.photo.update({ where: { id: p.id }, data: { sort: i } })));
+    await audit(admin.id, "photo.move", photo.id);
+  }
+  redirect(`/admin/organisations/${photo.charity.organisationId}?msg=saved`);
+}
+
 /* ───────────────────────── users ───────────────────────── */
 
 export async function resetPassword(formData: FormData) {
