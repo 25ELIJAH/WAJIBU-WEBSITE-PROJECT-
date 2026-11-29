@@ -38,15 +38,20 @@ export default async function ImportPage({ searchParams }: { searchParams: Promi
           <label htmlFor="csv">CSV file</label>
           <input id="csv" name="csv" type="file" accept=".csv,text/csv" required />
         </div>
-        <div><button type="submit" className="pt-btn">Import charities</button></div>
+        <div className="pt-row">
+          <button type="submit" name="mode" value="check" className="pt-btn ghost">Check file (changes nothing)</button>
+          <button type="submit" name="mode" value="import" className="pt-btn">Import charities</button>
+        </div>
+        <p className="pt-hint">Always run <em>Check file</em> first: it lists duplicates, rows with problems and thin profiles without saving anything.</p>
       </form>
 
       <section className="pt-card" style={{ marginTop: 20 }}>
         <h3>File format</h3>
         <p className="pt-hint" style={{ margin: "6px 0 12px" }}>
           First row is the header. Only <code>name</code> and <code>country</code> are required. Separate several sectors with a semicolon
-          (use the names shown in Admin → Sectors; unknown names are ignored). <code>compliance_level</code> is 0&ndash;5. A charity with the same name and
-          country that already exists is skipped.
+          (use the names shown in Admin → Sectors; unknown names are ignored). <code>compliance_level</code> is 0&ndash;5. A charity is skipped when the same name
+          (ignoring capitals, punctuation and &ldquo;The&rdquo;) and country, or the same charity number, already exists in the portal or earlier in the file.
+          Country names such as UK, USA or GHANA are tidied automatically.
         </p>
         <pre style={{ background: "var(--cream)", padding: 14, borderRadius: 8, overflowX: "auto", fontSize: 12.5, margin: 0 }}>{EXAMPLE}</pre>
       </section>

@@ -21,3 +21,18 @@ export function describeEvent(action: string): string | null {
 
 /** The audit actions the feed covers, for the database query. */
 export const FEED_ACTIONS = Object.keys(EVENTS);
+
+/** Wording for the "Recent changes" list on an organisation's page (who did what, not the field-by-field detail). */
+const CHANGES: Record<string, string> = {
+  "org.update": "changed the organisation details or account status",
+  "charity.update": "saved the charity profile",
+  "charity.publish": "published the profile",
+  "org.admin": "set or changed the administrator login",
+  "company.update": "saved the company profile",
+  "photo.add": "added a photo",
+  "photo.caption": "edited a photo caption",
+  "photo.move": "reordered photos",
+  "change.request": "asked WAJIBU for a change",
+};
+export const describeChange = (action: string): string | null => (Object.hasOwn(CHANGES, action) ? CHANGES[action] : null);
+export const CHANGE_ACTIONS = Object.keys(CHANGES);
