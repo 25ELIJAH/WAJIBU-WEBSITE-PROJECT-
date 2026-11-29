@@ -152,6 +152,8 @@ export async function updateCharityProfile(formData: FormData) {
   const known = new Set((await getAllSectors()).map((s) => s.key));
   const sectors = formData.getAll("sectors").map(String).filter((s) => known.has(s));
   const { orgId, registeredNumber, summary, complianceLevel } = p.data;
+  const before = await db.charityProfile.findUnique({ where: { organisationId: orgId }, select: { published: true } });
+  const published = formData.get("published") === "on";
   await db.charityProfile.update({
     where: { organisationId: orgId },
     data: {
@@ -160,10 +162,20 @@ export async function updateCharityProfile(formData: FormData) {
       complianceLevel,
       sectors: sectors.join(","),
       featured: formData.get("featured") === "on",
-      published: formData.get("published") === "on",
+      published,
     },
   });
   await audit(admin.id, "charity.update", orgId);
+  // Tell the charity once, when the profile first goes live (not on every later save).
+  if (published && before && !before.published) {
+    await notifyOrganisation(
+      orgId,
+      "Your profile is now live",
+      "WAJIBU has published your charity profile. Companies signed in to the portal can now find it in the directory.",
+      "/portal"
+    );
+    await audit(admin.id, "charity.publish", orgId);
+  }
   revalidatePath(`/admin/organisations/${orgId}`);
   redirect(`/admin/organisations/${orgId}?msg=saved`);
 }
