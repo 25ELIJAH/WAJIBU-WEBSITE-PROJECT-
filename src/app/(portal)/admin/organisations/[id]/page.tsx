@@ -7,11 +7,13 @@ import { getAllSectors } from "@/lib/portal/sectors";
 import {
   deleteOrganisation,
   deletePhoto,
+  movePhoto,
   resetPassword,
   setOrganisationAdministrator,
   updateCharityProfile,
   updateCompanyProfile,
   updateOrganisation,
+  updatePhotoCaption,
   uploadPhoto,
 } from "../../actions";
 import FlashBox from "../../FlashBox";
@@ -172,7 +174,16 @@ export default async function OrganisationPage({
                   <figure key={p.id} style={{ margin: 0 }}>
                     {/* eslint-disable-next-line @next/next/no-img-element */}
                     <img src={`/api/portal/photo/${p.file}`} alt={p.caption || "Charity photo"} />
-                    <figcaption className="pt-hint" style={{ margin: "6px 0" }}>{p.caption || "No caption"}</figcaption>
+                    <form action={updatePhotoCaption} className="pt-form" style={{ margin: "6px 0" }}>
+                      <input type="hidden" name="photoId" value={p.id} />
+                      <label htmlFor={`cap-${p.id}`} className="pt-hint">Caption</label>
+                      <input id={`cap-${p.id}`} name="caption" maxLength={160} defaultValue={p.caption} placeholder="No caption" />
+                      <button type="submit" className="pt-btn small">Save caption</button>
+                    </form>
+                    <div className="pt-row" style={{ margin: "6px 0" }}>
+                      <form action={movePhoto}><input type="hidden" name="photoId" value={p.id} /><input type="hidden" name="dir" value="up" /><button type="submit" className="pt-btn small ghost" aria-label="Move photo earlier">&larr; Earlier</button></form>
+                      <form action={movePhoto}><input type="hidden" name="photoId" value={p.id} /><input type="hidden" name="dir" value="down" /><button type="submit" className="pt-btn small ghost" aria-label="Move photo later">Later &rarr;</button></form>
+                    </div>
                     <form action={deletePhoto}>
                       <input type="hidden" name="photoId" value={p.id} />
                       <button type="submit" className="pt-btn small danger">Delete</button>
