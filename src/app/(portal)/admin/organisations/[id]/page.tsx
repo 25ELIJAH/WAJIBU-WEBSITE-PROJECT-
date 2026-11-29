@@ -277,6 +277,9 @@ export default async function OrganisationPage({
       {/* ─── danger zone ─── */}
       <section className="pt-card" style={{ marginTop: 20, borderColor: "rgba(140,47,47,.35)" }}>
         <h3 style={{ color: "#7a2323" }}>Delete organisation</h3>
+        <p className="pt-hint" style={{ margin: "6px 0 0" }}>
+          Deleting cannot be undone. <a href={`/api/portal/org-copy/${org.id}`} download style={{ textDecoration: "underline" }}>Download a copy of this organisation</a> first if you may need it again.
+        </p>
         <p className="pt-hint" style={{ margin: "6px 0 14px" }}>
           Organisations cannot delete themselves &ndash; they ask WAJIBU. This permanently removes the organisation, its login, profile, photos,
           shortlists and connection history.

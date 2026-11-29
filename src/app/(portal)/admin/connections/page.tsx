@@ -124,16 +124,16 @@ export default async function ConnectionsPage({ searchParams }: { searchParams: 
                 <input type="hidden" name="connectionId" value={r.id} />
                 <div className="pt-grid cols2">
                   <div className="pt-field">
-                    <label>Status</label>
-                    <select name="status" defaultValue={r.status}>
+                    <label htmlFor={`status-${r.id}`}>Status</label>
+                    <select id={`status-${r.id}`} name="status" defaultValue={r.status}>
                       <option value="NEW">New</option>
                       <option value="IN_PROGRESS">In progress</option>
                       <option value="CLOSED">Closed</option>
                     </select>
                   </div>
                   <div className="pt-field">
-                    <label>WAJIBU internal note</label>
-                    <input name="adminNote" defaultValue={r.adminNote} maxLength={2000} />
+                    <label htmlFor={`note-${r.id}`}>WAJIBU internal note</label>
+                    <input id={`note-${r.id}`} name="adminNote" defaultValue={r.adminNote} maxLength={2000} />
                   </div>
                 </div>
                 <div><button type="submit" className="pt-btn small">Update</button></div>

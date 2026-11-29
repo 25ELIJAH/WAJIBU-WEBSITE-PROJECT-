@@ -124,3 +124,9 @@ Photos are stored in the database, so no separate file storage is needed.
 - `.github/workflows/ci.yml` runs typecheck, unit tests and `npm run smoke` on every push and pull request.
 - Each login can turn its **weekly summary** off or on from the Account page. The choice is stored as `pref.digest_off` / `pref.digest_on` entries in the activity log (latest wins), so no schema change was needed; the digest cron skips anyone opted out.
 - **Merge a duplicate** (organisation page → "Merge a duplicate into this charity"): moves photos, shortlists (de-duplicated), connection requests and profile views to the kept charity, fills its empty fields, combines sectors, keeps the higher compliance level, moves the duplicate's login across if the kept charity has none, then deletes the duplicate. Needs the duplicate's name typed to confirm; recorded as `org.merge`.
+
+## Copies, announcements, accessibility lint
+
+- **Download a copy of an organisation** (`/api/portal/org-copy/<id>`, admin only; linked from the organisation's delete section and the merge confirmation): JSON with the profile, logins (no password hashes), shortlists, connection requests and photo captions. Logged as `org.copy`. Copies are downloaded, not stored, because the activity log is indexed and cannot hold large entries on Postgres.
+- **Admin → Announce**: one message to the administrators of all charities, all companies or everyone (up to 300 organisations, three announcements a day, confirmation tick required). Creates in-app notifications and email when email is set up. Logged as `announce.sent` and shown in the overview feed.
+- `npm run smoke` now also lints every portal page it loads for: one `<h1>`, `<main id="main">`, `lang`, image alt text, labelled form controls, named buttons and links, and table headers.
