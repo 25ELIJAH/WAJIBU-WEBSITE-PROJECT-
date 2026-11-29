@@ -20,18 +20,49 @@ if (fs.existsSync(envFile)) {
 const url = process.env.DATABASE_URL ?? "";
 const postgres = /^postgres(ql)?:\/\//i.test(url);
 const schemaArg = postgres ? " --schema prisma/postgres/schema.prisma" : "";
-const run = (cmd) => execSync(cmd, { stdio: "inherit", env: process.env });
+const run = (cmd, env = process.env) => execSync(cmd, { stdio: "inherit", env });
+
+/**
+ * Migrations need a DIRECT database connection: a pooled one (Neon's "-pooler" host, PgBouncer) can time out
+ * while Prisma takes its migration lock (error P1002). Use DIRECT_URL if it is set, otherwise derive the direct
+ * Neon host by dropping "-pooler". The running site keeps using the pooled DATABASE_URL.
+ */
+const directUrl = process.env.DIRECT_URL || url.replace(/-pooler(\.[^/]*neon\.tech)/i, "$1");
+
+/** Neon databases sleep when idle; the first connection can time out, so retry a few times before failing. */
+function migrate() {
+  const env = { ...process.env, DATABASE_URL: directUrl };
+  // Most builds have no new migration. Checking status does not take the migration lock, so an ordinary
+  // deploy cannot be blocked by a stuck lock; the lock is only needed when there is something to apply.
+  try {
+    execSync(`npx prisma migrate status${schemaArg}`, { stdio: "ignore", env });
+    console.log("Database is up to date - no migrations to apply.");
+    return;
+  } catch {
+    console.log("Pending migrations found - applying.");
+  }
+  for (let attempt = 1; ; attempt++) {
+    try {
+      run(`npx prisma migrate deploy${schemaArg}`, env);
+      return;
+    } catch (err) {
+      if (attempt >= 4) throw err;
+      console.warn(`Migration attempt ${attempt} failed, retrying in 8 seconds (the database may be waking up)...`);
+      execSync("node -e \"setTimeout(()=>{},8000)\"");
+    }
+  }
+}
 
 const task = process.argv[2];
 if (task === "generate") {
   run(`npx prisma generate${schemaArg}`);
 } else if (task === "deploy") {
   if (!postgres) throw new Error("db deploy needs a postgres:// DATABASE_URL. Locally use `npx prisma migrate dev`.");
-  run(`npx prisma migrate deploy${schemaArg}`);
+  migrate();
 } else if (task === "build") {
   run(`npx prisma generate${schemaArg}`);
   // On a hosted build with a Postgres database, apply pending migrations automatically.
-  if (postgres) run(`npx prisma migrate deploy${schemaArg}`);
+  if (postgres) migrate();
   run("npx next build");
 } else {
   throw new Error("Usage: node scripts/db.mjs generate|deploy|build");
