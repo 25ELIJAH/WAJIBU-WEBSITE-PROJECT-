@@ -12,7 +12,7 @@ import { setFlash } from "@/lib/portal/flash";
 import { COMPLIANCE_LEVELS, CONNECTION_STATUSES, parseSectors, slugify } from "@/lib/portal/constants";
 import { getAllSectors } from "@/lib/portal/sectors";
 import { prepareImage, type PreparedImage } from "@/lib/portal/storage";
-import { sendMail } from "@/lib/portal/mail";
+import { emailConfigured, sendMail } from "@/lib/portal/mail";
 import { missingForPublish } from "@/lib/portal/readiness";
 import { planImport, summarisePlan } from "@/lib/portal/import";
 
@@ -459,6 +459,23 @@ export async function declineDeletion(formData: FormData) {
   await audit(admin.id, "deletion.decline", id.data);
   revalidatePath("/admin/requests");
   redirect("/admin/requests?msg=declined");
+}
+
+/* ───────────────────────── system status ───────────────────────── */
+
+/** Sends one test message to the signed-in admin, so email can be proven to work end to end. Limited to 5 an hour. */
+export async function sendTestEmail() {
+  const admin = await requireUser("ADMIN");
+  const recent = await db.auditLog.count({ where: { action: "mail.test", actorId: admin.id, createdAt: { gte: new Date(Date.now() - 60 * 60 * 1000) } } });
+  if (recent >= 5) redirect("/admin/status?test=limit");
+  if (!emailConfigured()) redirect("/admin/status?test=off");
+  await audit(admin.id, "mail.test", "");
+  const ok = await sendMail({
+    to: admin.email,
+    subject: "WAJIBU portal test email",
+    text: `Hello ${admin.name},\n\nThis is a test message from the WAJIBU Charity Portal. If you can read it, email is working.\n\nWAJIBU Charity Portal`,
+  });
+  redirect(`/admin/status?test=${ok ? "sent" : "failed"}`);
 }
 
 /* ───────────────────────── bulk import (soft launch) ───────────────────────── */
