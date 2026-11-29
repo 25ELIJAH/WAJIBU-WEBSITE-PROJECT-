@@ -5,6 +5,8 @@ import { companyCompleteness } from "@/lib/portal/readiness";
 import Meter from "../../Meter";
 import { changePassword, signOutEverywhere } from "../../auth-actions";
 import { requestDeletion, updateCompanyProfile } from "../actions";
+import { toggleDigest } from "../prefs-actions";
+import { wantsDigest } from "@/lib/portal/prefs";
 
 export const metadata = { title: "Account" };
 export const dynamic = "force-dynamic";
@@ -30,6 +32,8 @@ export default async function AccountPage({ searchParams }: { searchParams: Prom
     user.role === "COMPANY" && user.organisationId && !forced
       ? await db.companyProfile.findUnique({ where: { organisationId: user.organisationId } })
       : null;
+
+  const digestOn = forced ? true : await wantsDigest(user.id);
 
   return (
     <main className="pt-main narrow" id="main">
@@ -69,6 +73,18 @@ export default async function AccountPage({ searchParams }: { searchParams: Prom
       )}
 
       {!forced && (
+        <section className="pt-card" style={{ marginTop: 20 }} aria-labelledby="emailprefs">
+          <h3 id="emailprefs">Email</h3>
+          <p className="pt-hint" style={{ margin: "8px 0 14px" }}>
+            Weekly summary: <strong>{digestOn ? "on" : "off"}</strong>. It is only sent when there is something to report. Emails about your password and connection requests are always sent.
+          </p>
+          <form action={toggleDigest}>
+            <button type="submit" className="pt-btn small ghost">{digestOn ? "Turn the weekly summary off" : "Turn the weekly summary on"}</button>
+          </form>
+        </section>
+      )}
+
+      {!forced && (
         <section className="pt-card" style={{ marginTop: 20 }} aria-labelledby="sess">
           <h3 id="sess">Where you are signed in</h3>
           <p className="pt-hint" style={{ margin: "8px 0 14px" }}>
@@ -85,7 +101,7 @@ export default async function AccountPage({ searchParams }: { searchParams: Prom
             Private to your company and WAJIBU. Tell us your industry and the causes you care about &ndash; WAJIBU uses this to suggest suitable charities.
           </p>
           <div style={{ marginBottom: 14 }}><Meter c={companyCompleteness(company, true)} label="Your profile" /></div>
-          {saved && <div className="pt-msg ok" role="status">Saved.</div>}
+          {saved && <div className="pt-msg ok" role="status">{saved === "digestoff" ? "Weekly summary turned off." : saved === "digeston" ? "Weekly summary turned on." : "Saved."}</div>}
           <form action={updateCompanyProfile} className="pt-form">
             <div className="pt-field">
               <label htmlFor="industry">Industry</label>

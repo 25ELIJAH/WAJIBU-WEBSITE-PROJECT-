@@ -14,7 +14,7 @@ test("company digest: counts, suggestions and an opt-out line", () => {
   const d = companyDigest("Northbridge", O, { newCharities: 2, fits: [{ name: "Green Canopy", because: ["environment"] }] })!;
   assert.match(d.text, /2 new charities have joined/);
   assert.match(d.text, /Green Canopy \(environment\)/);
-  assert.match(d.text, /To stop it, email/);
+  assert.match(d.text, /To stop it, turn it off/);
   assert.match(companyDigest("A", O, { newCharities: 1, fits: [] })!.text, /1 new charity has joined/);
 });
 

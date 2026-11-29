@@ -6,7 +6,7 @@ export type Digest = { subject: string; text: string };
 
 const footer = (origin: string) =>
   `\n\nOpen the portal: ${origin}/login\nYou get this short summary once a week, only when there is something to report. ` +
-  `To stop it, email Admin1@wajibu.uk.\n\nWAJIBU Charity Portal`;
+  `To stop it, turn it off on the Account page (${origin}/portal/account).\n\nWAJIBU Charity Portal`;
 
 const plural = (n: number, one: string, many: string) => `${n} ${n === 1 ? one : many}`;
 
