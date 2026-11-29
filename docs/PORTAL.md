@@ -15,7 +15,7 @@ profile and every introduction. The portal uses the same palette, fonts and butt
 | Uploads | **No upload capability for charities or companies.** Only WAJIBU administrators add photos (JPG/PNG/WebP, 5 MB, verified from the file bytes, stored in the database and served only to permitted users). No videos. |
 | Sectors | Environment, Social Welfare, Education and Orphanage to start. WAJIBU manages the list in **Admin → Sectors** – add, rename, hide, or remove a sector (only when no charity uses it); existing tags keep working. |
 | Profile | Directory cards show **name and country only**. The profile page shows the registered charity number in the summary. |
-| Search | Companies filter by **sector** and can search by name or country; results are paged (24 per page). The company profile already stores a `values` field to feed the future AI matching feature. |
+| Search | Companies filter by **sector** and can search by name or country; results are paged (24 per page). Company administrators keep their own **industry** and **values & priorities** on their Account page (text only, private); this feeds the future AI matching. |
 | Shortlist | Companies tick several charities, add them to their **dashboard** shortlist, then request a connection for the selection. |
 | Matching | The company selects the charity, **WAJIBU takes over**. Both parties are notified (in-app, plus email when configured). The charity is told "a company has expressed interest" – the company's identity stays with WAJIBU. |
 | Featuring | WAJIBU can **feature** a charity and set a **compliance level (0–5)**. Order: featured → compliance level → A–Z. |
