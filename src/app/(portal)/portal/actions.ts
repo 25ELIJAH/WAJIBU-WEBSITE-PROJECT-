@@ -131,3 +131,21 @@ export async function requestDeletion(formData: FormData) {
   }
   redirect("/portal/account?deletion=1");
 }
+
+/**
+ * A company administrator keeps their own industry and "values & priorities" up to date. This is text only
+ * (no uploads) and stays private to the company and WAJIBU; it is the input for the future AI matching.
+ */
+export async function updateCompanyProfile(formData: FormData) {
+  const user = await requireUser("COMPANY");
+  const industry = String(formData.get("industry") ?? "").trim().slice(0, 160);
+  const values = String(formData.get("values") ?? "").trim().slice(0, 4000);
+  await db.companyProfile.upsert({
+    where: { organisationId: user.organisationId! },
+    update: { industry, values },
+    create: { organisationId: user.organisationId!, industry, values },
+  });
+  await audit(user.id, "company.profile", user.organisationId!);
+  revalidatePath("/portal/account");
+  redirect("/portal/account?saved=1");
+}

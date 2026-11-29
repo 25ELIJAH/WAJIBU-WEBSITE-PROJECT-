@@ -1,7 +1,7 @@
 import { requireUserAllowPasswordChange } from "@/lib/portal/session";
 import { db } from "@/lib/portal/db";
 import { changePassword } from "../../auth-actions";
-import { requestDeletion } from "../actions";
+import { requestDeletion, updateCompanyProfile } from "../actions";
 
 export const metadata = { title: "Account" };
 export const dynamic = "force-dynamic";
@@ -14,13 +14,18 @@ const ERRORS: Record<string, string> = {
   same: "Choose a password different from the current one.",
 };
 
-export default async function AccountPage({ searchParams }: { searchParams: Promise<{ first?: string; error?: string; deletion?: string }> }) {
+export default async function AccountPage({ searchParams }: { searchParams: Promise<{ first?: string; error?: string; deletion?: string; saved?: string }> }) {
   const user = await requireUserAllowPasswordChange();
-  const { first, error, deletion } = await searchParams;
+  const { first, error, deletion, saved } = await searchParams;
   const forced = user.mustChangePassword || first;
   const pendingDeletion =
     user.organisationId && !forced
       ? await db.deletionRequest.findFirst({ where: { organisationId: user.organisationId, status: "PENDING" } })
+      : null;
+
+  const company =
+    user.role === "COMPANY" && user.organisationId && !forced
+      ? await db.companyProfile.findUnique({ where: { organisationId: user.organisationId } })
       : null;
 
   return (
@@ -48,6 +53,27 @@ export default async function AccountPage({ searchParams }: { searchParams: Prom
         </div>
         <button type="submit" className="pt-btn">Update password</button>
       </form>
+
+      {user.role === "COMPANY" && !forced && (
+        <section className="pt-card" style={{ marginTop: 20 }} aria-labelledby="prof">
+          <h3 id="prof">Your company profile</h3>
+          <p className="pt-hint" style={{ margin: "8px 0 14px" }}>
+            Private to your company and WAJIBU. Tell us your industry and the causes you care about &ndash; WAJIBU uses this to suggest suitable charities.
+          </p>
+          {saved && <div className="pt-msg ok" role="status">Saved.</div>}
+          <form action={updateCompanyProfile} className="pt-form">
+            <div className="pt-field">
+              <label htmlFor="industry">Industry</label>
+              <input id="industry" name="industry" maxLength={160} defaultValue={company?.industry ?? ""} />
+            </div>
+            <div className="pt-field">
+              <label htmlFor="values">Values &amp; priorities</label>
+              <textarea id="values" name="values" maxLength={4000} defaultValue={company?.values ?? ""} />
+            </div>
+            <div><button type="submit" className="pt-btn">Save profile</button></div>
+          </form>
+        </section>
+      )}
 
       {user.organisationId && !forced && (
         <section className="pt-card" style={{ marginTop: 20 }} aria-labelledby="del">
