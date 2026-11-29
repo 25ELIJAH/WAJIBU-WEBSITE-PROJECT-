@@ -71,6 +71,7 @@ export default async function PortalLayout({ children }: { children: React.React
                 <Link href="/portal/notifications">
                   Notifications{unread > 0 && <span className="pt-badge">{unread}</span>}
                 </Link>
+                <Link href="/help">Help</Link>
                 <Link href="/portal/account">Account</Link>
                 <form action={logout}>
                   <button type="submit">Sign out</button>
@@ -79,6 +80,7 @@ export default async function PortalLayout({ children }: { children: React.React
             ) : (
               <>
                 <Link href="/">Main site</Link>
+                <Link href="/help">How it works</Link>
                 <Link href="/request-access">Request access</Link>
                 <Link href="/login">Sign in</Link>
               </>
