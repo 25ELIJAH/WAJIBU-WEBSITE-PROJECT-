@@ -2,19 +2,28 @@ import Link from "next/link";
 import { db } from "@/lib/portal/db";
 import { requireUser } from "@/lib/portal/session";
 import { missingForPublish } from "@/lib/portal/readiness";
+import { ORG_STATUS_FILTERS, ci, normaliseOrgStatus, orgListHref } from "@/lib/portal/search";
 import { createOrganisation } from "../actions";
 import FlashBox from "../FlashBox";
 
 export const metadata = { title: "Organisations" };
 export const dynamic = "force-dynamic";
 
-export default async function OrganisationsPage({ searchParams }: { searchParams: Promise<{ type?: string; msg?: string; error?: string }> }) {
+export default async function OrganisationsPage({ searchParams }: { searchParams: Promise<{ type?: string; msg?: string; error?: string; q?: string; status?: string }> }) {
   await requireUser("ADMIN");
-  const { type, msg, error } = await searchParams;
+  const { type, msg, error, q: rawQ, status: rawStatus } = await searchParams;
+  const q = (rawQ ?? "").trim().slice(0, 80);
+  const status = normaliseOrgStatus(rawStatus);
   const filter = type === "CHARITY" || type === "COMPANY" ? type : null;
 
   const orgs = await db.organisation.findMany({
-    where: filter ? { type: filter } : {},
+    where: {
+      ...(filter ? { type: filter } : {}),
+      ...(q ? { OR: [{ name: { contains: q, ...ci } }, { country: { contains: q, ...ci } }] } : {}),
+      ...(status === "published" ? { charity: { is: { published: true } } } : {}),
+      ...(status === "draft" ? { charity: { is: { published: false } } } : {}),
+      ...(status === "suspended" ? { status: { not: "APPROVED" } } : {}),
+    },
     include: { users: { select: { name: true, email: true, lastLoginAt: true } }, charity: { select: { published: true, featured: true, summary: true, registeredNumber: true, sectors: true, _count: { select: { photos: true } } } } },
     orderBy: [{ type: "asc" }, { name: "asc" }],
   });
@@ -28,14 +37,28 @@ export default async function OrganisationsPage({ searchParams }: { searchParams
       {error && <div className="pt-msg err">{error === "email" ? "That administrator email already has an account." : "Please check the details and try again."}</div>}
 
       <div className="pt-subnav">
-        <Link href="/admin/organisations" className={`pt-chip${!filter ? " on" : ""}`}>All</Link>
-        <Link href="/admin/organisations?type=CHARITY" className={`pt-chip${filter === "CHARITY" ? " on" : ""}`}>Charities</Link>
-        <Link href="/admin/organisations?type=COMPANY" className={`pt-chip${filter === "COMPANY" ? " on" : ""}`}>Companies</Link>
+        <Link href={orgListHref({ status, q })} className={`pt-chip${!filter ? " on" : ""}`}>All</Link>
+        <Link href={orgListHref({ type: "CHARITY", status, q })} className={`pt-chip${filter === "CHARITY" ? " on" : ""}`}>Charities</Link>
+        <Link href={orgListHref({ type: "COMPANY", status, q })} className={`pt-chip${filter === "COMPANY" ? " on" : ""}`}>Companies</Link>
         <a href={`/api/portal/organisations${filter ? `?type=${filter}` : ""}`} className="pt-chip" download>Download CSV</a>
       </div>
+      <div className="pt-subnav">
+        <Link href={orgListHref({ type: filter, q })} className={`pt-chip${!status ? " on" : ""}`}>Any status</Link>
+        {Object.entries(ORG_STATUS_FILTERS).map(([k, label]) => (
+          <Link key={k} href={orgListHref({ type: filter, status: k, q })} className={`pt-chip${status === k ? " on" : ""}`}>{label}</Link>
+        ))}
+      </div>
+      <form method="get" action="/admin/organisations" role="search" className="pt-row" style={{ margin: "0 0 20px" }}>
+        {filter && <input type="hidden" name="type" value={filter} />}
+        {status && <input type="hidden" name="status" value={status} />}
+        <label htmlFor="q" className="pt-hint">Search</label>
+        <input id="q" name="q" type="search" defaultValue={q} maxLength={80} placeholder="Name or country" style={{ flex: "1 1 240px" }} />
+        <button type="submit" className="pt-btn small dark">Search</button>
+        {(q || status) && <Link href={orgListHref({ type: filter })} className="pt-btn small ghost">Clear</Link>}
+      </form>
 
       {orgs.length === 0 ? (
-        <div className="pt-empty">No organisations yet. Approve a request or add one below.</div>
+        <div className="pt-empty">{q || status ? "No organisations match those filters." : "No organisations yet. Approve a request or add one below."}</div>
       ) : (
         <div className="pt-tablewrap">
           <table className="pt-table">
