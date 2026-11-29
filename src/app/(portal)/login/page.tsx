@@ -10,10 +10,10 @@ const ERRORS: Record<string, string> = {
   locked: "Too many attempts. Please wait 15 minutes and try again.",
 };
 
-export default async function LoginPage({ searchParams }: { searchParams: Promise<{ error?: string; next?: string; reset?: string }> }) {
+export default async function LoginPage({ searchParams }: { searchParams: Promise<{ error?: string; next?: string; reset?: string; out?: string }> }) {
   const user = await getCurrentUser();
   if (user) redirect(user.role === "ADMIN" ? "/admin" : "/portal");
-  const { error, next, reset } = await searchParams;
+  const { error, next, reset, out } = await searchParams;
 
   return (
     <main className="pt-main narrow" id="main">
@@ -24,6 +24,7 @@ export default async function LoginPage({ searchParams }: { searchParams: Promis
         administrator login.
       </p>
       {reset && <div className="pt-msg ok" role="status">Your password has been changed. Please sign in with the new one.</div>}
+      {out && <div className="pt-msg ok" role="status">You have been signed out on every device.</div>}
       {error && <div className="pt-msg err" role="alert">{ERRORS[error] ?? ERRORS.invalid}</div>}
       <form action={login} className="pt-card pt-form">
         <input type="hidden" name="next" value={next ?? ""} />

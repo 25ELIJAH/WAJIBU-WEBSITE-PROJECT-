@@ -13,6 +13,7 @@ import { COMPLIANCE_LEVELS, CONNECTION_STATUSES, parseSectors, slugify } from "@
 import { getAllSectors } from "@/lib/portal/sectors";
 import { prepareImage, type PreparedImage } from "@/lib/portal/storage";
 import { sendMail } from "@/lib/portal/mail";
+import { missingForPublish } from "@/lib/portal/readiness";
 
 const cuid = z.string().regex(/^[a-z0-9]{20,30}$/);
 const text = (max: number) => z.string().trim().max(max);
@@ -136,6 +137,48 @@ export async function updateOrganisation(formData: FormData) {
   await audit(admin.id, "org.update", orgId);
   revalidatePath(`/admin/organisations/${orgId}`);
   redirect(`/admin/organisations/${orgId}?msg=saved`);
+}
+
+/**
+ * One action on several organisations at once, from the Organisations list. Publishing skips any charity that
+ * is not complete (summary, number, sector, photo, administrator) so a half-finished profile never goes live by accident.
+ */
+export async function bulkOrganisations(formData: FormData) {
+  const admin = await requireUser("ADMIN");
+  const action = String(formData.get("bulk") ?? "");
+  const rawBack = String(formData.get("back") ?? "");
+  const back = rawBack.startsWith("/admin/organisations") && !rawBack.includes("//") ? rawBack : "/admin/organisations";
+  const go = (qs: string) => redirect(`${back}${back.includes("?") ? "&" : "?"}${qs}`);
+  const orgIds = [...new Set(formData.getAll("orgId").map(String).filter((id) => cuid.safeParse(id).success))].slice(0, 200);
+  if (!orgIds.length) go("msg=bulknone");
+
+  let done = 0;
+  let skipped = 0;
+  if (action === "publish") {
+    const charities = await db.charityProfile.findMany({
+      where: { organisationId: { in: orgIds }, published: false, organisation: { status: "APPROVED" } },
+      include: { organisation: { include: { users: { select: { id: true }, take: 1 } } }, _count: { select: { photos: true } } },
+    });
+    for (const c of charities) {
+      const missing = missingForPublish({ summary: c.summary, registeredNumber: c.registeredNumber, sectors: c.sectors, photoCount: c._count.photos }, c.organisation.users.length > 0);
+      if (missing.length) { skipped++; continue; }
+      await db.charityProfile.update({ where: { id: c.id }, data: { published: true } });
+      await notifyOrganisation(c.organisationId, "Your profile is now live", "WAJIBU has published your charity profile. Companies signed in to the portal can now find it in the directory.", "/portal");
+      await audit(admin.id, "charity.publish", c.organisationId);
+      done++;
+    }
+  } else if (action === "unpublish") {
+    done = (await db.charityProfile.updateMany({ where: { organisationId: { in: orgIds }, published: true }, data: { published: false } })).count;
+  } else if (action === "suspend") {
+    done = (await db.organisation.updateMany({ where: { id: { in: orgIds }, status: "APPROVED" }, data: { status: "SUSPENDED" } })).count;
+  } else if (action === "activate") {
+    done = (await db.organisation.updateMany({ where: { id: { in: orgIds }, status: "SUSPENDED" }, data: { status: "APPROVED" } })).count;
+  } else {
+    go("error=invalid");
+  }
+  await audit(admin.id, "org.bulk", `${action}: ${done} done, ${skipped} skipped`);
+  revalidatePath("/admin/organisations");
+  go(`msg=bulk&did=${action}&n=${done}&skipped=${skipped}`);
 }
 
 const charitySchema = z.object({

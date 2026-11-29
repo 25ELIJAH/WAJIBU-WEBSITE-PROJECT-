@@ -2,7 +2,7 @@ import Link from "next/link";
 import { db } from "@/lib/portal/db";
 import { requireUser } from "@/lib/portal/session";
 import { emailConfigured } from "@/lib/portal/mail";
-import { missingForPublish } from "@/lib/portal/readiness";
+import { loadAttention } from "@/lib/portal/attention";
 import { FEED_ACTIONS, describeEvent } from "@/lib/portal/feed";
 import FlashBox from "./FlashBox";
 
@@ -24,20 +24,14 @@ export default async function AdminHome({ searchParams }: { searchParams: Promis
     db.deletionRequest.count({ where: { status: "PENDING" } }),
   ]);
 
-  // what needs a human today: stale requests, drafts that are ready, logins nobody has used
-  const staleCutoff = new Date(Date.now() - 5 * 24 * 60 * 60 * 1000);
-  const [staleConns, drafts, neverSignedIn] = await Promise.all([
-    db.connection.count({ where: { status: "NEW", createdAt: { lt: staleCutoff } } }),
-    db.charityProfile.findMany({ where: { published: false, organisation: { status: "APPROVED" } }, include: { organisation: { include: { users: { select: { id: true }, take: 1 } } }, _count: { select: { photos: true } } } }),
-    db.organisation.count({ where: { status: "APPROVED", users: { some: {}, none: { lastLoginAt: { not: null } } } } }),
-  ]);
+  const { staleConns, readyDrafts, neverSignedIn } = await loadAttention();
+
   // recent happenings, from the audit log (the full log is under Activity)
   const events = await db.auditLog.findMany({ where: { action: { in: FEED_ACTIONS } }, orderBy: { createdAt: "desc" }, take: 8 });
   const actorIds = [...new Set(events.map((e) => e.actorId).filter((x): x is string => !!x))];
   const actors = new Map(
     (await db.user.findMany({ where: { id: { in: actorIds } }, select: { id: true, name: true, organisation: { select: { name: true } } } })).map((u) => [u.id, u])
   );
-  const readyDrafts = drafts.filter((d) => missingForPublish({ summary: d.summary, registeredNumber: d.registeredNumber, sectors: d.sectors, photoCount: d._count.photos }, d.organisation.users.length > 0).length === 0).length;
   const attention = [
     { n: staleConns, text: `connection request${staleConns === 1 ? " has" : "s have"} waited more than 5 days with no response`, href: "/admin/connections?status=NEW" },
     { n: readyDrafts, text: `draft charit${readyDrafts === 1 ? "y is" : "ies are"} complete and ready to publish`, href: "/admin/organisations?type=CHARITY&status=draft" },

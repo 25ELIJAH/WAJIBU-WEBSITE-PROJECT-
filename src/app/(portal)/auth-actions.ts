@@ -10,11 +10,21 @@ import { sendMail } from "@/lib/portal/mail";
 import { siteOrigin } from "@/lib/portal/origin";
 import { RESET_TTL_MS, generateToken, hashToken, sessionCutoff } from "@/lib/portal/token";
 import { findValidReset } from "@/lib/portal/reset";
+import { headers } from "next/headers";
 
 // Throttle: failed sign-ins are already recorded in the audit log, so the limit is enforced from the
 // database and holds across server instances and restarts.
 const WINDOW_MS = 15 * 60 * 1000;
 const MAX_ATTEMPTS = 8;
+
+// A second limit per network address, so one source cannot try many different accounts one after another.
+const MAX_ATTEMPTS_PER_IP = 25;
+async function clientIp() {
+  const h = await headers();
+  return (h.get("x-forwarded-for")?.split(",")[0] ?? h.get("x-real-ip") ?? "unknown").trim().slice(0, 64);
+}
+const recentIpFailures = (ip: string) =>
+  db.auditLog.count({ where: { action: "login.failed.ip", detail: ip, createdAt: { gt: new Date(Date.now() - WINDOW_MS) } } });
 
 const recentFailures = (email: string) =>
   db.auditLog.count({
@@ -42,7 +52,8 @@ export async function login(formData: FormData) {
   if (!parsed.success) redirect("/login?error=invalid");
   const { email, password, next } = parsed.data;
 
-  if ((await recentFailures(email)) >= MAX_ATTEMPTS) redirect("/login?error=locked");
+  const ip = await clientIp();
+  if ((await recentFailures(email)) >= MAX_ATTEMPTS || (await recentIpFailures(ip)) >= MAX_ATTEMPTS_PER_IP) redirect("/login?error=locked");
 
   const user = await db.user.findUnique({ where: { email }, include: { organisation: true } });
   const ok =
@@ -54,6 +65,7 @@ export async function login(formData: FormData) {
 
   if (!ok || !user) {
     await audit(null, "login.failed", email);
+    await audit(null, "login.failed.ip", ip);
     redirect("/login?error=invalid");
   }
 
@@ -71,6 +83,16 @@ export async function logout() {
   if (user) await audit(user.id, "logout");
   await destroySession();
   redirect("/login");
+}
+
+/** Ends every session of the signed-in user on every device, this one included. */
+export async function signOutEverywhere() {
+  const user = await getCurrentUser();
+  if (!user) redirect("/login");
+  await db.user.update({ where: { id: user.id }, data: { sessionsValidFrom: sessionCutoff() } });
+  await audit(user.id, "session.revoke_all");
+  await destroySession();
+  redirect("/login?out=1");
 }
 
 const changeSchema = z.object({

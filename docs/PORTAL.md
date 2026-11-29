@@ -22,6 +22,8 @@ profile and every introduction. The portal uses the same palette, fonts and butt
 | Featuring | WAJIBU can **feature** a charity and set a **compliance level (0–5)**. Order: featured → compliance level → A–Z. |
 | Reporting | Admin → Reports: views, distinct companies, shortlist adds and connection requests per charity (7/30/90 days or all time), with a **Download CSV** button (spreadsheet-safe). Admin → **Activity** is an audit log of sign-ins, password changes, approvals, deletions and exports. |
 | Change requests | A charity (or company) can send WAJIBU a **Request a change** message from its dashboard. Every admin is notified (and the admin mailbox emailed), with a link to the organisation. Limited to 5 a day per organisation. |
+| Bulk actions | Admin → Organisations: tick rows (or **Select all**), then publish, unpublish, suspend or reactivate in one go. Publishing skips charities whose profile is not complete. Filters are kept. |
+| Security | Sign-in is limited per email (8 in 15 min) and per network address (25 in 15 min). **Sign out on all devices** is on the Account page. |
 | Admin alerts | The **Requests** and **Connections** items in the admin navigation show a number while access requests, deletion requests or new connection requests are waiting. |
 | Branding | Portal pages reuse the WAJIBU site design and sit under the WAJIBU brand. |
 
@@ -52,6 +54,7 @@ Photos are stored in the database, so no separate file storage is needed.
    - `SESSION_SECRET` – a long random value: `node -e "console.log(require('crypto').randomBytes(48).toString('base64url'))"`
    - `NEXT_PUBLIC_SITE_URL` – `https://www.wajibu.uk`
    - optional: `RESEND_API_KEY`, `MAIL_FROM`, `NOTIFY_EMAIL` (email notifications)
+   - optional weekly digest emails: `CRON_SECRET` (any long random string; Vercel sends it to the cron) and `DIGEST_ENABLED=1`. Off until both are set and email works. Runs Mondays 08:00 UTC (see vercel.json); nobody is emailed twice in 6 days or when there is nothing to report.
 3. **Deploy.** `npm run build` generates the Postgres client and applies the migration automatically before building.
 4. **Create the first administrator once**, from your computer, pointing at the production database:
    `DATABASE_URL="postgresql://…" ADMIN_PASSWORD="a-strong-temporary-password" npm run db:seed`

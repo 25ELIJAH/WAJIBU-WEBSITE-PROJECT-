@@ -3,15 +3,17 @@ import { db } from "@/lib/portal/db";
 import { requireUser } from "@/lib/portal/session";
 import { missingForPublish } from "@/lib/portal/readiness";
 import { ORG_STATUS_FILTERS, normaliseOrgStatus, orgExportHref, orgListHref, orgWhere } from "@/lib/portal/search";
-import { createOrganisation } from "../actions";
+import { bulkOrganisations, createOrganisation } from "../actions";
+import SelectAll from "./SelectAll";
 import FlashBox from "../FlashBox";
 
 export const metadata = { title: "Organisations" };
 export const dynamic = "force-dynamic";
 
-export default async function OrganisationsPage({ searchParams }: { searchParams: Promise<{ type?: string; msg?: string; error?: string; q?: string; status?: string }> }) {
+export default async function OrganisationsPage({ searchParams }: { searchParams: Promise<{ type?: string; msg?: string; error?: string; q?: string; status?: string; did?: string; n?: string; skipped?: string }> }) {
   await requireUser("ADMIN");
-  const { type, msg, error, q: rawQ, status: rawStatus } = await searchParams;
+  const { type, msg, error, q: rawQ, status: rawStatus, did, n, skipped } = await searchParams;
+  const here = orgListHref({ type: type === "CHARITY" || type === "COMPANY" ? type : null, status: rawStatus, q: (rawQ ?? "").trim().slice(0, 80) });
   const q = (rawQ ?? "").trim().slice(0, 80);
   const status = normaliseOrgStatus(rawStatus);
   const filter = type === "CHARITY" || type === "COMPANY" ? type : null;
@@ -28,6 +30,13 @@ export default async function OrganisationsPage({ searchParams }: { searchParams
       <h1 className="pt-title">Organisations</h1>
       <FlashBox />
       {msg === "deleted" && <div className="pt-msg ok">Organisation deleted.</div>}
+      {msg === "bulknone" && <div className="pt-msg info" role="status">Tick at least one organisation first.</div>}
+      {msg === "bulk" && (
+        <div className="pt-msg ok" role="status">
+          Done for {Number(n) || 0} organisation{Number(n) === 1 ? "" : "s"}
+          {Number(skipped) > 0 && <> &ndash; {skipped} skipped because the profile is not complete yet (see &ldquo;Needs&rdquo; on each row)</>}.
+        </div>
+      )}
       {error && <div className="pt-msg err">{error === "email" ? "That administrator email already has an account." : "Please check the details and try again."}</div>}
 
       <div className="pt-subnav">
@@ -54,14 +63,30 @@ export default async function OrganisationsPage({ searchParams }: { searchParams
       {orgs.length === 0 ? (
         <div className="pt-empty">{q || status ? "No organisations match those filters." : "No organisations yet. Approve a request or add one below."}</div>
       ) : (
+        <form action={bulkOrganisations}>
+        <input type="hidden" name="back" value={here} />
+        <div className="pt-row" style={{ margin: "0 0 12px", alignItems: "flex-end" }}>
+          <div className="pt-field" style={{ flex: "0 1 260px" }}>
+            <label htmlFor="bulk">With the ticked organisations</label>
+            <select id="bulk" name="bulk" defaultValue="publish">
+              <option value="publish">Publish charities (complete drafts only)</option>
+              <option value="unpublish">Unpublish charities</option>
+              <option value="suspend">Suspend accounts</option>
+              <option value="activate">Reactivate accounts</option>
+            </select>
+          </div>
+          <button type="submit" className="pt-btn small dark">Apply</button>
+          <SelectAll />
+        </div>
         <div className="pt-tablewrap">
           <table className="pt-table">
             <thead>
-              <tr><th>Name</th><th>Type</th><th>Country</th><th>Administrator</th><th>Last sign-in</th><th>Status</th><th></th></tr>
+              <tr><th><span className="pt-sr">Select</span></th><th>Name</th><th>Type</th><th>Country</th><th>Administrator</th><th>Last sign-in</th><th>Status</th><th></th></tr>
             </thead>
             <tbody>
               {orgs.map((o) => (
                 <tr key={o.id}>
+                  <td><input type="checkbox" name="orgId" value={o.id} aria-label={`Select ${o.name}`} style={{ width: 18, height: 18, accentColor: "var(--gd)" }} /></td>
                   <td><strong>{o.name}</strong></td>
                   <td>{o.type === "CHARITY" ? "Charity" : "Company"}</td>
                   <td>{o.country}</td>
@@ -87,6 +112,7 @@ export default async function OrganisationsPage({ searchParams }: { searchParams
             </tbody>
           </table>
         </div>
+        </form>
       )}
 
       <details className="pt-card" style={{ marginTop: 32 }}>
