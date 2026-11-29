@@ -12,6 +12,7 @@ const AREAS: Record<string, { label: string; prefixes: string[] }> = {
   orgs: { label: "Organisations", prefixes: ["org.", "charity.", "company.", "photo.", "sector.", "staff.", "request."] },
   matching: { label: "Matching", prefixes: ["connection.", "shortlist."] },
   deletions: { label: "Deletions & exports", prefixes: ["deletion.", "report.", "charity.import"] },
+  email: { label: "Email problems", prefixes: ["mail."] },
 };
 
 export default async function ActivityPage({ searchParams }: { searchParams: Promise<{ area?: string }> }) {

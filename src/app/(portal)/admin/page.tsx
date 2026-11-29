@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { db } from "@/lib/portal/db";
 import { requireUser } from "@/lib/portal/session";
+import { emailConfigured } from "@/lib/portal/mail";
 import FlashBox from "./FlashBox";
 
 export const metadata = { title: "Admin overview" };
@@ -36,6 +37,12 @@ export default async function AdminHome({ searchParams }: { searchParams: Promis
       <p className="pt-sub">{openConns} connection request{openConns === 1 ? "" : "s"} currently open.</p>
       {pw && <div className="pt-msg ok">Your password has been updated.</div>}
       <FlashBox />
+      {!emailConfigured() && (
+        <div className="pt-msg info" role="status">
+          Email is not set up yet, so password-reset links and notifications are not being emailed (they still appear in the portal).
+          Add <code>RESEND_API_KEY</code> in the hosting settings to turn email on &ndash; see the go-live checklist in docs/PORTAL.md.
+        </div>
+      )}
 
       <div className="pt-grid cols3" style={{ gridTemplateColumns: "repeat(auto-fit, minmax(220px, 1fr))" }}>
         {stats.map((s) => (

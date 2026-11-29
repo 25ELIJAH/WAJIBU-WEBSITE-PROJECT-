@@ -51,7 +51,8 @@ export default async function PortalHome({ searchParams }: { searchParams: Promi
   /* ───────── company dashboard ───────── */
   const companyId = user.organisationId!;
   const labels = await getSectorLabels();
-  const [shortlist, connections, notes] = await Promise.all([
+  const since = new Date(Date.now() - 30 * 24 * 60 * 60 * 1000);
+  const [shortlist, connections, notes, fresh] = await Promise.all([
     db.shortlist.findMany({
       where: { companyId, charity: { published: true } },
       include: { charity: { include: { organisation: true } } },
@@ -64,6 +65,13 @@ export default async function PortalHome({ searchParams }: { searchParams: Promi
       take: 20,
     }),
     db.notification.findMany({ where: { userId: user.id }, orderBy: { createdAt: "desc" }, take: 5 }),
+    // charities WAJIBU has added to the directory in the last 30 days that this company has not already shortlisted
+    db.charityProfile.findMany({
+      where: { published: true, organisation: { status: "APPROVED", createdAt: { gte: since } }, shortlisted: { none: { companyId } } },
+      include: { organisation: true },
+      orderBy: { organisation: { createdAt: "desc" } },
+      take: 6,
+    }),
   ]);
 
   return (
@@ -76,6 +84,24 @@ export default async function PortalHome({ searchParams }: { searchParams: Promi
       </p>
       {pw && <div className="pt-msg ok">Your password has been updated.</div>}
       {msg && MSG[msg] && <div className={`pt-msg ${msg === "none" || msg === "exists" ? "info" : "ok"}`} role="status">{MSG[msg]}</div>}
+
+      {fresh.length > 0 && (
+        <section aria-labelledby="fresh" style={{ marginBottom: 40 }}>
+          <h2 id="fresh" style={{ fontSize: 28, marginBottom: 14 }}>New to the directory</h2>
+          <div className="pt-grid cols3">
+            {fresh.map((c) => (
+              <div key={c.id} className="pt-charity">
+                <span className="pt-featured">New</span>
+                <h3><Link href={`/portal/charity/${c.id}`}>{c.organisation.name}</Link></h3>
+                <p className="pt-country">{c.organisation.country}</p>
+                <div className="pt-tags">
+                  {parseSectors(c.sectors).map((s) => <span key={s} className="pt-tag">{labels[s] ?? s}</span>)}
+                </div>
+              </div>
+            ))}
+          </div>
+        </section>
+      )}
 
       <h2 style={{ fontSize: 28, marginBottom: 14 }}>Shortlisted charities</h2>
       {shortlist.length === 0 ? (

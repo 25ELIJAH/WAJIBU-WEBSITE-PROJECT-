@@ -18,16 +18,25 @@ export const metadata: Metadata = {
 export default async function PortalLayout({ children }: { children: React.ReactNode }) {
   const user = await getCurrentUser();
   const unread = user ? await db.notification.count({ where: { userId: user.id, readAt: null } }) : 0;
+  // Work waiting for WAJIBU: shown as numbers on the admin navigation so nothing is missed.
+  const [pendingAccess, pendingDeletions, newConnections] =
+    user?.role === "ADMIN"
+      ? await Promise.all([
+          db.accessRequest.count({ where: { status: "PENDING" } }),
+          db.deletionRequest.count({ where: { status: "PENDING" } }),
+          db.connection.count({ where: { status: "NEW" } }),
+        ])
+      : [0, 0, 0];
 
   const links =
     user?.role === "ADMIN"
       ? [
           { href: "/admin", label: "Overview", exact: true },
-          { href: "/admin/requests", label: "Requests" },
+          { href: "/admin/requests", label: "Requests", badge: pendingAccess + pendingDeletions },
           { href: "/admin/organisations", label: "Organisations" },
           { href: "/admin/sectors", label: "Sectors" },
           { href: "/admin/import", label: "Import" },
-          { href: "/admin/connections", label: "Connections" },
+          { href: "/admin/connections", label: "Connections", badge: newConnections },
           { href: "/admin/reports", label: "Reports" },
           { href: "/admin/staff", label: "Staff" },
           { href: "/admin/activity", label: "Activity" },

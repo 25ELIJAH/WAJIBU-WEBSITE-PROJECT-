@@ -20,6 +20,7 @@ profile and every introduction. The portal uses the same palette, fonts and butt
 | Matching | The company selects the charity, **WAJIBU takes over**. Both parties are notified (in-app, plus email when configured). The charity is told "a company has expressed interest" – the company's identity stays with WAJIBU. |
 | Featuring | WAJIBU can **feature** a charity and set a **compliance level (0–5)**. Order: featured → compliance level → A–Z. |
 | Reporting | Admin → Reports: views, distinct companies, shortlist adds and connection requests per charity (7/30/90 days or all time), with a **Download CSV** button (spreadsheet-safe). Admin → **Activity** is an audit log of sign-ins, password changes, approvals, deletions and exports. |
+| Admin alerts | The **Requests** and **Connections** items in the admin navigation show a number while access requests, deletion requests or new connection requests are waiting. |
 | Branding | Portal pages reuse the WAJIBU site design and sit under the WAJIBU brand. |
 
 ## Running it
@@ -58,6 +59,8 @@ Photos are stored in the database, so no separate file storage is needed.
    reset depends on this** – without it no reset email is delivered (WAJIBU can still reset passwords from Admin), and
    notifications appear in the portal only. `NEXT_PUBLIC_SITE_URL` must be the real address: it is used in emailed links
    (the request's Host header is deliberately never trusted in production).
+   Sending retries once on a network error, timeout or server error; a permanent failure (wrong key, unverified domain) is
+   not retried and shows up under Admin → Activity → **Email problems**. The Admin overview shows a notice while email is not set up.
 7. **Soft launch** – use Admin → **Import** to load the first charities from a CSV (e.g. a SharePoint export), then open each
    one to review the profile, add photos, assign its administrator and tick **Published**. Unpublished charities are
    invisible to companies. Admin → **Staff** manages WAJIBU administrator accounts.
