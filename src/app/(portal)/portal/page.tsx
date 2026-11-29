@@ -149,7 +149,10 @@ export default async function PortalHome({ searchParams }: { searchParams: Promi
         </section>
       )}
 
-      <h2 style={{ fontSize: 28, marginBottom: 14 }}>Shortlisted charities</h2>
+      <div className="pt-row" style={{ justifyContent: "space-between", alignItems: "baseline", marginBottom: 14 }}>
+        <h2 style={{ fontSize: 28, margin: 0 }}>Shortlisted charities</h2>
+        {shortlist.length >= 2 && <Link href="/portal/compare" className="pt-btn small dark">Compare side by side</Link>}
+      </div>
       {shortlist.length === 0 ? (
         <div className="pt-empty">
           Nothing shortlisted yet. <Link href="/portal/directory" style={{ textDecoration: "underline" }}>Browse the Charity Directory</Link> and
