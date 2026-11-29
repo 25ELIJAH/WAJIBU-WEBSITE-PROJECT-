@@ -7,6 +7,7 @@ import { parseSectors } from "@/lib/portal/constants";
 import { getSectorLabels } from "@/lib/portal/sectors";
 import { suggest } from "@/lib/portal/matching";
 import { loadAttention } from "@/lib/portal/attention";
+import { digestOptOuts } from "@/lib/portal/prefs";
 import { adminDigest, charityDigest, companyDigest, type Digest } from "@/lib/portal/digest";
 
 export const dynamic = "force-dynamic";
@@ -52,8 +53,10 @@ export async function GET(req: Request) {
     sectorLabels: parseSectors(c.sectors).map((k) => labels[k] ?? k),
   }));
 
+  const optedOut = await digestOptOuts(users.map((u) => u.id));
   let sent = 0;
   for (const u of users) {
+    if (optedOut.has(u.id)) continue;
     if (u.organisation && u.organisation.status !== "APPROVED") continue;
     const already = await db.auditLog.findFirst({ where: { action: "digest.sent", actorId: u.id, createdAt: { gte: new Date(now - 6 * DAY) } }, select: { id: true } });
     if (already) continue;

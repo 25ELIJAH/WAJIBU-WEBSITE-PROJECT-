@@ -24,7 +24,7 @@ import FlashBox from "../../FlashBox";
 export const metadata = { title: "Manage organisation" };
 export const dynamic = "force-dynamic";
 
-const MSG: Record<string, string> = { saved: "Saved.", photo: "Photo uploaded." };
+const MSG: Record<string, string> = { saved: "Saved.", photo: "Photo uploaded.", merged: "Merged. The duplicate has been removed." };
 
 export default async function OrganisationPage({
   params,
@@ -80,6 +80,11 @@ export default async function OrganisationPage({
       <p className="pt-eyebrow">{org.type === "CHARITY" ? "Charity" : "Company"}</p>
       <h1 className="pt-title">{org.name}</h1>
       <div style={{ maxWidth: 420, marginBottom: 20 }}><Meter c={complete} label="Profile" /></div>
+      {org.type === "CHARITY" && org.charity && (
+        <p className="pt-row" style={{ marginBottom: 16 }}>
+          <Link href={`/admin/organisations/${org.id}/preview`} className="pt-btn small ghost">Preview as a company</Link>
+        </p>
+      )}
       <FlashBox />
       {deletionRequest && (
         <div className="pt-msg err" role="status">
@@ -260,6 +265,14 @@ export default async function OrganisationPage({
         )}
         <p className="pt-hint" style={{ marginTop: 8 }}>Shows who did what and when. Deleted photos are not listed. Full record: <Link href="/admin/activity" style={{ textDecoration: "underline" }}>Activity log</Link>.</p>
       </section>
+
+      {org.type === "CHARITY" && (
+        <section className="pt-card" style={{ marginTop: 20 }}>
+          <h3>Duplicate of another charity?</h3>
+          <p className="pt-hint" style={{ margin: "6px 0 12px" }}>Merge another charity into this one, keeping its photos, shortlists and connection requests.</p>
+          <Link href={`/admin/organisations/${org.id}/merge`} className="pt-btn small ghost">Merge a duplicate into this charity</Link>
+        </section>
+      )}
 
       {/* ─── danger zone ─── */}
       <section className="pt-card" style={{ marginTop: 20, borderColor: "rgba(140,47,47,.35)" }}>

@@ -43,7 +43,7 @@ export default function DataAndPrivacyPage() {
       <h2 style={h}>Emails</h2>
       <p style={{ lineHeight: 1.7 }}>
         We email you about things that matter for your account: password resets, connection updates and, if switched on, a short weekly summary that is only sent when there is something to report. To stop the weekly
-        summary, email <a href="mailto:Admin1@wajibu.uk" style={{ textDecoration: "underline" }}>Admin1@wajibu.uk</a>.
+        summary, turn it off on the Account page.
       </p>
 
       <h2 style={h}>Your choices</h2>

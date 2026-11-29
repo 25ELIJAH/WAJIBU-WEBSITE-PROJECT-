@@ -116,14 +116,18 @@ async function main() {
     ["/admin/reports", "Backup"], ["/admin/status", null], ["/admin/activity", null], ["/admin/staff", null], ["/admin/sectors", null],
     ["/admin/search?q=demo", null],
   ]) await expectPage(p, p, ta, 200, t);
-  if (org) await expectPage("an organisation page", `/admin/organisations/${org.id}`, ta, 200);
+  if (org) {
+    await expectPage("an organisation page", `/admin/organisations/${org.id}`, ta, 200);
+    await expectPage("preview as a company", `/admin/organisations/${org.id}/preview`, ta, 200, "Preview");
+    await expectPage("merge page", `/admin/organisations/${org.id}/merge`, ta, 200, "Merge");
+  }
   const zip = await get("/api/portal/backup", ta);
   check("backup is a ZIP", zip.status === 200 && zip.buf.subarray(0, 2).toString() === "PK", `status ${zip.status}`);
 
   console.log("\nCompany");
   await expectPage("/portal", "/portal", tc, 200);
   await expectPage("/portal/directory", "/portal/directory", tc, 200);
-  await expectPage("/portal/account", "/portal/account", tc, 200, "Your data");
+  await expectPage("/portal/account", "/portal/account", tc, 200, "Weekly summary");
   await expectPage("/portal/shortlist.csv", "/api/portal/shortlist", tc, 200, "charity");
   const md = await get("/api/portal/my-data", tc);
   check("my-data is JSON", md.status === 200 && md.text.trim().startsWith("{"), `status ${md.status}`);

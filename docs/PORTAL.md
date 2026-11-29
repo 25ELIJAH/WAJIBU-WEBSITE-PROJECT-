@@ -117,3 +117,10 @@ Photos are stored in the database, so no separate file storage is needed.
 - People who use Request access now get an acknowledgement email (needs the same Resend settings as other email; silent when email is off).
 - A company can download its shortlist as CSV (`/api/portal/shortlist`) and print the dashboard or the compare page (navigation and buttons are hidden when printing).
 - Admin → Search (`/admin/search?q=`) finds organisations, logins, connection requests and access requests in one place.
+
+## Preview, CI, email preference, merge
+
+- Admin → an organisation → **Preview as a company** shows a charity profile as companies see it, with a note on whether it is published or what is missing. It records no profile view.
+- `.github/workflows/ci.yml` runs typecheck, unit tests and `npm run smoke` on every push and pull request.
+- Each login can turn its **weekly summary** off or on from the Account page. The choice is stored as `pref.digest_off` / `pref.digest_on` entries in the activity log (latest wins), so no schema change was needed; the digest cron skips anyone opted out.
+- **Merge a duplicate** (organisation page → "Merge a duplicate into this charity"): moves photos, shortlists (de-duplicated), connection requests and profile views to the kept charity, fills its empty fields, combines sectors, keeps the higher compliance level, moves the duplicate's login across if the kept charity has none, then deletes the duplicate. Needs the duplicate's name typed to confirm; recorded as `org.merge`.

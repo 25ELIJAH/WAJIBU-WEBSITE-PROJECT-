@@ -381,6 +381,59 @@ export async function deleteOrganisation(formData: FormData) {
   redirect("/admin/organisations?msg=deleted");
 }
 
+/* ───────────────────────── merge duplicate charities ───────────────────────── */
+
+/**
+ * Folds a duplicate charity (`dropId`) into the one to keep (`keepId`): photos, shortlists, connection requests and
+ * profile views move across, empty profile fields are filled from the duplicate, and the duplicate organisation is
+ * deleted. If the kept charity has no administrator, the duplicate's login moves to it.
+ */
+export async function mergeCharities(formData: FormData) {
+  const admin = await requireUser("ADMIN");
+  const keepId = cuid.safeParse(formData.get("keepId"));
+  const dropId = cuid.safeParse(formData.get("dropId"));
+  if (!keepId.success || !dropId.success || keepId.data === dropId.data) redirect("/admin/organisations?error=invalid");
+  const [keep, drop] = await Promise.all([
+    db.organisation.findUnique({ where: { id: keepId.data }, include: { charity: { include: { photos: true } }, users: true } }),
+    db.organisation.findUnique({ where: { id: dropId.data }, include: { charity: { include: { photos: true } }, users: true } }),
+  ]);
+  if (!keep?.charity || !drop?.charity) redirect("/admin/organisations?error=invalid");
+  if (String(formData.get("confirm") ?? "").trim() !== drop.name) redirect(`/admin/organisations/${keep.id}/merge?from=${drop.id}&error=confirm`);
+
+  const k = keep.charity;
+  const d = drop.charity;
+  const sectors = [...new Set([...parseSectors(k.sectors), ...parseSectors(d.sectors)])].join(",");
+  const photoBase = Math.max(0, ...k.photos.map((p) => p.sort)) + 1000;
+
+  await db.$transaction(async (tx) => {
+    await tx.photo.updateMany({ where: { charityId: d.id }, data: { charityId: k.id, sort: { increment: photoBase } } });
+    const mine = new Set((await tx.shortlist.findMany({ where: { charityId: k.id }, select: { companyId: true } })).map((s) => s.companyId));
+    for (const s of await tx.shortlist.findMany({ where: { charityId: d.id } })) {
+      if (mine.has(s.companyId)) await tx.shortlist.delete({ where: { id: s.id } });
+      else await tx.shortlist.update({ where: { id: s.id }, data: { charityId: k.id } });
+    }
+    await tx.connection.updateMany({ where: { charityId: d.id }, data: { charityId: k.id } });
+    await tx.profileView.updateMany({ where: { charityId: d.id }, data: { charityId: k.id } });
+    await tx.charityProfile.update({
+      where: { id: k.id },
+      data: {
+        summary: k.summary.trim() ? k.summary : d.summary,
+        registeredNumber: (k.registeredNumber ?? "").trim() ? k.registeredNumber : d.registeredNumber,
+        sectors,
+        complianceLevel: Math.max(k.complianceLevel, d.complianceLevel),
+        featured: k.featured || d.featured,
+      },
+    });
+    if (keep.users.length === 0 && drop.users.length > 0) await tx.user.updateMany({ where: { organisationId: drop.id }, data: { organisationId: keep.id } });
+    await tx.organisation.delete({ where: { id: drop.id } });
+  });
+
+  await audit(admin.id, "org.merge", `${drop.id} ${drop.name} into ${keep.id} ${keep.name}`);
+  revalidatePath("/admin", "layout");
+  revalidatePath("/portal", "layout");
+  redirect(`/admin/organisations/${keep.id}?msg=merged`);
+}
+
 /* ───────────────────────── connections ───────────────────────── */
 
 const connSchema = z.object({
