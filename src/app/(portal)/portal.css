@@ -134,3 +134,10 @@
 @media (prefers-reduced-motion: reduce) {
   .pt *, .pt *::before, .pt *::after { transition-duration: .01ms !important; animation-duration: .01ms !important; scroll-behavior: auto !important; }
 }
+
+/* profile completeness meter */
+.pt-meter { display: flex; align-items: center; gap: 10px; }
+.pt-meter-track { flex: 1 1 auto; min-width: 60px; height: 8px; border-radius: 99px; background: rgba(10, 61, 42, .1); overflow: hidden; }
+.pt-meter-fill { height: 100%; background: var(--gd); border-radius: 99px; }
+.pt-meter-fill.part { background: #d4a017; }
+.pt-meter-label { font-size: 12px; font-weight: 600; color: var(--gd); white-space: nowrap; }
