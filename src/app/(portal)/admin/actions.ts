@@ -15,6 +15,7 @@ import { prepareImage, type PreparedImage } from "@/lib/portal/storage";
 import { emailConfigured, sendMail } from "@/lib/portal/mail";
 import { missingForPublish } from "@/lib/portal/readiness";
 import { planImport, summarisePlan } from "@/lib/portal/import";
+import { mergedProfile, photoOffset, planShortlists } from "@/lib/portal/merge";
 
 const cuid = z.string().regex(/^[a-z0-9]{20,30}$/);
 const text = (max: number) => z.string().trim().max(max);
@@ -402,33 +403,23 @@ export async function mergeCharities(formData: FormData) {
 
   const k = keep.charity;
   const d = drop.charity;
-  const sectors = [...new Set([...parseSectors(k.sectors), ...parseSectors(d.sectors)])].join(",");
-  const photoBase = Math.max(0, ...k.photos.map((p) => p.sort)) + 1000;
+  const photoBase = photoOffset(k.photos.map((p) => p.sort));
 
   await db.$transaction(async (tx) => {
     await tx.photo.updateMany({ where: { charityId: d.id }, data: { charityId: k.id, sort: { increment: photoBase } } });
-    const mine = new Set((await tx.shortlist.findMany({ where: { charityId: k.id }, select: { companyId: true } })).map((s) => s.companyId));
-    for (const s of await tx.shortlist.findMany({ where: { charityId: d.id } })) {
-      if (mine.has(s.companyId)) await tx.shortlist.delete({ where: { id: s.id } });
-      else await tx.shortlist.update({ where: { id: s.id }, data: { charityId: k.id } });
-    }
+    const mine = (await tx.shortlist.findMany({ where: { charityId: k.id }, select: { companyId: true } })).map((s) => s.companyId);
+    const theirs = await tx.shortlist.findMany({ where: { charityId: d.id }, select: { id: true, companyId: true } });
+    const plan = planShortlists(mine, theirs);
+    await tx.shortlist.deleteMany({ where: { id: { in: plan.remove } } });
+    await tx.shortlist.updateMany({ where: { id: { in: plan.move } }, data: { charityId: k.id } });
     await tx.connection.updateMany({ where: { charityId: d.id }, data: { charityId: k.id } });
     await tx.profileView.updateMany({ where: { charityId: d.id }, data: { charityId: k.id } });
-    await tx.charityProfile.update({
-      where: { id: k.id },
-      data: {
-        summary: k.summary.trim() ? k.summary : d.summary,
-        registeredNumber: (k.registeredNumber ?? "").trim() ? k.registeredNumber : d.registeredNumber,
-        sectors,
-        complianceLevel: Math.max(k.complianceLevel, d.complianceLevel),
-        featured: k.featured || d.featured,
-      },
-    });
+    await tx.charityProfile.update({ where: { id: k.id }, data: mergedProfile(k, d) });
     if (keep.users.length === 0 && drop.users.length > 0) await tx.user.updateMany({ where: { organisationId: drop.id }, data: { organisationId: keep.id } });
     await tx.organisation.delete({ where: { id: drop.id } });
   });
 
-  await audit(admin.id, "org.merge", `${drop.id} ${drop.name} into ${keep.id} ${keep.name}`);
+  await audit(admin.id, "org.merge", `${keep.id} ${drop.name}`);
   revalidatePath("/admin", "layout");
   revalidatePath("/portal", "layout");
   redirect(`/admin/organisations/${keep.id}?msg=merged`);
