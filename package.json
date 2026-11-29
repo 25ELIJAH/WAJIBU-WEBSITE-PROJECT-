@@ -15,7 +15,8 @@
     "test": "node --conditions=react-server --import tsx --test tests/*.test.ts",
     "db:demo": "tsx prisma/demo.ts",
     "db:demo:clean": "tsx prisma/demo.ts clean",
-    "smoke": "node scripts/smoke.mjs"
+    "smoke": "node scripts/smoke.mjs",
+    "smoke:load": "node scripts/smoke.mjs --load"
   },
   "dependencies": {
     "@prisma/client": "^6.19.3",

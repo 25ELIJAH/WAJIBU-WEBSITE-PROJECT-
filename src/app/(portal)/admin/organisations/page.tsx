@@ -35,6 +35,9 @@ export default async function OrganisationsPage({ searchParams }: { searchParams
   // lowest quality first, so staff see which profiles to polish next; companies (no score) stay after the charities
   const shown = byQuality ? [...orgs].sort((a, b) => (quality.get(a.id)?.score ?? 101) - (quality.get(b.id)?.score ?? 101) || a.name.localeCompare(b.name)) : orgs;
 
+  // Show at most 200 rows: beyond that the page is slow and hard to scan, so staff narrow it with search or filters.
+  const visible = shown.slice(0, 200);
+
   return (
     <main className="pt-main" id="main">
       <p className="pt-eyebrow">Directory management</p>
@@ -56,6 +59,7 @@ export default async function OrganisationsPage({ searchParams }: { searchParams
         <Link href={orgListHref({ type: "COMPANY", status, q })} className={`pt-chip${filter === "COMPANY" ? " on" : ""}`}>Companies</Link>
         <a href={orgExportHref({ type: filter, status, q })} className="pt-chip" download>Download CSV</a>
       </div>
+      {shown.length > visible.length && <p className="pt-hint" style={{ marginBottom: 12 }}>Showing the first {visible.length} of {shown.length} organisations. Use search or the filters to narrow the list.</p>}
       <div className="pt-subnav">
         <Link href={sortHref(null)} className={`pt-chip${!byQuality ? " on" : ""}`}>Sort A&ndash;Z</Link>
         <Link href={sortHref("quality")} className={`pt-chip${byQuality ? " on" : ""}`}>Sort by profile quality (weakest first)</Link>
@@ -99,7 +103,7 @@ export default async function OrganisationsPage({ searchParams }: { searchParams
               <tr><th><span className="pt-sr">Select</span></th><th>Name</th><th>Type</th><th>Country</th><th>Administrator</th><th>Last sign-in</th><th>Status</th><th></th></tr>
             </thead>
             <tbody>
-              {shown.map((o) => (
+              {visible.map((o) => (
                 <tr key={o.id}>
                   <td><input type="checkbox" name="orgId" value={o.id} aria-label={`Select ${o.name}`} style={{ width: 18, height: 18, accentColor: "var(--gd)" }} /></td>
                   <td><strong>{o.name}</strong></td>

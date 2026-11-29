@@ -10,6 +10,7 @@ const PORT = 3100;
 const BASE = `http://localhost:${PORT}`;
 const SECRET = "smoke-test-secret-smoke-test-secret-0123456789";
 const isWin = process.platform === "win32";
+const LOAD = process.argv.includes("--load"); // npm run smoke:load: add a few hundred organisations and time the heavy pages
 
 function envValue(name) {
   if (process.env[name]) return process.env[name];
@@ -34,8 +35,8 @@ function check(name, ok, extra = "") {
 
 const run = (cmd) => spawnSync(cmd, { shell: true, stdio: "inherit" });
 
-async function token(uid) {
-  return new SignJWT({ uid }).setProtectedHeader({ alg: "HS256" }).setIssuedAt().setExpirationTime("1h").sign(new TextEncoder().encode(SECRET));
+async function token(uid, ageSeconds = 0) {
+  return new SignJWT({ uid }).setProtectedHeader({ alg: "HS256" }).setIssuedAt(Math.floor(Date.now() / 1000) - ageSeconds).setExpirationTime("1h").sign(new TextEncoder().encode(SECRET));
 }
 
 async function get(path, cookie) {
@@ -112,7 +113,13 @@ async function submitForm(path, cookie, pick, extra = {}) {
   if (!form) return { status: 0, location: "", missing: true };
   const fd = new FormData();
   for (const [k, v] of form.fields) fd.append(k, v);
-  for (const [k, v] of Object.entries(extra)) { fd.delete(k); fd.append(k, v); }
+  for (const [k, v] of Object.entries(extra)) {
+    fd.delete(k);
+    for (const one of [v].flat()) {
+      if (one instanceof Blob) fd.append(k, one, "upload.csv");
+      else fd.append(k, one);
+    }
+  }
   const res = await fetch(BASE + path, { method: "POST", body: fd, redirect: "manual", headers: { cookie: `wajibu_session=${cookie}` } });
   return { status: res.status, location: res.headers.get("location") ?? "" };
 }
@@ -138,6 +145,61 @@ async function waitForServer() {
 }
 
 let prisma;
+const rid = () => "ld" + [...Array(22)].map(() => "0123456789abcdef"[Math.floor(Math.random() * 16)]).join("");
+const chunks = (a, n) => Array.from({ length: Math.ceil(a.length / n) }, (_, i) => a.slice(i * n, i * n + n));
+
+/** Adds a realistic volume of demo-named data (removed again by db:demo:clean). */
+async function seedLoad(company) {
+  const sectors = ["environment", "social-welfare", "education", "orphanage"];
+  const charities = Array.from({ length: 300 }, (_, i) => ({ id: rid(), pid: rid(), i }));
+  const companies = Array.from({ length: 60 }, (_, i) => ({ id: rid(), pid: rid(), i }));
+  await prisma.organisation.createMany({
+    data: [
+      ...charities.map((c) => ({ id: c.id, type: "CHARITY", name: `Load Charity ${c.i} (Demo)`, country: ["Kenya", "Uganda", "Ghana", "UK"][c.i % 4] })),
+      ...companies.map((c) => ({ id: c.id, type: "COMPANY", name: `Load Company ${c.i} (Demo)`, country: "UK" })),
+    ],
+  });
+  await prisma.charityProfile.createMany({
+    data: charities.map((c) => ({ id: c.pid, organisationId: c.id, registeredNumber: "LD" + c.i, summary: "A load-test charity working on community projects. ".repeat(4), sectors: sectors[c.i % 4], complianceLevel: c.i % 6, published: c.i % 5 !== 0, featured: c.i % 40 === 0 })),
+  });
+  await prisma.companyProfile.createMany({ data: companies.map((c) => ({ id: c.pid, organisationId: c.id, industry: "Services", values: "We care about education and the environment." })) });
+  const pairs = [];
+  for (let i = 0; i < 800; i++) pairs.push({ co: companies[i % 60], ch: charities[(i * 7) % 300], i });
+  for (const part of chunks(pairs, 200)) {
+    await prisma.connection.createMany({ data: part.map((p) => ({ companyId: p.co.id, charityId: p.ch.pid, status: ["NEW", "IN_PROGRESS", "CLOSED"][p.i % 3], note: "Load test", createdAt: new Date(Date.now() - (p.i % 20) * 86400000) })) });
+  }
+  const seen = new Set();
+  const views = [];
+  for (let i = 0; i < 3000; i++) views.push({ charityId: charities[i % 300].pid, companyId: companies[i % 60].id, createdAt: new Date(Date.now() - (i % 25) * 86400000) });
+  for (const part of chunks(views, 500)) await prisma.profileView.createMany({ data: part });
+  const shorts = [];
+  for (let i = 0; i < 40; i++) shorts.push({ companyId: company.organisationId, charityId: charities[i * 5 + 1].pid });
+  for (const c of companies) for (let k = 0; k < 5; k++) { const ch = charities[(c.i * 5 + k) % 300].pid; const key = c.id + ch; if (!seen.has(key)) { seen.add(key); shorts.push({ companyId: c.id, charityId: ch }); } }
+  await prisma.shortlist.createMany({ data: shorts });
+  await prisma.auditLog.createMany({ data: Array.from({ length: 3000 }, (_, i) => ({ action: ["login.ok", "connection.request", "org.update"][i % 3], detail: "load", createdAt: new Date(Date.now() - i * 600000) })) });
+  console.log("Added 300 charities, 60 companies, 800 connection requests, 3000 profile views, 3000 activity entries.");
+}
+
+async function timePages(ta, tc) {
+  console.log("\nPage timings with the extra data (second request, so the first compile is not counted)");
+  const pages = [
+    [ta, "/admin"], [ta, "/admin/organisations"], [ta, "/admin/organisations?q=Load"], [ta, "/admin/organisations?sort=quality"],
+    [ta, "/admin/connections"], [ta, "/admin/reports"], [ta, "/admin/activity"], [ta, "/admin/search?q=load"], [ta, "/admin/status"],
+    [ta, "/api/portal/backup"], [tc, "/portal"], [tc, "/portal/directory"], [tc, "/portal/compare"], [tc, "/api/portal/shortlist"],
+  ];
+  for (const [cookie, path] of pages) {
+    try {
+      await get(path, cookie);
+      const t0 = Date.now();
+      const r = await get(path, cookie);
+      const ms = Date.now() - t0;
+      check(`${path} in ${ms} ms`, r.status === 200 && ms < 3000, r.status !== 200 ? `status ${r.status}` : "slower than 3 s");
+    } catch (e) {
+      check(path, false, String(e));
+    }
+  }
+}
+
 async function formTests({ ta, tc, company, charity }) {
   console.log("\nForm actions");
   const demo = { organisation: { name: { endsWith: "(Demo)" } } };
@@ -191,6 +253,51 @@ async function formTests({ ta, tc, company, charity }) {
   }
 }
 
+async function moreFormTests({ ta, company, charity }) {
+  console.log("\nMore form actions");
+
+  // charity: request a change to its profile
+  const tch = await token(charity.id);
+  const change = await submitForm("/portal", tch, (f) => f.html.includes('name="change"'), { change: "[smoke] please update our summary" });
+  const logged = await prisma.auditLog.findFirst({ where: { action: "change.request", actorId: charity.id } });
+  check("charity can request a profile change", redirected(change) && change.location.includes("msg=changesent") && !!logged, change.location || `status ${change.status}`);
+
+  // admin: bulk suspend and re-activate a demo company
+  const other = await prisma.organisation.findFirst({ where: { type: "COMPANY", name: { endsWith: "(Demo)" }, NOT: { id: company.organisationId } } });
+  if (other) {
+    const list = "/admin/organisations?type=COMPANY";
+    const pick = (f) => f.html.includes('name="bulk"');
+    const susp = await submitForm(list, ta, pick, { bulk: "suspend", orgId: [other.id] });
+    const after = await prisma.organisation.findUnique({ where: { id: other.id } });
+    check("bulk suspend works", redirected(susp) && after?.status !== "APPROVED", susp.location);
+    const act = await submitForm(list, ta, pick, { bulk: "activate", orgId: [other.id] });
+    const back = await prisma.organisation.findUnique({ where: { id: other.id } });
+    check("bulk activate works", redirected(act) && back?.status === "APPROVED", act.location);
+    const none = await submitForm(list, ta, pick, { bulk: "suspend" });
+    check("bulk with nothing ticked changes nothing", redirected(none) && none.location.includes("msg=bulknone"), none.location);
+  } else check("bulk actions need a spare demo company", false, "none found");
+
+  // admin: import check changes nothing, then a real import adds the charity
+  const csv = new Blob(["name,country,summary\nSmoke Test Charity (Demo),Kenya,A short test summary.\n"], { type: "text/csv" });
+  const imp = (mode) => submitForm("/admin/import", ta, (f) => f.html.includes('name="csv"'), { csv, mode });
+  const checked = await imp("check");
+  const afterCheck = await prisma.organisation.findFirst({ where: { name: "Smoke Test Charity (Demo)" } });
+  check("import check saves nothing", redirected(checked) && !afterCheck, checked.location);
+  const imported = await imp("import");
+  const afterImport = await prisma.organisation.findFirst({ where: { name: "Smoke Test Charity (Demo)" } });
+  check("import adds the charity as a draft", redirected(imported) && !!afterImport, imported.location);
+
+  // sign out everywhere ends the session
+  const second = await prisma.user.findFirst({ where: { role: "CHARITY", email: { endsWith: "@demo.wajibu.test" }, NOT: { id: charity.id } } });
+  if (second) {
+    const t2 = await token(second.id, 10); // issued 10 s ago: a session made in the same second as the cut-off is kept on purpose
+    const before = await get("/portal", t2);
+    const out = await submitForm("/portal/account", t2, (f) => f.html.includes("Sign out on all devices"));
+    const after = await get("/portal", t2);
+    check("sign out everywhere ends the session", before.status === 200 && redirected(out) && after.status >= 300 && after.status < 400, `before ${before.status}, after ${after.status}`);
+  }
+}
+
 async function main() {
   console.log("Loading demo data...");
   if (run("npm run db:demo --silent").status !== 0) throw new Error("demo data failed");
@@ -203,6 +310,7 @@ async function main() {
   if (!admin || !company || !charity) throw new Error("demo users missing");
   const org = await prisma.organisation.findFirst({ where: { name: { endsWith: "(Demo)" }, type: "CHARITY" } });
   const [ta, tc, th] = await Promise.all([token(admin.id), token(company.id), token(charity.id)]);
+  if (LOAD) await seedLoad(company);
   console.log("Starting the site on port " + PORT + "...");
   server = spawn("npx next dev -p " + PORT, { shell: true, stdio: "ignore", env: { ...process.env, SESSION_SECRET: SECRET } });
   if (!(await waitForServer())) throw new Error("the site did not start in time");
@@ -258,7 +366,9 @@ async function main() {
   console.log("\nCharity");
   await expectPage("/portal", "/portal", th, 200, "Interest in the last 30 days");
   await expectPage("/portal/account", "/portal/account", th, 200);
+  if (LOAD) await timePages(ta, tc);
   await formTests({ ta, tc, company, charity });
+  await moreFormTests({ ta, company, charity });
   const cmd = await get("/api/portal/my-data", th);
   check("charity my-data is JSON", cmd.status === 200 && cmd.text.trim().startsWith("{"), `status ${cmd.status}`);
   const noShort = await get("/api/portal/shortlist", th);
