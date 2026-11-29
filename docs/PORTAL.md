@@ -130,3 +130,8 @@ Photos are stored in the database, so no separate file storage is needed.
 - **Download a copy of an organisation** (`/api/portal/org-copy/<id>`, admin only; linked from the organisation's delete section and the merge confirmation): JSON with the profile, logins (no password hashes), shortlists, connection requests and photo captions. Logged as `org.copy`. Copies are downloaded, not stored, because the activity log is indexed and cannot hold large entries on Postgres.
 - **Admin → Announce**: one message to the administrators of all charities, all companies or everyone (up to 300 organisations, three announcements a day, confirmation tick required). Creates in-app notifications and email when email is set up. Logged as `announce.sent` and shown in the overview feed.
 - `npm run smoke` now also lints every portal page it loads for: one `<h1>`, `<main id="main">`, `lang`, image alt text, labelled form controls, named buttons and links, and table headers.
+
+## Form tests and keyboard use
+
+- `npm run smoke` now also submits real forms as signed-in demo users (the way a browser without JavaScript does) and checks the database afterwards: company adds a charity to the shortlist and requests a connection; admin announcements (including the 3-a-day limit and the confirmation tick); merge refusing a wrong name and then removing the duplicate. Announcement notifications created by the test are deleted afterwards.
+- Keyboard check (done by hand in the browser): the skip link is the first Tab stop and lands in the page content, every control has a visible gold focus outline, and sign-in works from the keyboard alone. Text-field focus outlines were strengthened to the darker gold for contrast.
