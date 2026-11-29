@@ -2,6 +2,7 @@ import { redirect } from "next/navigation";
 import { z } from "zod";
 import { db } from "@/lib/portal/db";
 import { notifyAdmins } from "@/lib/portal/notify";
+import { DAY_MS, HOUR_MS, accessRequestBlocked } from "@/lib/portal/limits";
 
 export const metadata = { title: "Request access" };
 
@@ -24,10 +25,11 @@ async function submit(formData: FormData) {
   const d = parsed.data;
   if (d.website) redirect("/request-access?sent=1"); // bot: pretend success
 
-  const recent = await db.accessRequest.count({
-    where: { email: d.email, createdAt: { gt: new Date(Date.now() - 24 * 3600 * 1000) } },
-  });
-  if (recent >= 3) redirect("/request-access?error=many");
+  const [sameEmail, siteWide] = await Promise.all([
+    db.accessRequest.count({ where: { email: d.email, createdAt: { gt: new Date(Date.now() - DAY_MS) } } }),
+    db.accessRequest.count({ where: { createdAt: { gt: new Date(Date.now() - HOUR_MS) } } }),
+  ]);
+  if (accessRequestBlocked(sameEmail, siteWide)) redirect("/request-access?error=many");
 
   const { website: _w, ...data } = d;
   await db.accessRequest.create({ data });
@@ -60,7 +62,7 @@ export default async function RequestAccessPage({ searchParams }: { searchParams
           {error && (
             <div className="pt-msg err" role="alert">
               {error === "many"
-                ? "We already have several requests from this email address. Please wait for WAJIBU to reply."
+                ? "We already have several requests from this email address, or are receiving a lot of requests right now. Please wait for WAJIBU to reply or try again later, or email Admin1@wajibu.uk."
                 : "Please check the form and try again."}
             </div>
           )}
