@@ -14,7 +14,8 @@
     "db:postgres": "node scripts/make-postgres-schema.mjs",
     "test": "node --conditions=react-server --import tsx --test tests/*.test.ts",
     "db:demo": "tsx prisma/demo.ts",
-    "db:demo:clean": "tsx prisma/demo.ts clean"
+    "db:demo:clean": "tsx prisma/demo.ts clean",
+    "smoke": "node scripts/smoke.mjs"
   },
   "dependencies": {
     "@prisma/client": "^6.19.3",

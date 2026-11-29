@@ -1,4 +1,5 @@
 import Link from "next/link";
+import PrintButton from "../PrintButton";
 import { redirect } from "next/navigation";
 import { db } from "@/lib/portal/db";
 import { requireUser } from "@/lib/portal/session";
@@ -223,7 +224,11 @@ export default async function PortalHome({ searchParams }: { searchParams: Promi
 
       <div className="pt-row" style={{ justifyContent: "space-between", alignItems: "baseline", marginBottom: 14 }}>
         <h2 style={{ fontSize: 28, margin: 0 }}>Shortlisted charities</h2>
-        {shortlist.length >= 2 && <Link href="/portal/compare" className="pt-btn small dark">Compare side by side</Link>}
+        <div className="pt-row pt-noprint">
+          {shortlist.length >= 2 && <Link href="/portal/compare" className="pt-btn small dark">Compare side by side</Link>}
+          {shortlist.length >= 1 && <a href="/api/portal/shortlist" className="pt-btn small ghost" download>Download CSV</a>}
+          {shortlist.length >= 1 && <PrintButton />}
+        </div>
       </div>
       {shortlist.length === 0 ? (
         <div className="pt-empty">

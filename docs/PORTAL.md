@@ -110,3 +110,10 @@ Photos are stored in the database, so no separate file storage is needed.
 
 - AI matching on company values (field and extension point exist: `CompanyProfile.values`, `src/app/api/chat/route.ts`).
 - Direct SharePoint connection (today: export to CSV and use Admin → Import).
+
+## Smoke test, shortlist export, admin search
+
+- `npm run smoke` starts the site on port 3100 against the local SQLite database, loads the demo data, signs in as a demo admin, company and charity, checks about 35 pages and permission rules, then stops the server and removes the demo data. It refuses to run if `DATABASE_URL` is Postgres.
+- People who use Request access now get an acknowledgement email (needs the same Resend settings as other email; silent when email is off).
+- A company can download its shortlist as CSV (`/api/portal/shortlist`) and print the dashboard or the compare page (navigation and buttons are hidden when printing).
+- Admin → Search (`/admin/search?q=`) finds organisations, logins, connection requests and access requests in one place.

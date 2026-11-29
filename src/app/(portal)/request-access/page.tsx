@@ -2,6 +2,7 @@ import { redirect } from "next/navigation";
 import { z } from "zod";
 import { db } from "@/lib/portal/db";
 import { notifyAdmins } from "@/lib/portal/notify";
+import { sendMail } from "@/lib/portal/mail";
 import { DAY_MS, HOUR_MS, accessRequestBlocked } from "@/lib/portal/limits";
 
 export const metadata = { title: "Request access" };
@@ -38,6 +39,12 @@ async function submit(formData: FormData) {
     `${d.type === "CHARITY" ? "Charity" : "Company"} in ${d.country}. Contact: ${d.contactName} <${d.email}>.`,
     "/admin/requests"
   );
+  // Acknowledge by email so the requester knows it arrived. Never blocks or fails the request.
+  await sendMail({
+    to: d.email,
+    subject: "We have received your WAJIBU access request",
+    text: `Hello ${d.contactName},\n\nThank you for asking to join the WAJIBU Charity Portal on behalf of ${d.orgName}. We have received your request and a member of the WAJIBU team will review it and reply to this email address.\n\nNo account has been created yet, and you do not need to do anything else. If you did not make this request, you can ignore this message.\n\nWAJIBU Charity Portal`,
+  }).catch(() => false);
   redirect("/request-access?sent=1");
 }
 
