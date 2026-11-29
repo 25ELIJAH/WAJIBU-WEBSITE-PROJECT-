@@ -298,6 +298,55 @@ async function moreFormTests({ ta, company, charity }) {
   }
 }
 
+async function edgeTests({ ta, tc, company }) {
+  console.log("\nEdge cases");
+  const ghost = "cm0000000000000000000000x"; // a well-formed id that does not exist
+  const notFound = async (label, path, cookie) => {
+    const r = await get(path, cookie);
+    check(label, r.status === 404, `status ${r.status}`);
+  };
+  await notFound("unknown charity id is a 404 for a company", `/portal/charity/${ghost}`, tc);
+  await notFound("malformed charity id is a 404, not an error", "/portal/charity/not-an-id", tc);
+  await notFound("unknown organisation is a 404 for admin", `/admin/organisations/${ghost}`, ta);
+  await notFound("malformed organisation id is a 404", "/admin/organisations/zzz", ta);
+  await notFound("preview of an unknown organisation is a 404", `/admin/organisations/${ghost}/preview`, ta);
+  await notFound("merge page for an unknown organisation is a 404", `/admin/organisations/${ghost}/merge`, ta);
+
+  const draft = await prisma.charityProfile.findFirst({ where: { published: false, organisation: { name: { endsWith: "(Demo)" } } } });
+  if (draft) await notFound("an unpublished charity is hidden from companies", `/portal/charity/${draft.id}`, tc);
+
+  for (const path of ["/portal/compare?charityId=%00&charityId=zzz", "/portal/directory?q=%00&sector=%25&country=%27", "/admin/organisations?type=x&status=y&q=%00&sort=%25", "/admin/search?q=%25", "/admin/search?q=%27%22", "/admin/connections?status=zzz&n=abc", "/admin/activity?area=nope"]) {
+    const cookie = path.startsWith("/admin") ? ta : tc;
+    const r = await get(path, cookie);
+    check(`odd query is handled: ${path.slice(0, 48)}`, r.status === 200, `status ${r.status}`);
+  }
+
+  // sessions that must not work
+  const secret = new TextEncoder().encode(SECRET);
+  const expired = await new SignJWT({ uid: company.id }).setProtectedHeader({ alg: "HS256" }).setIssuedAt(Math.floor(Date.now() / 1000) - 7200).setExpirationTime(Math.floor(Date.now() / 1000) - 3600).sign(secret);
+  const exp = await get("/portal", expired);
+  check("an expired session is sent to sign in", exp.status >= 300 && exp.status < 400, `status ${exp.status}`);
+  const tampered = tc.slice(0, -4) + (tc.endsWith("AAAA") ? "BBBB" : "AAAA");
+  const tam = await get("/portal", tampered);
+  check("a tampered session is sent to sign in", tam.status >= 300 && tam.status < 400, `status ${tam.status}`);
+  const wrongKey = await new SignJWT({ uid: company.id }).setProtectedHeader({ alg: "HS256" }).setIssuedAt().setExpirationTime("1h").sign(new TextEncoder().encode("some-other-secret-some-other-secret-0000"));
+  const wk = await get("/portal", wrongKey);
+  check("a session signed with another key is refused", wk.status >= 300 && wk.status < 400, `status ${wk.status}`);
+
+  // a suspended organisation loses access at once, and gets it back when reactivated
+  await prisma.organisation.update({ where: { id: company.organisationId }, data: { status: "SUSPENDED" } });
+  const susp = await get("/portal", tc);
+  await prisma.organisation.update({ where: { id: company.organisationId }, data: { status: "APPROVED" } });
+  const back = await get("/portal", tc);
+  check("a suspended organisation is locked out, then restored", susp.status >= 300 && susp.status < 400 && back.status === 200, `suspended ${susp.status}, restored ${back.status}`);
+
+  // a deactivated login is locked out
+  await prisma.user.update({ where: { id: company.id }, data: { active: false } });
+  const inactive = await get("/portal", tc);
+  await prisma.user.update({ where: { id: company.id }, data: { active: true } });
+  check("a deactivated login is locked out", inactive.status >= 300 && inactive.status < 400, `status ${inactive.status}`);
+}
+
 async function main() {
   console.log("Loading demo data...");
   if (run("npm run db:demo --silent").status !== 0) throw new Error("demo data failed");
@@ -369,6 +418,7 @@ async function main() {
   if (LOAD) await timePages(ta, tc);
   await formTests({ ta, tc, company, charity });
   await moreFormTests({ ta, company, charity });
+  await edgeTests({ ta, tc, company });
   const cmd = await get("/api/portal/my-data", th);
   check("charity my-data is JSON", cmd.status === 200 && cmd.text.trim().startsWith("{"), `status ${cmd.status}`);
   const noShort = await get("/api/portal/shortlist", th);
