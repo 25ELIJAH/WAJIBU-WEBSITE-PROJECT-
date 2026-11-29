@@ -69,7 +69,7 @@
 .pt-field label { font-size: 12px; font-weight: 600; letter-spacing: .5px; color: var(--gd); }
 .pt-field input, .pt-field select, .pt-field textarea { width: 100%; padding: 12px 14px; border: 1px solid rgba(10, 61, 42, 0.2); border-radius: 8px; background: #fff; font: 400 15px var(--sans); color: var(--char); }
 .pt-field textarea { min-height: 110px; resize: vertical; }
-.pt-field input:focus, .pt-field select:focus, .pt-field textarea:focus { outline: 2px solid rgba(212, 160, 23, 0.55); border-color: var(--gold); }
+.pt-field input:focus, .pt-field select:focus, .pt-field textarea:focus { outline: 2px solid var(--gold-text); border-color: var(--gold); }
 .pt-hint { font-size: 12px; color: var(--gray); }
 .pt-btn { display: inline-flex; align-items: center; justify-content: center; gap: 8px; padding: 13px 28px; border-radius: 50px; border: 0; cursor: pointer; font: 600 13px var(--sans); letter-spacing: .8px; background: linear-gradient(135deg, var(--gold), var(--golds)); color: var(--gdp); box-shadow: 0 6px 24px rgba(212, 160, 23, .3); transition: transform .2s, box-shadow .2s; }
 .pt-btn:hover { transform: translateY(-2px); box-shadow: 0 12px 30px rgba(212, 160, 23, .45); }
@@ -121,7 +121,7 @@
 
 /* directory search + paging */
 .pt-search { padding: 11px 16px; border: 1px solid rgba(10, 61, 42, 0.2); border-radius: 50px; background: #fff; font: 400 14px var(--sans); color: var(--char); min-width: 0; flex: 1 1 260px; max-width: 420px; }
-.pt-search:focus { outline: 2px solid rgba(212, 160, 23, 0.55); border-color: var(--gold); }
+.pt-search:focus { outline: 2px solid var(--gold-text); border-color: var(--gold); }
 .pt-pager { display: flex; align-items: center; justify-content: center; gap: 16px; margin-top: 28px; flex-wrap: wrap; }
 
 /* accessibility */

@@ -89,6 +89,35 @@ async function expectPage(label, path, cookie, status, contains) {
   }
 }
 
+const decode = (v) => v.replace(/&quot;/g, '"').replace(/&#x27;/g, "'").replace(/&amp;/g, "&").replace(/&lt;/g, "<").replace(/&gt;/g, ">");
+
+/** The forms on a page with their pre-filled fields (including the hidden server-action fields). */
+function parseForms(html) {
+  return [...html.matchAll(/<form\b[^>]*>([\s\S]*?)<\/form>/g)].map((m) => {
+    const fields = [];
+    for (const i of m[1].matchAll(/<input\b[^>]*>/g)) {
+      const name = (i[0].match(/\bname="([^"]*)"/) ?? [])[1];
+      const type = (i[0].match(/\btype="([^"]*)"/) ?? [])[1] ?? "text";
+      if (!name || ["submit", "button", "checkbox"].includes(type)) continue;
+      fields.push([decode(name), decode((i[0].match(/\bvalue="([^"]*)"/) ?? [])[1] ?? "")]);
+    }
+    return { fields, html: m[1] };
+  });
+}
+
+/** Submits a form the way a browser without JavaScript would, as a signed-in user. Returns status and redirect target. */
+async function submitForm(path, cookie, pick, extra = {}) {
+  const page = await get(path, cookie);
+  const form = parseForms(page.text).find(pick);
+  if (!form) return { status: 0, location: "", missing: true };
+  const fd = new FormData();
+  for (const [k, v] of form.fields) fd.append(k, v);
+  for (const [k, v] of Object.entries(extra)) { fd.delete(k); fd.append(k, v); }
+  const res = await fetch(BASE + path, { method: "POST", body: fd, redirect: "manual", headers: { cookie: `wajibu_session=${cookie}` } });
+  return { status: res.status, location: res.headers.get("location") ?? "" };
+}
+const redirected = (r) => r.status >= 300 && r.status < 400;
+
 let server;
 function stopServer() {
   if (!server) return;
@@ -109,6 +138,59 @@ async function waitForServer() {
 }
 
 let prisma;
+async function formTests({ ta, tc, company, charity }) {
+  console.log("\nForm actions");
+  const demo = { organisation: { name: { endsWith: "(Demo)" } } };
+  const free = await prisma.charityProfile.findMany({
+    where: { ...demo, published: true, shortlisted: { none: { companyId: company.organisationId } }, connections: { none: { companyId: company.organisationId } } },
+    include: { organisation: true },
+    take: 3,
+  });
+  if (free.length < 2) { check("form tests need two untouched demo charities", false, `found ${free.length}`); return; }
+  const [c1, c2, c3] = free;
+
+  // company: add to shortlist
+  const add = await submitForm(`/portal/charity/${c1.id}`, tc, (f) => f.fields.some(([k, v]) => k === "charityId" && v === c1.id));
+  const listed = await prisma.shortlist.findFirst({ where: { companyId: company.organisationId, charityId: c1.id } });
+  check("company can add a charity to the shortlist", redirected(add) && !!listed, `status ${add.status}${add.missing ? ", form not found" : ""}`);
+
+  // company: ask WAJIBU to connect (from the compare page)
+  const q = `charityId=${c1.id}&charityId=${c2.id}`;
+  const conn = await submitForm(`/portal/compare?${q}`, tc, (f) => f.html.includes('name="note"') || f.fields.some(([k, v]) => k === "charityId" && v === c2.id && f.html.includes("Connect")), { note: "[smoke] hello" });
+  const made = await prisma.connection.findFirst({ where: { companyId: company.organisationId, charityId: c2.id } });
+  check("company can request a connection", redirected(conn) && !!made, `status ${conn.status}${conn.missing ? ", form not found" : ""}`);
+
+  // charity user must not be able to shortlist
+  const th2 = await token(charity.id);
+  const forbidden = await submitForm(`/portal/charity/${c1.id}`, th2, (f) => f.fields.some(([k]) => k === "charityId"));
+  check("a charity login has no shortlist form", forbidden.missing === true || forbidden.status === 404 || redirected(forbidden), `status ${forbidden.status}`);
+
+  // admin: announcement, then the daily limit
+  let sentOk = 0;
+  for (let i = 0; i < 3; i++) {
+    const r = await submitForm("/admin/announce?to=charities", ta, (f) => f.html.includes('name="subject"'), { subject: "[smoke] announcement", message: "Testing.", confirm: "yes" });
+    if (redirected(r) && r.location.includes("sent=")) sentOk++;
+  }
+  const note = await prisma.notification.findFirst({ where: { userId: charity.id, title: "[smoke] announcement" } });
+  check("admin announcement reaches charities", sentOk === 3 && !!note, `sent ${sentOk}/3`);
+  const limited = await submitForm("/admin/announce?to=charities", ta, (f) => f.html.includes('name="subject"'), { subject: "[smoke] announcement", message: "Testing.", confirm: "yes" });
+  check("fourth announcement in a day is refused", redirected(limited) && limited.location.includes("error=limit"), limited.location);
+  const noConfirm = await submitForm("/admin/announce?to=charities", ta, (f) => f.html.includes('name="subject"'), { subject: "[smoke] nope", message: "Testing." });
+  check("announcement needs the confirmation tick", !(await prisma.notification.findFirst({ where: { title: "[smoke] nope" } })), noConfirm.location);
+
+  // admin: merge a duplicate into another charity (c3 is merged away; its connections would move)
+  if (c3) {
+    const keep = c1;
+    const mergePage = `/admin/organisations/${keep.organisationId}/merge?from=${c3.organisationId}`;
+    const wrong = await submitForm(mergePage, ta, (f) => f.fields.some(([k]) => k === "dropId"), { confirm: "wrong name" });
+    const stillThere = await prisma.organisation.findUnique({ where: { id: c3.organisationId } });
+    check("merge needs the duplicate's name typed", redirected(wrong) && wrong.location.includes("error=confirm") && !!stillThere, wrong.location);
+    const ok = await submitForm(mergePage, ta, (f) => f.fields.some(([k]) => k === "dropId"), { confirm: c3.organisation.name });
+    const gone = await prisma.organisation.findUnique({ where: { id: c3.organisationId } });
+    check("merge removes the duplicate", redirected(ok) && ok.location.includes("msg=merged") && !gone, ok.location);
+  }
+}
+
 async function main() {
   console.log("Loading demo data...");
   if (run("npm run db:demo --silent").status !== 0) throw new Error("demo data failed");
@@ -121,8 +203,6 @@ async function main() {
   if (!admin || !company || !charity) throw new Error("demo users missing");
   const org = await prisma.organisation.findFirst({ where: { name: { endsWith: "(Demo)" }, type: "CHARITY" } });
   const [ta, tc, th] = await Promise.all([token(admin.id), token(company.id), token(charity.id)]);
-  await prisma.$disconnect();
-
   console.log("Starting the site on port " + PORT + "...");
   server = spawn("npx next dev -p " + PORT, { shell: true, stdio: "ignore", env: { ...process.env, SESSION_SECRET: SECRET } });
   if (!(await waitForServer())) throw new Error("the site did not start in time");
@@ -178,6 +258,7 @@ async function main() {
   console.log("\nCharity");
   await expectPage("/portal", "/portal", th, 200, "Interest in the last 30 days");
   await expectPage("/portal/account", "/portal/account", th, 200);
+  await formTests({ ta, tc, company, charity });
   const cmd = await get("/api/portal/my-data", th);
   check("charity my-data is JSON", cmd.status === 200 && cmd.text.trim().startsWith("{"), `status ${cmd.status}`);
   const noShort = await get("/api/portal/shortlist", th);
@@ -190,6 +271,8 @@ try {
   check("setup", false, String(e?.message ?? e));
 } finally {
   stopServer();
+  try { await prisma?.$disconnect(); } catch {}
+  try { await prisma?.notification.deleteMany({ where: { title: { startsWith: "[smoke]" } } }); } catch {}
   try { await prisma?.$disconnect(); } catch {}
   console.log("\nRemoving demo data...");
   run("npm run db:demo:clean --silent");
