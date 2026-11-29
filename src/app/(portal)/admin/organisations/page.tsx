@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { db } from "@/lib/portal/db";
 import { requireUser } from "@/lib/portal/session";
+import { missingForPublish } from "@/lib/portal/readiness";
 import { createOrganisation } from "../actions";
 import FlashBox from "../FlashBox";
 
@@ -14,7 +15,7 @@ export default async function OrganisationsPage({ searchParams }: { searchParams
 
   const orgs = await db.organisation.findMany({
     where: filter ? { type: filter } : {},
-    include: { users: { select: { name: true, email: true, lastLoginAt: true } }, charity: { select: { published: true, featured: true } } },
+    include: { users: { select: { name: true, email: true, lastLoginAt: true } }, charity: { select: { published: true, featured: true, summary: true, registeredNumber: true, sectors: true, _count: { select: { photos: true } } } } },
     orderBy: [{ type: "asc" }, { name: "asc" }],
   });
 
@@ -53,6 +54,10 @@ export default async function OrganisationsPage({ searchParams }: { searchParams
                       <>
                         {" "}<span className={`pt-pill ${o.charity.published ? "ok" : "pending"}`}>{o.charity.published ? "Published" : "Draft"}</span>
                         {o.charity.featured && <> <span className="pt-pill new">Featured</span></>}
+                        {!o.charity.published && (() => {
+                          const need = missingForPublish({ summary: o.charity.summary, registeredNumber: o.charity.registeredNumber, sectors: o.charity.sectors, photoCount: o.charity._count.photos }, o.users.length > 0);
+                          return <div className="pt-hint" style={{ marginTop: 4 }}>{need.length ? `Needs: ${need.join(", ")}` : "Ready to publish"}</div>;
+                        })()}
                       </>
                     )}
                   </td>
