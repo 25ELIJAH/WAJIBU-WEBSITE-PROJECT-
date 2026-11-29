@@ -21,11 +21,14 @@ function Contact({ person }: { person?: { name: string; email: string } }) {
   );
 }
 
-export default async function ConnectionsPage({ searchParams }: { searchParams: Promise<{ status?: string; msg?: string }> }) {
+export default async function ConnectionsPage({ searchParams }: { searchParams: Promise<{ status?: string; msg?: string; n?: string }> }) {
   await requireUser("ADMIN");
-  const { status, msg } = await searchParams;
+  const { status, msg, n: rawN } = await searchParams;
+  // Newest first, 50 at a time: a page of hundreds of cards is slow to load and hard to scan.
+  const shown = Math.min(200, Math.max(50, Math.round((Number(rawN) || 50) / 50) * 50));
   const filter = status && LABEL[status] ? status : null;
 
+  const total = await db.connection.count({ where: filter ? { status: filter } : {} });
   const rows = await db.connection.findMany({
     where: filter ? { status: filter } : {},
     include: {
@@ -33,7 +36,7 @@ export default async function ConnectionsPage({ searchParams }: { searchParams: 
       charity: { include: { organisation: { include: { users: { select: { name: true, email: true }, orderBy: { createdAt: "asc" }, take: 1 } } } } },
     },
     orderBy: { createdAt: "desc" },
-    take: 200,
+    take: shown,
   });
 
   // Other charities that fit each open request, from the company's own priorities (same matching as its dashboard)
@@ -51,10 +54,18 @@ export default async function ConnectionsPage({ searchParams }: { searchParams: 
     : [[], []];
   const candidates = pool.map((c) => ({ id: c.id, name: c.organisation.name, text: `${c.organisation.name} ${c.summary}`, sectorLabels: parseSectors(c.sectors).map((k) => labels[k] ?? k) }));
   const nameById = new Map(candidates.map((c) => [c.id, c.name]));
+  // Group once, and work out each company's suggestions only once (a company may have many open requests).
+  const takenBy = new Map<string, Set<string>>();
+  for (const e of existing) (takenBy.get(e.companyId) ?? takenBy.set(e.companyId, new Set()).get(e.companyId)!).add(e.charityId);
+  const fitsCache = new Map<string, ReturnType<typeof suggest>>();
   const alsoFits = (r: (typeof rows)[number]) => {
+    const cached = fitsCache.get(r.companyId);
+    if (cached) return cached;
     const text = r.company.company?.values?.trim() || r.company.company?.industry || "";
-    const taken = new Set(existing.filter((e) => e.companyId === r.companyId).map((e) => e.charityId));
-    return suggest(text, candidates.filter((c) => !taken.has(c.id)), 3);
+    const taken = takenBy.get(r.companyId);
+    const result = suggest(text, taken ? candidates.filter((c) => !taken.has(c.id)) : candidates, 3);
+    fitsCache.set(r.companyId, result);
+    return result;
   };
 
   return (
@@ -71,6 +82,7 @@ export default async function ConnectionsPage({ searchParams }: { searchParams: 
         ))}
       </div>
 
+      {total > rows.length && <p className="pt-hint" style={{ marginBottom: 12 }}>Showing the newest {rows.length} of {total} requests.</p>}
       {rows.length === 0 ? (
         <div className="pt-empty">No connection requests{filter ? " with this status" : " yet"}.</div>
       ) : (
@@ -141,6 +153,11 @@ export default async function ConnectionsPage({ searchParams }: { searchParams: 
             </section>
           ))}
         </div>
+      )}
+      {total > rows.length && shown < 200 && (
+        <p style={{ marginTop: 20 }}>
+          <Link href={`/admin/connections?${filter ? `status=${filter}&` : ""}n=${shown + 50}`} className="pt-btn small ghost">Show 50 more</Link>
+        </p>
       )}
     </main>
   );

@@ -135,3 +135,9 @@ Photos are stored in the database, so no separate file storage is needed.
 
 - `npm run smoke` now also submits real forms as signed-in demo users (the way a browser without JavaScript does) and checks the database afterwards: company adds a charity to the shortlist and requests a connection; admin announcements (including the 3-a-day limit and the confirmation tick); merge refusing a wrong name and then removing the duplicate. Announcement notifications created by the test are deleted afterwards.
 - Keyboard check (done by hand in the browser): the skip link is the first Tab stop and lands in the page content, every control has a visible gold focus outline, and sign-in works from the keyboard alone. Text-field focus outlines were strengthened to the darker gold for contrast.
+
+## More form tests, load check, focus contrast
+
+- `npm run smoke` also covers: a charity's change request, bulk suspend/activate (and nothing ticked), import check (saves nothing) then import, and sign out everywhere. A session created in the same second as a sign-out-everywhere cut-off is kept on purpose (so the new session after a password change works); the test uses a session issued earlier.
+- `npm run smoke:load` adds 300 charities, 60 companies, 800 connection requests, 3000 profile views and 3000 activity entries (all named "(Demo)", removed afterwards) and times the heavy pages on a second request; any page over 3 s fails. It found that Admin → Connections took over 4 s, so it now shows the newest 50 (with "Show 50 more", up to 200) and works out each company's "also fits" suggestions once. The organisations list shows at most 200 rows with a note to narrow by search. These timings are from the development server; production is faster.
+- Focus outlines on light backgrounds now use the darker gold for contrast (the light gold stays on dark bars).
