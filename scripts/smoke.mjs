@@ -44,12 +44,45 @@ async function get(path, cookie) {
   return { status: res.status, headers: res.headers, text: buf.toString("utf8"), buf };
 }
 
+/** A small structural accessibility lint for server-rendered HTML. It finds common mistakes, not every problem. */
+function a11yIssues(html) {
+  const issues = [];
+  const h1 = (html.match(/<h1[\s>]/g) ?? []).length;
+  if (h1 !== 1) issues.push(`${h1} <h1> headings (want 1)`);
+  if (!/<main[^>]*\bid="main"/.test(html)) issues.push("no <main id=main>");
+  if (!/<html[^>]*\blang="/.test(html)) issues.push("no lang on <html>");
+  for (const m of html.matchAll(/<img\b[^>]*>/g)) if (!/\balt=/.test(m[0])) issues.push("image without alt");
+  for (const m of html.matchAll(/<(input|select|textarea)\b([^>]*)>/g)) {
+    const attrs = m[2];
+    const type = (attrs.match(/\btype="([^"]*)"/) ?? [])[1] ?? "text";
+    if (["hidden", "submit", "button", "image", "reset"].includes(type)) continue;
+    if (/aria-label(ledby)?=/.test(attrs)) continue;
+    const id = (attrs.match(/\bid="([^"]*)"/) ?? [])[1];
+    if (id && new RegExp(`<label[^>]*\\bfor="${id}"`).test(html)) continue;
+    const before = html.slice(0, m.index);
+    if (before.lastIndexOf("<label") > before.lastIndexOf("</label>")) continue; // wrapped in a label
+    issues.push(`unlabelled ${m[1]}${id ? " #" + id : ""}`);
+  }
+  for (const m of html.matchAll(/<button\b([^>]*)>([\s\S]*?)<\/button>/g)) {
+    if (!/aria-label=/.test(m[1]) && !m[2].replace(/<[^>]*>/g, "").trim()) issues.push("button without a name");
+  }
+  for (const m of html.matchAll(/<a\b([^>]*)>([\s\S]*?)<\/a>/g)) {
+    if (!/aria-label=/.test(m[1]) && !m[2].replace(/<[^>]*>/g, "").trim() && !/<img[^>]*alt="[^"]+"/.test(m[2])) issues.push("link without a name");
+  }
+  for (const m of html.matchAll(/<table\b[\s\S]*?<\/table>/g)) if (!/<th[\s>]/.test(m[0])) issues.push("table without headers");
+  return [...new Set(issues)];
+}
+
 async function expectPage(label, path, cookie, status, contains) {
   try {
     const r = await get(path, cookie);
     const okStatus = r.status === status;
     const okText = !contains || r.text.includes(contains);
     check(label, okStatus && okText, !okStatus ? `status ${r.status}` : `missing "${contains}"`);
+    if (okStatus && status === 200 && path !== "/" && (r.headers.get("content-type") ?? "").includes("text/html")) {
+      const issues = a11yIssues(r.text);
+      check(`accessibility: ${path}`, issues.length === 0, issues.join("; "));
+    }
     return r;
   } catch (e) {
     check(label, false, String(e));
@@ -114,12 +147,18 @@ async function main() {
   for (const [p, t] of [
     ["/admin", null], ["/admin/organisations", null], ["/admin/connections", null], ["/admin/requests", null], ["/admin/import", null],
     ["/admin/reports", "Backup"], ["/admin/status", null], ["/admin/activity", null], ["/admin/staff", null], ["/admin/sectors", null],
-    ["/admin/search?q=demo", null],
+    ["/admin/search?q=demo", null], ["/admin/announce", null],
   ]) await expectPage(p, p, ta, 200, t);
   if (org) {
     await expectPage("an organisation page", `/admin/organisations/${org.id}`, ta, 200);
     await expectPage("preview as a company", `/admin/organisations/${org.id}/preview`, ta, 200, "Preview");
     await expectPage("merge page", `/admin/organisations/${org.id}/merge`, ta, 200, "Merge");
+  }
+  if (org) {
+    const cp = await get(`/api/portal/org-copy/${org.id}`, ta);
+    check("organisation copy is JSON", cp.status === 200 && cp.text.includes("\"organisation\""), `status ${cp.status}`);
+    const cpc = await get(`/api/portal/org-copy/${org.id}`, tc);
+    check("company cannot download an organisation copy", cpc.status === 403, `status ${cpc.status}`);
   }
   const zip = await get("/api/portal/backup", ta);
   check("backup is a ZIP", zip.status === 200 && zip.buf.subarray(0, 2).toString() === "PK", `status ${zip.status}`);

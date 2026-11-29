@@ -13,6 +13,7 @@ const EVENTS: Record<string, string> = {
   "change.request": "asked for a change to their profile",
   "deletion.request": "asked to delete their account",
   "charity.import": "imported charities",
+  "announce.sent": "sent an announcement",
 };
 
 /** Friendly wording for an audit action, or null when it is not worth showing on the home page. */

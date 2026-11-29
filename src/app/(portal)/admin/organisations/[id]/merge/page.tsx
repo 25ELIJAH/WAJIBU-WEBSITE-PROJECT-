@@ -53,7 +53,8 @@ export default async function MergePage({ params, searchParams }: { params: Prom
       {error === "confirm" && <div className="pt-msg err" role="alert">The name you typed did not match, so nothing was changed.</div>}
       <section className="pt-card">
         <p>
-          <strong>{drop.name}</strong> will be merged into <strong>{keep.name}</strong> and then permanently removed. This cannot be undone.
+          <strong>{drop.name}</strong> will be merged into <strong>{keep.name}</strong> and then permanently removed. This cannot be undone.{" "}
+          <a href={`/api/portal/org-copy/${drop.id}`} download style={{ textDecoration: "underline" }}>Download a copy of {drop.name}</a> first if you want one.
         </p>
         <ul style={{ lineHeight: 1.8, paddingLeft: 20, margin: "12px 0" }}>
           <li>{photos} photo{photos === 1 ? "" : "s"}, {shortlists} shortlist entr{shortlists === 1 ? "y" : "ies"}, {connections} connection request{connections === 1 ? "" : "s"} and {views} profile view{views === 1 ? "" : "s"} move to {keep.name}.</li>

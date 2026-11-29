@@ -136,14 +136,14 @@ export default async function OrganisationsPage({ searchParams }: { searchParams
         <form action={createOrganisation} className="pt-form" style={{ marginTop: 18 }}>
           <div className="pt-grid cols2">
             <div className="pt-field">
-              <label>Type</label>
-              <select name="type" defaultValue="CHARITY"><option value="CHARITY">Charity</option><option value="COMPANY">Company</option></select>
+              <label htmlFor="new-type">Type</label>
+              <select id="new-type" name="type" defaultValue="CHARITY"><option value="CHARITY">Charity</option><option value="COMPANY">Company</option></select>
             </div>
-            <div className="pt-field"><label>Organisation name</label><input name="name" required /></div>
-            <div className="pt-field"><label>Country</label><input name="country" required /></div>
-            <div className="pt-field"><label>Registered charity number (charities)</label><input name="registeredNumber" /></div>
-            <div className="pt-field"><label>Administrator name</label><input name="adminName" required /></div>
-            <div className="pt-field"><label>Administrator email</label><input name="adminEmail" type="email" required /></div>
+            <div className="pt-field"><label htmlFor="new-name">Organisation name</label><input id="new-name" name="name" required /></div>
+            <div className="pt-field"><label htmlFor="new-country">Country</label><input id="new-country" name="country" required /></div>
+            <div className="pt-field"><label htmlFor="new-number">Registered charity number (charities)</label><input id="new-number" name="registeredNumber" /></div>
+            <div className="pt-field"><label htmlFor="new-admin-name">Administrator name</label><input id="new-admin-name" name="adminName" required /></div>
+            <div className="pt-field"><label htmlFor="new-admin-email">Administrator email</label><input id="new-admin-email" name="adminEmail" type="email" required /></div>
           </div>
           <div><button type="submit" className="pt-btn">Create organisation &amp; administrator</button></div>
         </form>

@@ -505,6 +505,34 @@ export async function declineDeletion(formData: FormData) {
   redirect("/admin/requests?msg=declined");
 }
 
+/* ───────────────────────── announcements ───────────────────────── */
+
+const MAX_ANNOUNCE_RECIPIENTS = 300;
+
+/** One message to the administrators of a group of organisations: in-app notification plus email. Three a day. */
+export async function sendAnnouncement(formData: FormData) {
+  const admin = await requireUser("ADMIN");
+  const p = z
+    .object({ to: z.enum(["charities", "companies", "all"]), subject: text(120).min(2), message: text(2000).min(2), confirm: z.literal("yes") })
+    .safeParse(Object.fromEntries(formData));
+  if (!p.success) redirect("/admin/announce?error=invalid");
+  const recent = await db.auditLog.count({ where: { action: "announce.sent", actorId: admin.id, createdAt: { gte: new Date(Date.now() - 24 * 60 * 60 * 1000) } } });
+  if (recent >= 3) redirect(`/admin/announce?to=${p.data.to}&error=limit`);
+
+  const orgs = await db.organisation.findMany({
+    where: { status: "APPROVED", users: { some: { active: true } }, ...(p.data.to === "charities" ? { type: "CHARITY" } : p.data.to === "companies" ? { type: "COMPANY" } : {}) },
+    select: { id: true },
+    take: MAX_ANNOUNCE_RECIPIENTS,
+  });
+  if (!orgs.length) redirect(`/admin/announce?to=${p.data.to}&error=none`);
+
+  await audit(admin.id, "announce.sent", `${p.data.to}: ${p.data.subject} (${orgs.length})`);
+  for (let i = 0; i < orgs.length; i += 10) {
+    await Promise.all(orgs.slice(i, i + 10).map((o) => notifyOrganisation(o.id, p.data.subject, p.data.message, "/portal/notifications")));
+  }
+  redirect(`/admin/announce?to=${p.data.to}&sent=${orgs.length}`);
+}
+
 /* ───────────────────────── system status ───────────────────────── */
 
 /** Sends one test message to the signed-in admin, so email can be proven to work end to end. Limited to 5 an hour. */
