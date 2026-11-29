@@ -34,6 +34,14 @@ const FAQ: { q: string; a: React.ReactNode }[] = [
     a: "WAJIBU rates each charity on a compliance scale of 0 to 5 and can feature charities it particularly recommends. The directory lists featured charities first, then by compliance level, then alphabetically.",
   },
   {
+    q: "What happens to my data?",
+    a: (
+      <>
+        Read <Link href="/data-and-privacy" style={{ textDecoration: "underline" }}>Data and privacy</Link> for what we keep, who can see it, and how to download or delete it.
+      </>
+    ),
+  },
+  {
     q: "I forgot my password.",
     a: (
       <>

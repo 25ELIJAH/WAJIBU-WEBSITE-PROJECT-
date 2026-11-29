@@ -25,6 +25,9 @@ profile and every introduction. The portal uses the same palette, fonts and butt
 | Bulk actions | Admin → Organisations: tick rows (or **Select all**), then publish, unpublish, suspend or reactivate in one go. Publishing skips charities whose profile is not complete. Filters are kept. |
 | Import checks | Admin → Import has **Check file (changes nothing)**: it reports duplicates (same name or charity number, even spelled differently or repeated in the file), rows with problems, thin profiles and unrecognised sectors, and tidies countries (UK, USA, GHANA). A messy sample lives in `tests/fixtures/messy-charities.csv`. |
 | Change history | Each organisation page lists who changed it and when (from the audit log; it does not store old and new values). Companies see **Pick up where you left off** for charities they viewed but did not shortlist. |
+| System status | Admin → Status lists what is set up (database, session secret, site address, email, digest) as yes/no, with a **Send test email** button. Admin → Reports has **Download full backup** (ZIP of CSVs, no passwords or photos). |
+| Your data | Organisations can **Download my data** (JSON) from the Account page; the public page `/data-and-privacy` explains what is kept and who sees it. Its wording should be reviewed before launch. |
+| Profile quality | Organisations list can sort charities by a 0–100 quality score (summary length, number, sector, 3+ photos, compliance, administrator), weakest first. Staff only. |
 | Security | Sign-in is limited per email (8 in 15 min) and per network address (25 in 15 min). **Sign out on all devices** is on the Account page. |
 | Admin alerts | The **Requests** and **Connections** items in the admin navigation show a number while access requests, deletion requests or new connection requests are waiting. |
 | Branding | Portal pages reuse the WAJIBU site design and sit under the WAJIBU brand. |

@@ -31,3 +31,18 @@ test("companyCompleteness: a missing profile row counts as nothing filled in", (
   assert.equal(companyCompleteness(null, true).percent, 33);
   assert.equal(companyCompleteness({ industry: "Retail", values: "Water" }, true).percent, 100);
 });
+
+import { charityQuality } from "../src/lib/portal/readiness";
+
+test("charityQuality: a bare profile scores 0, a rich one 100, partial credit in between", () => {
+  const bare = charityQuality({ summary: "", registeredNumber: null, sectors: "", photoCount: 0, complianceLevel: 0 }, false);
+  assert.equal(bare.score, 0);
+  assert.equal(bare.improve.length, 6);
+  const rich = charityQuality({ summary: "x".repeat(200), registeredNumber: "123", sectors: "environment", photoCount: 3, complianceLevel: 4 }, true);
+  assert.equal(rich.score, 100);
+  assert.deepEqual(rich.improve, []);
+  const mid = charityQuality({ summary: "x".repeat(60), registeredNumber: "123", sectors: "environment", photoCount: 1, complianceLevel: 0 }, true);
+  assert.equal(mid.score, 12 + 15 + 10 + 12 + 0 + 10);
+  assert.ok(mid.improve.includes("lengthen the summary (150+ characters)"));
+  assert.ok(mid.improve.includes("add more photos (3+)"));
+});

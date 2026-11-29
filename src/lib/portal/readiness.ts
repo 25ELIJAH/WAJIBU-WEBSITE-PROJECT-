@@ -49,3 +49,26 @@ export function companyCompleteness(c: { industry?: string | null; values?: stri
     ["administrator", hasAdministrator],
   ]);
 }
+
+export type Quality = { score: number; improve: string[] };
+
+/**
+ * A richer 0-100 score than "complete or not", to decide which charity profiles to polish first. Weights add up to 100.
+ * Advice for staff only: it never blocks publishing and companies never see it.
+ */
+export function charityQuality(
+  c: CharityForReadiness & { complianceLevel: number },
+  hasAdministrator: boolean
+): Quality {
+  const summary = c.summary.trim().length;
+  const parts: [number, number, string | null][] = [
+    // [points earned, points possible, what to improve]
+    [summary >= 150 ? 25 : summary >= 40 ? 12 : 0, 25, summary >= 150 ? null : summary === 0 ? "write a summary" : "lengthen the summary (150+ characters)"],
+    [(c.registeredNumber ?? "").trim() ? 15 : 0, 15, (c.registeredNumber ?? "").trim() ? null : "add the charity number"],
+    [parseSectors(c.sectors).length > 0 ? 10 : 0, 10, parseSectors(c.sectors).length > 0 ? null : "choose a sector"],
+    [c.photoCount >= 3 ? 25 : c.photoCount > 0 ? 12 : 0, 25, c.photoCount >= 3 ? null : c.photoCount === 0 ? "add photos (3+)" : "add more photos (3+)"],
+    [c.complianceLevel > 0 ? 15 : 0, 15, c.complianceLevel > 0 ? null : "set a compliance level"],
+    [hasAdministrator ? 10 : 0, 10, hasAdministrator ? null : "assign an administrator"],
+  ];
+  return { score: parts.reduce((n, p) => n + p[0], 0), improve: parts.map((p) => p[2]).filter((x): x is string => !!x) };
+}

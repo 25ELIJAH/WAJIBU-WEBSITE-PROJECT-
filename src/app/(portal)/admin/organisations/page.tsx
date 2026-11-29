@@ -1,7 +1,7 @@
 import Link from "next/link";
 import { db } from "@/lib/portal/db";
 import { requireUser } from "@/lib/portal/session";
-import { missingForPublish } from "@/lib/portal/readiness";
+import { charityQuality, missingForPublish } from "@/lib/portal/readiness";
 import { ORG_STATUS_FILTERS, normaliseOrgStatus, orgExportHref, orgListHref, orgWhere } from "@/lib/portal/search";
 import { bulkOrganisations, createOrganisation } from "../actions";
 import SelectAll from "./SelectAll";
@@ -10,9 +10,14 @@ import FlashBox from "../FlashBox";
 export const metadata = { title: "Organisations" };
 export const dynamic = "force-dynamic";
 
-export default async function OrganisationsPage({ searchParams }: { searchParams: Promise<{ type?: string; msg?: string; error?: string; q?: string; status?: string; did?: string; n?: string; skipped?: string }> }) {
+export default async function OrganisationsPage({ searchParams }: { searchParams: Promise<{ type?: string; msg?: string; error?: string; q?: string; status?: string; sort?: string; did?: string; n?: string; skipped?: string }> }) {
   await requireUser("ADMIN");
-  const { type, msg, error, q: rawQ, status: rawStatus, did, n, skipped } = await searchParams;
+  const { type, msg, error, q: rawQ, status: rawStatus, sort: rawSort, did, n, skipped } = await searchParams;
+  const byQuality = rawSort === "quality";
+  const sortHref = (s: "quality" | null) => {
+    const base = orgListHref({ type: type === "CHARITY" || type === "COMPANY" ? type : null, status: rawStatus, q: (rawQ ?? "").trim().slice(0, 80) });
+    return s ? `${base}${base.includes("?") ? "&" : "?"}sort=${s}` : base;
+  };
   const here = orgListHref({ type: type === "CHARITY" || type === "COMPANY" ? type : null, status: rawStatus, q: (rawQ ?? "").trim().slice(0, 80) });
   const q = (rawQ ?? "").trim().slice(0, 80);
   const status = normaliseOrgStatus(rawStatus);
@@ -20,9 +25,15 @@ export default async function OrganisationsPage({ searchParams }: { searchParams
 
   const orgs = await db.organisation.findMany({
     where: orgWhere({ type: filter, status, q }),
-    include: { users: { select: { name: true, email: true, lastLoginAt: true } }, charity: { select: { published: true, featured: true, summary: true, registeredNumber: true, sectors: true, _count: { select: { photos: true } } } } },
+    include: { users: { select: { name: true, email: true, lastLoginAt: true } }, charity: { select: { complianceLevel: true, published: true, featured: true, summary: true, registeredNumber: true, sectors: true, _count: { select: { photos: true } } } } },
     orderBy: [{ type: "asc" }, { name: "asc" }],
   });
+
+  const quality = new Map(
+    orgs.filter((o) => o.charity).map((o) => [o.id, charityQuality({ summary: o.charity!.summary, registeredNumber: o.charity!.registeredNumber, sectors: o.charity!.sectors, photoCount: o.charity!._count.photos, complianceLevel: o.charity!.complianceLevel }, o.users.length > 0)])
+  );
+  // lowest quality first, so staff see which profiles to polish next; companies (no score) stay after the charities
+  const shown = byQuality ? [...orgs].sort((a, b) => (quality.get(a.id)?.score ?? 101) - (quality.get(b.id)?.score ?? 101) || a.name.localeCompare(b.name)) : orgs;
 
   return (
     <main className="pt-main" id="main">
@@ -44,6 +55,10 @@ export default async function OrganisationsPage({ searchParams }: { searchParams
         <Link href={orgListHref({ type: "CHARITY", status, q })} className={`pt-chip${filter === "CHARITY" ? " on" : ""}`}>Charities</Link>
         <Link href={orgListHref({ type: "COMPANY", status, q })} className={`pt-chip${filter === "COMPANY" ? " on" : ""}`}>Companies</Link>
         <a href={orgExportHref({ type: filter, status, q })} className="pt-chip" download>Download CSV</a>
+      </div>
+      <div className="pt-subnav">
+        <Link href={sortHref(null)} className={`pt-chip${!byQuality ? " on" : ""}`}>Sort A&ndash;Z</Link>
+        <Link href={sortHref("quality")} className={`pt-chip${byQuality ? " on" : ""}`}>Sort by profile quality (weakest first)</Link>
       </div>
       <div className="pt-subnav">
         <Link href={orgListHref({ type: filter, q })} className={`pt-chip${!status ? " on" : ""}`}>Any status</Link>
@@ -84,7 +99,7 @@ export default async function OrganisationsPage({ searchParams }: { searchParams
               <tr><th><span className="pt-sr">Select</span></th><th>Name</th><th>Type</th><th>Country</th><th>Administrator</th><th>Last sign-in</th><th>Status</th><th></th></tr>
             </thead>
             <tbody>
-              {orgs.map((o) => (
+              {shown.map((o) => (
                 <tr key={o.id}>
                   <td><input type="checkbox" name="orgId" value={o.id} aria-label={`Select ${o.name}`} style={{ width: 18, height: 18, accentColor: "var(--gd)" }} /></td>
                   <td><strong>{o.name}</strong></td>
@@ -97,6 +112,7 @@ export default async function OrganisationsPage({ searchParams }: { searchParams
                     {o.charity && (
                       <>
                         {" "}<span className={`pt-pill ${o.charity.published ? "ok" : "pending"}`}>{o.charity.published ? "Published" : "Draft"}</span>
+                        {" "}<span className="pt-pill" title={quality.get(o.id)?.improve.join("; ") || "Nothing to improve"}>Quality {quality.get(o.id)?.score}/100</span>
                         {o.charity.featured && <> <span className="pt-pill new">Featured</span></>}
                         {!o.charity.published && (() => {
                           const need = missingForPublish({ summary: o.charity.summary, registeredNumber: o.charity.registeredNumber, sectors: o.charity.sectors, photoCount: o.charity._count.photos }, o.users.length > 0);

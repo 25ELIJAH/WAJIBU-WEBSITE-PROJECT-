@@ -1,3 +1,4 @@
+import Link from "next/link";
 import { requireUserAllowPasswordChange } from "@/lib/portal/session";
 import { db } from "@/lib/portal/db";
 import { companyCompleteness } from "@/lib/portal/readiness";
@@ -55,6 +56,17 @@ export default async function AccountPage({ searchParams }: { searchParams: Prom
         </div>
         <button type="submit" className="pt-btn">Update password</button>
       </form>
+
+      {!forced && user.role !== "ADMIN" && (
+        <section className="pt-card" style={{ marginTop: 20 }} aria-labelledby="mydata">
+          <h3 id="mydata">Your data</h3>
+          <p className="pt-hint" style={{ margin: "8px 0 14px" }}>
+            Get a copy of what the portal holds about your organisation and login, or read{" "}
+            <Link href="/data-and-privacy" style={{ textDecoration: "underline" }}>how we look after it</Link>.
+          </p>
+          <a href="/api/portal/my-data" className="pt-btn small ghost" download>Download my data</a>
+        </section>
+      )}
 
       {!forced && (
         <section className="pt-card" style={{ marginTop: 20 }} aria-labelledby="sess">

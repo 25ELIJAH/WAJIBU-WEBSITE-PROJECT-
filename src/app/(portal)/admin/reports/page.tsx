@@ -17,6 +17,13 @@ export default async function ReportsPage({ searchParams }: { searchParams: Prom
     <main className="pt-main" id="main">
       <p className="pt-eyebrow">Insight</p>
       <h1 className="pt-title">Reports</h1>
+      <section className="pt-card" style={{ marginBottom: 20 }}>
+        <h3 style={{ fontSize: 18 }}>Backup</h3>
+        <p className="pt-hint" style={{ margin: "6px 0 12px" }}>
+          A ZIP of CSV files with every organisation, profile, login (no passwords), connection, shortlist and the latest activity. Keep it private. Photo files are not included.
+        </p>
+        <a href="/api/portal/backup" className="pt-btn small dark" download>Download full backup</a>
+      </section>
       <p className="pt-sub">How many companies viewed, shortlisted and asked to connect with each charity.</p>
 
       <div className="pt-subnav">
