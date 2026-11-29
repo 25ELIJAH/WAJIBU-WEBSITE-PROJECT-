@@ -2,7 +2,7 @@ import Link from "next/link";
 import { db } from "@/lib/portal/db";
 import { requireUser } from "@/lib/portal/session";
 import { missingForPublish } from "@/lib/portal/readiness";
-import { ORG_STATUS_FILTERS, ci, normaliseOrgStatus, orgListHref } from "@/lib/portal/search";
+import { ORG_STATUS_FILTERS, normaliseOrgStatus, orgExportHref, orgListHref, orgWhere } from "@/lib/portal/search";
 import { createOrganisation } from "../actions";
 import FlashBox from "../FlashBox";
 
@@ -17,13 +17,7 @@ export default async function OrganisationsPage({ searchParams }: { searchParams
   const filter = type === "CHARITY" || type === "COMPANY" ? type : null;
 
   const orgs = await db.organisation.findMany({
-    where: {
-      ...(filter ? { type: filter } : {}),
-      ...(q ? { OR: [{ name: { contains: q, ...ci } }, { country: { contains: q, ...ci } }] } : {}),
-      ...(status === "published" ? { charity: { is: { published: true } } } : {}),
-      ...(status === "draft" ? { charity: { is: { published: false } } } : {}),
-      ...(status === "suspended" ? { status: { not: "APPROVED" } } : {}),
-    },
+    where: orgWhere({ type: filter, status, q }),
     include: { users: { select: { name: true, email: true, lastLoginAt: true } }, charity: { select: { published: true, featured: true, summary: true, registeredNumber: true, sectors: true, _count: { select: { photos: true } } } } },
     orderBy: [{ type: "asc" }, { name: "asc" }],
   });
@@ -40,7 +34,7 @@ export default async function OrganisationsPage({ searchParams }: { searchParams
         <Link href={orgListHref({ status, q })} className={`pt-chip${!filter ? " on" : ""}`}>All</Link>
         <Link href={orgListHref({ type: "CHARITY", status, q })} className={`pt-chip${filter === "CHARITY" ? " on" : ""}`}>Charities</Link>
         <Link href={orgListHref({ type: "COMPANY", status, q })} className={`pt-chip${filter === "COMPANY" ? " on" : ""}`}>Companies</Link>
-        <a href={`/api/portal/organisations${filter ? `?type=${filter}` : ""}`} className="pt-chip" download>Download CSV</a>
+        <a href={orgExportHref({ type: filter, status, q })} className="pt-chip" download>Download CSV</a>
       </div>
       <div className="pt-subnav">
         <Link href={orgListHref({ type: filter, q })} className={`pt-chip${!status ? " on" : ""}`}>Any status</Link>
@@ -63,7 +57,7 @@ export default async function OrganisationsPage({ searchParams }: { searchParams
         <div className="pt-tablewrap">
           <table className="pt-table">
             <thead>
-              <tr><th>Name</th><th>Type</th><th>Country</th><th>Administrator</th><th>Status</th><th></th></tr>
+              <tr><th>Name</th><th>Type</th><th>Country</th><th>Administrator</th><th>Last sign-in</th><th>Status</th><th></th></tr>
             </thead>
             <tbody>
               {orgs.map((o) => (
@@ -72,6 +66,7 @@ export default async function OrganisationsPage({ searchParams }: { searchParams
                   <td>{o.type === "CHARITY" ? "Charity" : "Company"}</td>
                   <td>{o.country}</td>
                   <td>{o.users[0] ? <>{o.users[0].name}<br /><span className="pt-hint">{o.users[0].email}</span></> : <span className="pt-hint">None</span>}</td>
+                  <td>{o.users[0] ? (o.users[0].lastLoginAt ? o.users[0].lastLoginAt.toLocaleDateString("en-GB") : <span className="pt-hint">Never</span>) : <span className="pt-hint">&ndash;</span>}</td>
                   <td>
                     <span className={`pt-pill ${o.status === "APPROVED" ? "ok" : "bad"}`}>{o.status === "APPROVED" ? "Active" : "Suspended"}</span>
                     {o.charity && (
