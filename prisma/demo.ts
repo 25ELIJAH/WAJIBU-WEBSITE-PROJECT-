@@ -63,7 +63,7 @@ async function main() {
   if (process.argv[2] === "clean") return;
 
   const out: string[] = [];
-  const mkUser = async (email: string, name: string, role: "CHARITY" | "COMPANY") => {
+  const mkUser = async (email: string, name: string, role: "ADMIN" | "CHARITY" | "COMPANY") => {
     const pw = password();
     out.push(`${role.padEnd(7)} ${email}   ${pw}`);
     return { email, name, role, passwordHash: await bcrypt.hash(pw, 12), mustChangePassword: false };
@@ -107,7 +107,13 @@ async function main() {
     await db.profileView.create({ data: { charityId: charityIds[ch], companyId: companyIds[ci] } });
   await db.shortlist.create({ data: { companyId: companyIds[0], charityId: charityIds[0] } });
   await db.shortlist.create({ data: { companyId: companyIds[0], charityId: charityIds[1] } });
-  await db.connection.create({ data: { companyId: companyIds[0], charityId: charityIds[0], note: "Interested in a multi-year partnership." } });
+  const daysAgo = (n: number) => new Date(Date.now() - n * 24 * 60 * 60 * 1000);
+  await db.connection.create({ data: { companyId: companyIds[0], charityId: charityIds[0], note: "Interested in a multi-year partnership.", status: "IN_PROGRESS", createdAt: daysAgo(9), updatedAt: daysAgo(3) } });
+  await db.connection.create({ data: { companyId: companyIds[1], charityId: charityIds[1], note: "We would like to sponsor the school programme.", createdAt: daysAgo(8), updatedAt: daysAgo(8) } });
+  await db.connection.create({ data: { companyId: companyIds[1], charityId: charityIds[3], status: "CLOSED", createdAt: daysAgo(20), updatedAt: daysAgo(12) } });
+
+  // a staff login so every admin page can be looked at (no organisation, like the real WAJIBU admin)
+  await db.user.create({ data: await mkUser(`admin${DOMAIN}`, "Demo Staff", "ADMIN") });
 
   console.log("\nDemo data created. Sign-in details (shown once – these are demo accounts only):\n");
   console.log(out.join("\n"));
