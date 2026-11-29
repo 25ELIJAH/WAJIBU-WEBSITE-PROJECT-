@@ -31,6 +31,7 @@ export default async function OrganisationsPage({ searchParams }: { searchParams
         <Link href="/admin/organisations" className={`pt-chip${!filter ? " on" : ""}`}>All</Link>
         <Link href="/admin/organisations?type=CHARITY" className={`pt-chip${filter === "CHARITY" ? " on" : ""}`}>Charities</Link>
         <Link href="/admin/organisations?type=COMPANY" className={`pt-chip${filter === "COMPANY" ? " on" : ""}`}>Companies</Link>
+        <a href={`/api/portal/organisations${filter ? `?type=${filter}` : ""}`} className="pt-chip" download>Download CSV</a>
       </div>
 
       {orgs.length === 0 ? (
