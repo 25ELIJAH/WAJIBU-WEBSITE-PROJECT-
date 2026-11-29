@@ -14,6 +14,7 @@ import { getAllSectors } from "@/lib/portal/sectors";
 import { prepareImage, type PreparedImage } from "@/lib/portal/storage";
 import { sendMail } from "@/lib/portal/mail";
 import { missingForPublish } from "@/lib/portal/readiness";
+import { planImport, summarisePlan } from "@/lib/portal/import";
 
 const cuid = z.string().regex(/^[a-z0-9]{20,30}$/);
 const text = (max: number) => z.string().trim().max(max);
@@ -480,10 +481,7 @@ export async function importCharities(formData: FormData) {
   if (rows.length > 501) redirect("/admin/import?error=rows");
 
   const header = rows[0].map((h) => h.trim().toLowerCase().replace(/[\s-]+/g, "_"));
-  const col = (name: string) => header.indexOf(name);
-  const iName = col("name"), iCountry = col("country");
-  if (iName < 0 || iCountry < 0) redirect("/admin/import?error=columns");
-  const iNum = col("registered_number"), iSec = col("sectors"), iSum = col("summary"), iLvl = col("compliance_level"), iPub = col("published");
+  if (header.indexOf("name") < 0 || header.indexOf("country") < 0) redirect("/admin/import?error=columns");
 
   // sector names (or keys) in the file -> sector keys, from the sectors WAJIBU manages
   const sectorLookup = new Map<string, string>();
@@ -491,48 +489,39 @@ export async function importCharities(formData: FormData) {
     sectorLookup.set(sec.key.toLowerCase(), sec.key);
     sectorLookup.set(sec.label.toLowerCase(), sec.key);
   }
-  let created = 0, skipped = 0;
-  const problems: string[] = [];
+  const existing = await db.organisation.findMany({ where: { type: "CHARITY" }, select: { name: true, country: true, charity: { select: { registeredNumber: true } } } });
+  const plan = planImport(header, rows.slice(1), {
+    sectorLookup,
+    maxLevel: COMPLIANCE_LEVELS.length - 1,
+    existing: existing.map((e) => ({ name: e.name, country: e.country, registeredNumber: e.charity?.registeredNumber ?? null })),
+  });
+  const report = summarisePlan(plan);
 
-  for (let r = 1; r < rows.length; r++) {
-    const row = rows[r];
-    const get = (i: number) => (i >= 0 ? (row[i] ?? "").trim() : "");
-    const name = get(iName).slice(0, 160), country = get(iCountry).slice(0, 80);
-    if (name.length < 2 || country.length < 2) {
-      problems.push(`Row ${r + 1}: name and country are required`);
-      continue;
-    }
-    const exists = await db.organisation.findFirst({ where: { type: "CHARITY", name, country } });
-    if (exists) {
-      skipped++;
-      continue;
-    }
-    const sectors = [...new Set(get(iSec).split(/[;|]/).map((s) => sectorLookup.get(s.trim().toLowerCase())).filter(Boolean) as string[])];
-    const level = Math.min(Math.max(parseInt(get(iLvl), 10) || 0, 0), COMPLIANCE_LEVELS.length - 1);
+  // "Check file" changes nothing: it only shows what an import would do
+  if (formData.get("mode") === "check") {
+    await setFlash({ title: `Check only, nothing saved: ${report.title}`, lines: report.lines });
+    redirect("/admin/import");
+  }
+
+  let created = 0;
+  for (const p of plan) {
+    if (p.status !== "create" || !p.data) continue;
+    const d = p.data;
     await db.organisation.create({
       data: {
         type: "CHARITY",
-        name,
-        country,
-        charity: {
-          create: {
-            registeredNumber: get(iNum).slice(0, 60) || null,
-            summary: get(iSum).slice(0, 5000),
-            sectors: sectors.join(","),
-            complianceLevel: level,
-            published: /^(y|yes|true|1)$/i.test(get(iPub)),
-          },
-        },
+        name: d.name,
+        country: d.country,
+        charity: { create: { registeredNumber: d.registeredNumber, summary: d.summary, sectors: d.sectors.join(","), complianceLevel: d.level, published: d.published } },
       },
     });
     created++;
   }
+  const skipped = plan.filter((p) => p.status === "skip").length;
+  const problems = plan.filter((p) => p.status === "problem").length;
 
-  await audit(admin.id, "charity.import", `created=${created} skipped=${skipped} problems=${problems.length}`);
-  await setFlash({
-    title: `Import finished: ${created} created, ${skipped} skipped (already exist), ${problems.length} with problems`,
-    lines: problems.slice(0, 10),
-  });
+  await audit(admin.id, "charity.import", `created=${created} skipped=${skipped} problems=${problems}`);
+  await setFlash({ title: `Import finished: ${report.title.replace(/^\d+ to create/, `${created} created`)}`, lines: report.lines });
   revalidatePath("/admin", "layout");
   redirect("/admin/import");
 }

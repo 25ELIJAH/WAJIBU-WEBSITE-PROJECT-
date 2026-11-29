@@ -88,7 +88,7 @@ export default async function PortalHome({ searchParams }: { searchParams: Promi
   const companyId = user.organisationId!;
   const labels = await getSectorLabels();
   const since = new Date(Date.now() - 30 * 24 * 60 * 60 * 1000);
-  const [shortlist, connections, notes, fresh, profile, pool] = await Promise.all([
+  const [shortlist, connections, notes, fresh, profile, pool, viewed] = await Promise.all([
     db.shortlist.findMany({
       where: { companyId, charity: { published: true } },
       include: { charity: { include: { organisation: true } } },
@@ -115,7 +115,23 @@ export default async function PortalHome({ searchParams }: { searchParams: Promi
       include: { organisation: true },
       orderBy: [{ featured: "desc" }, { complianceLevel: "desc" }, { organisation: { name: "asc" } }],
     }),
+    // charities this company opened recently (newest first, one entry each)
+    db.profileView.findMany({ where: { companyId, createdAt: { gte: since } }, orderBy: { createdAt: "desc" }, distinct: ["charityId"], select: { charityId: true }, take: 30 }),
   ]);
+
+  // Charities looked at in the last 30 days that are not shortlisted or already requested, so a company can pick up where it left off
+  const viewedIds = viewed.map((v) => v.charityId);
+  const requestedIds = new Set(connections.filter((c) => c.status !== "CLOSED").map((c) => c.charityId));
+  const viewedCharities = viewedIds.length
+    ? await db.charityProfile.findMany({
+        where: { id: { in: viewedIds }, published: true, organisation: { status: "APPROVED" }, shortlisted: { none: { companyId } } },
+        include: { organisation: true },
+      })
+    : [];
+  const recentlyViewed = viewedIds
+    .map((id) => viewedCharities.find((c) => c.id === id))
+    .filter((c): c is (typeof viewedCharities)[number] => !!c && !requestedIds.has(c.id))
+    .slice(0, 3);
 
   // Suggestions from the company's own industry / values text (see src/lib/portal/matching.ts)
   // The causes a company cares about come from its "values & priorities". Its industry says what it does, not
@@ -167,6 +183,25 @@ export default async function PortalHome({ searchParams }: { searchParams: Promi
           </div>
         </section>
       ) : null}
+
+      {recentlyViewed.length > 0 && (
+        <section aria-labelledby="viewed" style={{ marginBottom: 40 }}>
+          <h2 id="viewed" style={{ fontSize: 28, marginBottom: 6 }}>Pick up where you left off</h2>
+          <p className="pt-hint" style={{ marginBottom: 14 }}>Charities you looked at recently but have not shortlisted.</p>
+          <div className="pt-grid cols3">
+            {recentlyViewed.map((c) => (
+              <div key={c.id} className="pt-charity">
+                {c.featured && <span className="pt-featured">Featured</span>}
+                <h3><Link href={`/portal/charity/${c.id}`}>{c.organisation.name}</Link></h3>
+                <p className="pt-country">{c.organisation.country}</p>
+                <div className="pt-tags">
+                  {parseSectors(c.sectors).map((s) => <span key={s} className="pt-tag">{labels[s] ?? s}</span>)}
+                </div>
+              </div>
+            ))}
+          </div>
+        </section>
+      )}
 
       {fresh.length > 0 && (
         <section aria-labelledby="fresh" style={{ marginBottom: 40 }}>

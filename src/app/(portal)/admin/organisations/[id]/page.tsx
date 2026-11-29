@@ -5,6 +5,7 @@ import { requireUser } from "@/lib/portal/session";
 import { COMPLIANCE_LEVELS, parseSectors } from "@/lib/portal/constants";
 import { getAllSectors } from "@/lib/portal/sectors";
 import { charityCompleteness, companyCompleteness } from "@/lib/portal/readiness";
+import { CHANGE_ACTIONS, describeChange } from "@/lib/portal/feed";
 import Meter from "../../../Meter";
 import {
   deleteOrganisation,
@@ -47,6 +48,22 @@ export default async function OrganisationPage({
   if (!org) notFound();
   const deletionRequest = await db.deletionRequest.findFirst({ where: { organisationId: org.id, status: "PENDING" } });
   const admin = org.users[0];
+  // who changed this organisation, and when (from the audit log; it records the action, not the old/new values)
+  const photoIds = org.charity?.photos.map((p) => p.id) ?? [];
+  const history = await db.auditLog.findMany({
+    where: {
+      OR: [
+        { action: { in: CHANGE_ACTIONS }, detail: { startsWith: org.id } },
+        ...(org.charity ? [{ action: "photo.add", detail: { startsWith: org.charity.id } }] : []),
+        ...(photoIds.length ? [{ action: { in: ["photo.caption", "photo.move"] }, detail: { in: photoIds } }] : []),
+      ],
+    },
+    orderBy: { createdAt: "desc" },
+    take: 10,
+  });
+  const historyActors = new Map(
+    (await db.user.findMany({ where: { id: { in: [...new Set(history.map((h) => h.actorId).filter((x): x is string => !!x))] } }, select: { id: true, name: true } })).map((u) => [u.id, u.name])
+  );
   const c = org.charity;
   const selected = parseSectors(c?.sectors);
   const complete = c
@@ -225,6 +242,24 @@ export default async function OrganisationPage({
           </form>
         </section>
       )}
+
+      {/* ─── recent changes ─── */}
+      <section className="pt-card" style={{ marginTop: 20 }} aria-labelledby="hist">
+        <h3 id="hist">Recent changes</h3>
+        {history.length === 0 ? (
+          <p className="pt-hint" style={{ marginTop: 8 }}>Nothing recorded yet.</p>
+        ) : (
+          <ul style={{ margin: "10px 0 0", paddingLeft: 18, lineHeight: 1.8, fontSize: 14 }}>
+            {history.map((h) => (
+              <li key={h.id}>
+                <strong>{h.actorId ? historyActors.get(h.actorId) ?? "A former user" : "Someone"}</strong> {describeChange(h.action)}{" "}
+                <span className="pt-hint">&ndash; {h.createdAt.toLocaleString("en-GB")}</span>
+              </li>
+            ))}
+          </ul>
+        )}
+        <p className="pt-hint" style={{ marginTop: 8 }}>Shows who did what and when. Deleted photos are not listed. Full record: <Link href="/admin/activity" style={{ textDecoration: "underline" }}>Activity log</Link>.</p>
+      </section>
 
       {/* ─── danger zone ─── */}
       <section className="pt-card" style={{ marginTop: 20, borderColor: "rgba(140,47,47,.35)" }}>

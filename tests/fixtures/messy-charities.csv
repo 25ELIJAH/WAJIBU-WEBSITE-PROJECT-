@@ -1,0 +1,14 @@
+name,country,registered_number,sectors,summary,compliance_level,published
+Green Earth Trust,Kenya,1234567,Environment;Education,"Reforestation and school gardens across Kenya, planting 50,000 trees a year.",3,no
+  Hope  Children's Home ,GHANA,7654321,Orphanage;Social Welfare,"Residential care, schooling and counselling for children in Accra.",5,yes
+The Clean Water Initiative,nigeria,RC 445-566,Environment,"Boreholes, filtration and hygiene education for villages without safe drinking water.",4,no
+Clean Water Initiative,Nigeria,rc445566,Environment,"Duplicate of the row above, spelled differently and with a different number format.",4,no
+Safe Harbour Community Centre,UK,,Social Welfare,Food bank,2,no
+Bright Futures Schools Trust,Uganda,3344556,Education;Sport,"Builds primary schools and funds teacher training in rural districts.",9,no
+Little Stars Orphanage,Malawi,,,,,no
+,Tanzania,99,Education,"Row with no name should be a problem.",1,no
+Bright Futures Schools Trust,Uganda,3344556,Education,"Exact repeat of an earlier row.",3,no
+Sunrise Health Clinics,usa,5550001,Health,"Mobile clinics providing primary care in rural communities across several states.",abc,no
+Existing Charity Ltd,Zambia,8880001,Education,"This one is already in the directory before the import starts.",3,no
+Another Name Entirely,Zambia,8880001,Education,"Different name but the same charity number as an existing record.",3,no
+Café de la Paix Foundation,Côte d'Ivoire,,Social Welfare,"Community café that trains and employs young people from vulnerable backgrounds.",2,no
