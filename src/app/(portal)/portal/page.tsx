@@ -4,6 +4,7 @@ import { db } from "@/lib/portal/db";
 import { requireUser } from "@/lib/portal/session";
 import { parseSectors } from "@/lib/portal/constants";
 import { getSectorLabels } from "@/lib/portal/sectors";
+import { suggest, words } from "@/lib/portal/matching";
 import CharityView from "../CharityView";
 import { removeFromShortlist, requestConnection } from "./actions";
 
@@ -52,7 +53,7 @@ export default async function PortalHome({ searchParams }: { searchParams: Promi
   const companyId = user.organisationId!;
   const labels = await getSectorLabels();
   const since = new Date(Date.now() - 30 * 24 * 60 * 60 * 1000);
-  const [shortlist, connections, notes, fresh] = await Promise.all([
+  const [shortlist, connections, notes, fresh, profile, pool] = await Promise.all([
     db.shortlist.findMany({
       where: { companyId, charity: { published: true } },
       include: { charity: { include: { organisation: true } } },
@@ -72,7 +73,25 @@ export default async function PortalHome({ searchParams }: { searchParams: Promi
       orderBy: { organisation: { createdAt: "desc" } },
       take: 6,
     }),
+    db.companyProfile.findUnique({ where: { organisationId: companyId } }),
+    // every published charity this company has not shortlisted, already in directory order (featured, compliance, A-Z)
+    db.charityProfile.findMany({
+      where: { published: true, organisation: { status: "APPROVED" }, shortlisted: { none: { companyId } } },
+      include: { organisation: true },
+      orderBy: [{ featured: "desc" }, { complianceLevel: "desc" }, { organisation: { name: "asc" } }],
+    }),
   ]);
+
+  // Suggestions from the company's own industry / values text (see src/lib/portal/matching.ts)
+  // The causes a company cares about come from its "values & priorities". Its industry says what it does, not
+  // what it wants to support ("Food & beverage" is not an interest in hunger), so it is only a fallback.
+  const companyText = profile?.values?.trim() || profile?.industry || "";
+  const poolById = new Map(pool.map((c) => [c.id, c]));
+  const suggestions = suggest(
+    companyText,
+    pool.map((c) => ({ id: c.id, text: `${c.organisation.name} ${c.summary}`, sectorLabels: parseSectors(c.sectors).map((k) => labels[k] ?? k) })),
+    3
+  );
 
   return (
     <main className="pt-main" id="main">
@@ -84,6 +103,33 @@ export default async function PortalHome({ searchParams }: { searchParams: Promi
       </p>
       {pw && <div className="pt-msg ok">Your password has been updated.</div>}
       {msg && MSG[msg] && <div className={`pt-msg ${msg === "none" || msg === "exists" ? "info" : "ok"}`} role="status">{MSG[msg]}</div>}
+
+      {words(companyText).length === 0 ? (
+        <div className="pt-msg info" style={{ marginBottom: 32 }}>
+          Want suggestions? Tell us your industry and the causes you care about on your{" "}
+          <Link href="/portal/account" style={{ textDecoration: "underline" }}>Account page</Link> and we will point you to charities that fit.
+        </div>
+      ) : suggestions.length > 0 ? (
+        <section aria-labelledby="suggested" style={{ marginBottom: 40 }}>
+          <h2 id="suggested" style={{ fontSize: 28, marginBottom: 6 }}>Suggested for you</h2>
+          <p className="pt-hint" style={{ marginBottom: 14 }}>
+            Based on the priorities in your <Link href="/portal/account" style={{ textDecoration: "underline" }}>company profile</Link>. WAJIBU reviews every introduction.
+          </p>
+          <div className="pt-grid cols3">
+            {suggestions.map((sg) => {
+              const c = poolById.get(sg.id)!;
+              return (
+                <div key={c.id} className="pt-charity">
+                  {c.featured && <span className="pt-featured">Featured</span>}
+                  <h3><Link href={`/portal/charity/${c.id}`}>{c.organisation.name}</Link></h3>
+                  <p className="pt-country">{c.organisation.country}</p>
+                  <p className="pt-hint">Matches your interest in {sg.because.join(", ")}</p>
+                </div>
+              );
+            })}
+          </div>
+        </section>
+      ) : null}
 
       {fresh.length > 0 && (
         <section aria-labelledby="fresh" style={{ marginBottom: 40 }}>

@@ -16,6 +16,7 @@ profile and every introduction. The portal uses the same palette, fonts and butt
 | Sectors | Environment, Social Welfare, Education and Orphanage to start. WAJIBU manages the list in **Admin → Sectors** – add, rename, hide, or remove a sector (only when no charity uses it); existing tags keep working. |
 | Profile | Directory cards show **name and country only**. The profile page shows the registered charity number in the summary. |
 | Search | Companies filter by **sector** and can search by name or country; results are paged (24 per page). Company administrators keep their own **industry** and **values & priorities** on their Account page (text only, private); this feeds the future AI matching. |
+| Suggestions | A company's dashboard shows **Suggested for you**: charities whose summary and sectors fit the priorities it wrote on its Account page (broad themes such as environment, education, children, health, water, poverty & welfare, plus shared words). Explainable keyword matching in `src/lib/portal/matching.ts` – the stand-in for the future AI matching. |
 | Shortlist | Companies tick several charities, add them to their **dashboard** shortlist, then request a connection for the selection. |
 | Matching | The company selects the charity, **WAJIBU takes over**. Both parties are notified (in-app, plus email when configured). The charity is told "a company has expressed interest" – the company's identity stays with WAJIBU. |
 | Featuring | WAJIBU can **feature** a charity and set a **compliance level (0–5)**. Order: featured → compliance level → A–Z. |
