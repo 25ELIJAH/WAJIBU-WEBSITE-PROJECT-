@@ -157,3 +157,9 @@ The portal keeps the site's palette (deep green, gold, cream) and fonts (Cormora
 - Sign-in has a green panel beside the form (`.pt-auth`).
 - Definition lists, tables and notification lists use rules and spacing instead of boxes.
 Class names did not change, so every page picks the new look up.
+
+### UI revamp, second pass
+
+- **Admin side menu:** administrators now navigate from a left menu grouped as Work (Overview, Requests, Connections), Directory (Organisations, Import, Sectors, Announce) and Oversight (Search, Reports, Activity, Status, Staff), with the waiting-count badges kept. The top bar for admins only holds Notifications, Help, Account and Sign out. On phones the menu becomes a sideways-scrolling strip. Companies and charities keep the top bar.
+- **Charity cards** show the charity's first photo across the top, or a green monogram of its name when it has no photo (`CharityMark`).
+- **Sign-in style pages** (sign in, request access, forgot and reset password) share one green side panel (`AuthSide`).

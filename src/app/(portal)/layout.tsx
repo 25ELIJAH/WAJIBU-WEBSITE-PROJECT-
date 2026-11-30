@@ -3,6 +3,7 @@ import Link from "next/link";
 import "./portal.css";
 import SiteFooter from "@/components/SiteFooter";
 import PortalNav from "./PortalNav";
+import AdminSideNav, { type SideGroup } from "./AdminSideNav";
 import { getCurrentUser } from "@/lib/portal/session";
 import { db } from "@/lib/portal/db";
 import { logout } from "./auth-actions";
@@ -28,22 +29,39 @@ export default async function PortalLayout({ children }: { children: React.React
         ])
       : [0, 0, 0];
 
+  // Administrators get a grouped side menu; everyone else keeps the top bar.
+  const adminGroups: SideGroup[] = [
+    {
+      title: "Work",
+      items: [
+        { href: "/admin", label: "Overview", exact: true },
+        { href: "/admin/requests", label: "Requests", badge: pendingAccess + pendingDeletions },
+        { href: "/admin/connections", label: "Connections", badge: newConnections },
+      ],
+    },
+    {
+      title: "Directory",
+      items: [
+        { href: "/admin/organisations", label: "Organisations" },
+        { href: "/admin/import", label: "Import" },
+        { href: "/admin/sectors", label: "Sectors" },
+        { href: "/admin/announce", label: "Announce" },
+      ],
+    },
+    {
+      title: "Oversight",
+      items: [
+        { href: "/admin/search", label: "Search" },
+        { href: "/admin/reports", label: "Reports" },
+        { href: "/admin/activity", label: "Activity" },
+        { href: "/admin/status", label: "Status" },
+        { href: "/admin/staff", label: "Staff" },
+      ],
+    },
+  ];
   const links =
     user?.role === "ADMIN"
-      ? [
-          { href: "/admin", label: "Overview", exact: true },
-          { href: "/admin/requests", label: "Requests", badge: pendingAccess + pendingDeletions },
-          { href: "/admin/organisations", label: "Organisations" },
-          { href: "/admin/sectors", label: "Sectors" },
-          { href: "/admin/import", label: "Import" },
-          { href: "/admin/connections", label: "Connections", badge: newConnections },
-          { href: "/admin/reports", label: "Reports" },
-          { href: "/admin/staff", label: "Staff" },
-          { href: "/admin/activity", label: "Activity" },
-          { href: "/admin/search", label: "Search" },
-          { href: "/admin/announce", label: "Announce" },
-          { href: "/admin/status", label: "Status" },
-        ]
+      ? []
       : user?.role === "COMPANY"
         ? [
             { href: "/portal", label: "Dashboard", exact: true },
@@ -91,7 +109,14 @@ export default async function PortalLayout({ children }: { children: React.React
           </nav>
         </div>
       </header>
-      {children}
+      {user?.role === "ADMIN" ? (
+        <div className="pt-shell">
+          <AdminSideNav groups={adminGroups} />
+          <div className="pt-shell-body">{children}</div>
+        </div>
+      ) : (
+        children
+      )}
       <SiteFooter />
     </div>
   );
