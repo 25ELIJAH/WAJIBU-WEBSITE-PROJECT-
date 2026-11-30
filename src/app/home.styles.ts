@@ -1221,7 +1221,15 @@ export const CSS: string[] = [
     #hero .hero-content { align-items: center; text-align: center; max-width: 880px; padding: 0 24px; }
     .hero-wordmark { margin: 0 0 6px; font-family: var(--sans, 'Inter', sans-serif); font-weight: 300; font-size: clamp(40px, 9.5vw, 128px); line-height: 1; color: #fff; letter-spacing: 0; }
     .hw-letters { display: inline-flex; gap: .42em; margin-right: -.42em; }
-    .hw-l { display: inline-block; opacity: 0; filter: blur(14px); transform: translateY(14px) scale(1.08); animation: letterIn 1.5s cubic-bezier(.16,1,.3,1) forwards; text-shadow: 0 0 40px rgba(229,196,106,.35); }
+    .hw-l { display: inline-block; padding: .06em .1em; margin: -.06em -.1em; opacity: 0; filter: blur(14px); transform: translateY(14px) scale(1.08); animation: letterIn 1.5s cubic-bezier(.16,1,.3,1) calc(1.6s + var(--i) * .3s) forwards, letterShine 5.5s ease-in-out calc(5s + var(--i) * .22s) infinite; background: linear-gradient(105deg, #fff 0%, #fff 38%, #f6dc8c 50%, #fff 62%, #fff 100%) 100% 0 / 260% 100% no-repeat; -webkit-background-clip: text; background-clip: text; -webkit-text-fill-color: transparent; color: transparent; }
+    .hw-letters { animation: wordGlow 4.5s ease-in-out 4s infinite alternate; filter: drop-shadow(0 0 22px rgba(229,196,106,.35)); }
+    @keyframes letterShine { 0%, 55% { background-position: 100% 0; } 100% { background-position: 0% 0; } }
+    @keyframes wordGlow { from { filter: drop-shadow(0 0 14px rgba(229,196,106,.25)); } to { filter: drop-shadow(0 0 34px rgba(240,212,138,.6)); } }
+    .eclipse-spark { position: absolute; inset: 0; border-radius: 50%; background: conic-gradient(from 0deg, transparent 0 292deg, rgba(255,243,196,.0) 296deg, rgba(255,243,196,.95) 350deg, transparent 360deg); -webkit-mask: radial-gradient(farthest-side, transparent calc(100% - 5px), #000 calc(100% - 4px)); mask: radial-gradient(farthest-side, transparent calc(100% - 5px), #000 calc(100% - 4px)); filter: drop-shadow(0 0 10px rgba(255,236,170,.9)); opacity: 0; animation: fadeIn 1s 3.4s ease forwards, sparkSpin 11s linear 3.4s infinite; }
+    @keyframes sparkSpin { to { transform: rotate(360deg); } }
+    .gold-dust { position: absolute; inset: 0; z-index: 1; pointer-events: none; overflow: hidden; }
+    .gold-dust span { position: absolute; border-radius: 50%; background: #f0d48a; box-shadow: 0 0 8px 2px rgba(240,212,138,.7); opacity: 0; animation: dustFloat linear infinite; }
+    @keyframes dustFloat { 0% { opacity: 0; transform: translateY(24px); } 25% { opacity: .85; } 70% { opacity: .5; } 100% { opacity: 0; transform: translateY(-90px); } }
     @keyframes letterIn { to { opacity: 1; filter: blur(0); transform: none; } }
     .hero-evidenced { font-family: var(--serif); font-style: italic; font-size: clamp(20px, 2.6vw, 32px); color: var(--golds); margin: 18px 0 14px; opacity: 0; animation: fadeUp 1.1s 4.4s ease forwards; }
     #hero .hero-tag { animation-delay: 4.9s; }
@@ -1232,7 +1240,7 @@ export const CSS: string[] = [
     @media (prefers-reduced-motion: reduce) {
       /* keep the intro, but as a plain fade: no scaling, blur or movement */
       .eclipse { animation-name: rmFade; animation-duration: 1.6s; }
-      .hw-l { animation-name: rmFade; animation-duration: 1.2s; filter: none; transform: none; }
+      .hw-l { animation: rmFade 1.2s ease calc(1.6s + var(--i) * .3s) forwards, letterShine 5.5s ease-in-out calc(5s + var(--i) * .22s) infinite; filter: none; transform: none; }
       .hero-evidenced, #hero .hero-tag, #hero .hero-actions, #hero .hero-scroll { animation-name: rmFade; }
       .eclipse-ring { animation: none; }
     }
