@@ -91,6 +91,9 @@ export const SCRIPTS: string[] = [
     })();
 
     // Hero init
+    // React omits the muted attribute on server-rendered video, which can block autoplay: set it and start playback
+    const heroVideo = document.querySelector(".hero-video");
+    if (heroVideo) { heroVideo.muted = true; heroVideo.play().catch(() => {}); }
     const heroBg = document.getElementById('heroBg');
     setTimeout(() => document.getElementById('hero').classList.add('loaded'), 100);
 
