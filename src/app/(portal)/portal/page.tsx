@@ -1,4 +1,5 @@
 import Link from "next/link";
+import CharityMark from "../CharityMark";
 import PrintButton from "../PrintButton";
 import { redirect } from "next/navigation";
 import { db } from "@/lib/portal/db";
@@ -92,7 +93,7 @@ export default async function PortalHome({ searchParams }: { searchParams: Promi
   const [shortlist, connections, notes, fresh, profile, pool, viewed] = await Promise.all([
     db.shortlist.findMany({
       where: { companyId, charity: { published: true } },
-      include: { charity: { include: { organisation: true } } },
+      include: { charity: { include: { organisation: true, photos: { orderBy: { sort: "asc" }, take: 1, select: { file: true } } } } },
       orderBy: { createdAt: "desc" },
     }),
     db.connection.findMany({
@@ -105,7 +106,7 @@ export default async function PortalHome({ searchParams }: { searchParams: Promi
     // charities WAJIBU has added to the directory in the last 30 days that this company has not already shortlisted
     db.charityProfile.findMany({
       where: { published: true, organisation: { status: "APPROVED", createdAt: { gte: since } }, shortlisted: { none: { companyId } } },
-      include: { organisation: true },
+      include: { organisation: true, photos: { orderBy: { sort: "asc" }, take: 1, select: { file: true } } },
       orderBy: { organisation: { createdAt: "desc" } },
       take: 6,
     }),
@@ -113,7 +114,7 @@ export default async function PortalHome({ searchParams }: { searchParams: Promi
     // every published charity this company has not shortlisted, already in directory order (featured, compliance, A-Z)
     db.charityProfile.findMany({
       where: { published: true, organisation: { status: "APPROVED" }, shortlisted: { none: { companyId } } },
-      include: { organisation: true },
+      include: { organisation: true, photos: { orderBy: { sort: "asc" }, take: 1, select: { file: true } } },
       orderBy: [{ featured: "desc" }, { complianceLevel: "desc" }, { organisation: { name: "asc" } }],
     }),
     // charities this company opened recently (newest first, one entry each)
@@ -126,7 +127,7 @@ export default async function PortalHome({ searchParams }: { searchParams: Promi
   const viewedCharities = viewedIds.length
     ? await db.charityProfile.findMany({
         where: { id: { in: viewedIds }, published: true, organisation: { status: "APPROVED" }, shortlisted: { none: { companyId } } },
-        include: { organisation: true },
+        include: { organisation: true, photos: { orderBy: { sort: "asc" }, take: 1, select: { file: true } } },
       })
     : [];
   const recentlyViewed = viewedIds
@@ -179,6 +180,7 @@ export default async function PortalHome({ searchParams }: { searchParams: Promi
               const c = poolById.get(sg.id)!;
               return (
                 <div key={c.id} className="pt-charity">
+                  <CharityMark name={c.organisation.name} file={c.photos[0]?.file} />
                   {c.featured && <span className="pt-featured">Featured</span>}
                   <h3><Link href={`/portal/charity/${c.id}`}>{c.organisation.name}</Link></h3>
                   <p className="pt-country">{c.organisation.country}</p>
@@ -197,6 +199,7 @@ export default async function PortalHome({ searchParams }: { searchParams: Promi
           <div className="pt-grid cols3">
             {recentlyViewed.map((c) => (
               <div key={c.id} className="pt-charity">
+                  <CharityMark name={c.organisation.name} file={c.photos[0]?.file} />
                 {c.featured && <span className="pt-featured">Featured</span>}
                 <h3><Link href={`/portal/charity/${c.id}`}>{c.organisation.name}</Link></h3>
                 <p className="pt-country">{c.organisation.country}</p>
@@ -215,6 +218,7 @@ export default async function PortalHome({ searchParams }: { searchParams: Promi
           <div className="pt-grid cols3">
             {fresh.map((c) => (
               <div key={c.id} className="pt-charity">
+                  <CharityMark name={c.organisation.name} file={c.photos[0]?.file} />
                 <span className="pt-featured">New</span>
                 <h3><Link href={`/portal/charity/${c.id}`}>{c.organisation.name}</Link></h3>
                 <p className="pt-country">{c.organisation.country}</p>
@@ -245,6 +249,7 @@ export default async function PortalHome({ searchParams }: { searchParams: Promi
           <div className="pt-grid cols3">
             {shortlist.map(({ charity: c }) => (
               <div key={c.id} className="pt-charity">
+                  <CharityMark name={c.organisation.name} file={c.photos[0]?.file} />
                 {c.featured && <span className="pt-featured">Featured</span>}
                 <h3><Link href={`/portal/charity/${c.id}`}>{c.organisation.name}</Link></h3>
                 <p className="pt-country">{c.organisation.country}</p>

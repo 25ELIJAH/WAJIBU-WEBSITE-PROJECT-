@@ -1,4 +1,5 @@
 import { redirect } from "next/navigation";
+import AuthSide from "../AuthSide";
 import { z } from "zod";
 import { db } from "@/lib/portal/db";
 import { notifyAdmins } from "@/lib/portal/notify";
@@ -52,7 +53,9 @@ export default async function RequestAccessPage({ searchParams }: { searchParams
   const { sent, error } = await searchParams;
 
   return (
-    <main className="pt-main narrow" id="main">
+    <main className="pt-auth" id="main">
+      <AuthSide />
+      <div className="pt-auth-main">
       <p className="pt-eyebrow">Charity Portal</p>
       <h1 className="pt-title">Request access</h1>
       <p className="pt-sub">
@@ -118,6 +121,7 @@ export default async function RequestAccessPage({ searchParams }: { searchParams
           </form>
         </>
       )}
+    </div>
     </main>
   );
 }

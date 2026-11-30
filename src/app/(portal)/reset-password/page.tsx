@@ -1,4 +1,5 @@
 import Link from "next/link";
+import AuthSide from "../AuthSide";
 import { findValidReset } from "@/lib/portal/reset";
 import { resetWithToken } from "../auth-actions";
 
@@ -18,7 +19,9 @@ export default async function ResetPasswordPage({ searchParams }: { searchParams
 
   if (!reset) {
     return (
-      <main className="pt-main narrow" id="main">
+      <main className="pt-auth" id="main">
+      <AuthSide />
+      <div className="pt-auth-main">
         <p className="pt-eyebrow">Charity Portal</p>
         <h1 className="pt-title">Link not valid</h1>
         <div className="pt-msg err" role="alert">
@@ -27,12 +30,15 @@ export default async function ResetPasswordPage({ searchParams }: { searchParams
         <p>
           <Link href="/forgot-password" className="pt-btn">Request a new link</Link>
         </p>
+      </div>
       </main>
     );
   }
 
   return (
-    <main className="pt-main narrow" id="main">
+    <main className="pt-auth" id="main">
+      <AuthSide />
+      <div className="pt-auth-main">
       <p className="pt-eyebrow">Charity Portal</p>
       <h1 className="pt-title">Choose a new password</h1>
       <p className="pt-sub">For {reset.user.email}. You will be signed out of any other devices.</p>
@@ -50,6 +56,7 @@ export default async function ResetPasswordPage({ searchParams }: { searchParams
         </div>
         <button type="submit" className="pt-btn">Set new password</button>
       </form>
+    </div>
     </main>
   );
 }

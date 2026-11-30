@@ -1,4 +1,5 @@
 import Link from "next/link";
+import CharityMark from "../../CharityMark";
 import { db } from "@/lib/portal/db";
 import { requireUser } from "@/lib/portal/session";
 import { parseSectors } from "@/lib/portal/constants";
@@ -43,7 +44,7 @@ export default async function DirectoryPage({
       },
       ...(active ? { sectors: { contains: active } } : {}), // coarse; exact match below
     },
-    include: { organisation: true },
+    include: { organisation: true, photos: { orderBy: { sort: "asc" }, take: 1, select: { file: true } } },
     // Featured first, then by compliance level, then A–Z
     orderBy: [{ featured: "desc" }, { complianceLevel: "desc" }, { organisation: { name: "asc" } }],
   });
@@ -121,6 +122,7 @@ export default async function DirectoryPage({
           <div className="pt-grid cols3">
             {charities.map((c) => (
               <div key={c.id} className="pt-charity">
+                <CharityMark name={c.organisation.name} file={c.photos[0]?.file} />
                 {c.featured && <span className="pt-featured">Featured</span>}
                 <h3><Link href={`/portal/charity/${c.id}`}>{c.organisation.name}</Link></h3>
                 <p className="pt-country">{c.organisation.country}</p>

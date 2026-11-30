@@ -1,4 +1,5 @@
 import Link from "next/link";
+import AuthSide from "../AuthSide";
 import { requestReset } from "../auth-actions";
 
 export const metadata = { title: "Forgot password" };
@@ -7,7 +8,9 @@ export default async function ForgotPasswordPage({ searchParams }: { searchParam
   const { sent } = await searchParams;
 
   return (
-    <main className="pt-main narrow" id="main">
+    <main className="pt-auth" id="main">
+      <AuthSide />
+      <div className="pt-auth-main">
       <p className="pt-eyebrow">Charity Portal</p>
       <h1 className="pt-title">Forgot your password?</h1>
       <p className="pt-sub">
@@ -34,6 +37,7 @@ export default async function ForgotPasswordPage({ searchParams }: { searchParam
         {" · "}
         Need help? Email <a href="mailto:Admin1@wajibu.uk" style={{ textDecoration: "underline" }}>Admin1@wajibu.uk</a>
       </p>
+    </div>
     </main>
   );
 }
