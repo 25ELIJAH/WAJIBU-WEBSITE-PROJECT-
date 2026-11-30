@@ -1194,56 +1194,19 @@ export const CSS: string[] = [
     }
   `,
   `
-    /* ═══ HERO — eclipse ring and spaced wordmark (override of the photo hero above) ═══ */
-    #hero { justify-content: center; text-align: center; background: radial-gradient(ellipse at 50% 40%, #0a2e20 0%, #041a11 45%, #020d08 100%); padding-top: 70px; }
-    .hero-photo { position: absolute; inset: 0; z-index: 0; overflow: hidden; opacity: 0; animation: fadeIn 3s 1.5s ease forwards; }
-    .hero-photo img { width: 100%; height: 100%; object-fit: cover; object-position: center 35%; opacity: .3; filter: grayscale(.3) contrast(1.1); }
-    .hero-photo::after { content: ""; position: absolute; inset: 0; background: radial-gradient(ellipse at 50% 45%, rgba(2,13,8,.2) 0%, #020d08 78%); }
-    .sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
-
-    .eclipse { position: absolute; left: 50%; top: 47%; width: min(880px, 104vw); aspect-ratio: 1; translate: -50% -50%; z-index: 1; pointer-events: none;
-      animation: eclipseIn 3.8s cubic-bezier(.22,.8,.2,1) .2s both; }
-    .eclipse-glow { position: absolute; inset: -8%; border-radius: 50%;
-      background: radial-gradient(circle, transparent 56%, rgba(212,160,23,.16) 62%, rgba(229,196,106,.34) 66%, rgba(10,61,42,.4) 73%, transparent 84%); filter: blur(22px); }
-    .eclipse-ring { position: absolute; inset: 0; border-radius: 50%; border: 3px solid rgba(240,212,138,1);
-      box-shadow: 0 0 22px 5px rgba(229,196,106,.8), 0 0 80px 22px rgba(212,160,23,.45), 0 0 180px 40px rgba(212,160,23,.2), inset 0 0 70px 12px rgba(212,160,23,.28), inset 0 0 12px 1px rgba(255,243,196,.5);
-      -webkit-mask-image: linear-gradient(200deg, rgba(0,0,0,.18) 0%, #000 38%, #000 62%, rgba(0,0,0,.25) 100%); mask-image: linear-gradient(200deg, rgba(0,0,0,.18) 0%, #000 38%, #000 62%, rgba(0,0,0,.25) 100%);
-      animation: ringBreath 7s ease-in-out 2.6s infinite; }
-    .eclipse-core { position: absolute; inset: 2px; border-radius: 50%; background: radial-gradient(circle at 50% 45%, rgba(2,13,8,.72) 0%, rgba(2,16,10,.6) 70%, rgba(2,16,10,.5) 100%); }
-    @keyframes eclipseIn {
-      0%   { opacity: 0; scale: .55; clip-path: inset(66% 16% -20% 16%); }
-      18%  { opacity: 1; }
-      55%  { clip-path: inset(30% 4% -20% 4%); }
-      100% { opacity: 1; scale: 1; clip-path: inset(-20% -20% -20% -20%); }
-    }
-    @keyframes ringBreath { 0%,100% { filter: brightness(1); } 50% { filter: brightness(1.25); } }
-
-    #hero .hero-content { align-items: center; text-align: center; max-width: 880px; padding: 0 24px; }
-    .hero-wordmark { margin: 0 0 6px; font-family: var(--sans, 'Inter', sans-serif); font-weight: 300; font-size: clamp(40px, 9.5vw, 128px); line-height: 1; color: #fff; letter-spacing: 0; }
-    .hw-letters { display: inline-flex; gap: .42em; margin-right: -.42em; }
-    .hw-l { display: inline-block; padding: .06em .1em; margin: -.06em -.1em; opacity: 0; filter: blur(14px); transform: translateY(14px) scale(1.08); animation: letterIn 1.5s cubic-bezier(.16,1,.3,1) calc(1.6s + var(--i) * .3s) forwards, letterShine 5.5s ease-in-out calc(5s + var(--i) * .22s) infinite; background: linear-gradient(105deg, #fff 0%, #fff 38%, #f6dc8c 50%, #fff 62%, #fff 100%) 100% 0 / 260% 100% no-repeat; -webkit-background-clip: text; background-clip: text; -webkit-text-fill-color: transparent; color: transparent; }
-    .hw-letters { animation: wordGlow 4.5s ease-in-out 4s infinite alternate; filter: drop-shadow(0 0 22px rgba(229,196,106,.35)); }
-    @keyframes letterShine { 0%, 55% { background-position: 100% 0; } 100% { background-position: 0% 0; } }
-    @keyframes wordGlow { from { filter: drop-shadow(0 0 14px rgba(229,196,106,.25)); } to { filter: drop-shadow(0 0 34px rgba(240,212,138,.6)); } }
-    .eclipse-spark { position: absolute; inset: 0; border-radius: 50%; background: conic-gradient(from 0deg, transparent 0 292deg, rgba(255,243,196,.0) 296deg, rgba(255,243,196,.95) 350deg, transparent 360deg); -webkit-mask: radial-gradient(farthest-side, transparent calc(100% - 5px), #000 calc(100% - 4px)); mask: radial-gradient(farthest-side, transparent calc(100% - 5px), #000 calc(100% - 4px)); filter: drop-shadow(0 0 10px rgba(255,236,170,.9)); opacity: 0; animation: fadeIn 1s 3.4s ease forwards, sparkSpin 11s linear 3.4s infinite; }
-    @keyframes sparkSpin { to { transform: rotate(360deg); } }
-    .gold-dust { position: absolute; inset: 0; z-index: 1; pointer-events: none; overflow: hidden; }
-    .gold-dust span { position: absolute; border-radius: 50%; background: #f0d48a; box-shadow: 0 0 8px 2px rgba(240,212,138,.7); opacity: 0; animation: dustFloat linear infinite; }
-    @keyframes dustFloat { 0% { opacity: 0; transform: translateY(24px); } 25% { opacity: .85; } 70% { opacity: .5; } 100% { opacity: 0; transform: translateY(-90px); } }
-    @keyframes letterIn { to { opacity: 1; filter: blur(0); transform: none; } }
-    .hero-evidenced { font-family: var(--serif); font-style: italic; font-size: clamp(20px, 2.6vw, 32px); color: var(--golds); margin: 18px 0 14px; opacity: 0; animation: fadeUp 1.1s 4.4s ease forwards; }
-    #hero .hero-tag { animation-delay: 4.9s; }
-    #hero .hero-subhead { margin-left: auto; margin-right: auto; animation-delay: 2.95s; max-width: 560px; }
-    #hero .hero-actions { animation-delay: 5.4s; }
-    #hero .hero-scroll { left: 50%; translate: -50% 0; animation-delay: 6.2s; }
-    @media (max-width: 768px) { #hero .hero-content { padding: 0 20px; } .hw-letters { gap: .3em; margin-right: -.3em; } }
-    @media (prefers-reduced-motion: reduce) {
-      /* keep the intro, but as a plain fade: no scaling, blur or movement */
-      .eclipse { animation-name: rmFade; animation-duration: 1.6s; }
-      .hw-l { animation: rmFade 1.2s ease calc(1.6s + var(--i) * .3s) forwards, letterShine 5.5s ease-in-out calc(5s + var(--i) * .22s) infinite; filter: none; transform: none; }
-      .hero-evidenced, #hero .hero-tag, #hero .hero-actions, #hero .hero-scroll { animation-name: rmFade; }
-      .eclipse-ring { animation: none; }
-    }
-    @keyframes rmFade { from { opacity: 0; } to { opacity: 1; } }
+    /* ═══ HERO — full-bleed video background, fading into the next section ═══ */
+    #hero { position: relative; justify-content: center; text-align: center; background: radial-gradient(ellipse at 50% 40%, #0a2e20 0%, #041a11 60%, #020d08 100%); padding-top: 70px; overflow: hidden; }
+    .hero-video { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: center; z-index: 0; }
+    /* darkens the footage so the text reads, then melts the bottom into the cream section below */
+    .hero-shade { position: absolute; inset: 0; z-index: 1; pointer-events: none;
+      background:
+        linear-gradient(to bottom, rgba(2,13,8,.55) 0%, rgba(2,13,8,.25) 22%, rgba(2,13,8,.35) 55%, rgba(248,245,240,0) 66%, rgba(248,245,240,.55) 88%, var(--cream, #F8F5F0) 100%),
+        radial-gradient(ellipse at 50% 45%, rgba(4,26,17,.35) 0%, transparent 70%); }
+    #hero .particles-wrap { display: none; }
+    #hero .hero-content { position: relative; z-index: 2; align-items: center; text-align: center; max-width: 880px; padding: 0 24px 80px; }
+    #hero .hero-headline { text-shadow: 0 2px 30px rgba(0,0,0,.55); }
+    #hero .hero-subhead { margin-left: auto; margin-right: auto; max-width: 560px; }
+    /* the section below picks up exactly where the hero's fade ends */
+    #trust-bar { border-top: 0; margin-top: -1px; }
   `,
 ];
