@@ -1230,8 +1230,12 @@ export const CSS: string[] = [
     #hero .hero-scroll { left: 50%; translate: -50% 0; animation-delay: 6.2s; }
     @media (max-width: 768px) { #hero .hero-content { padding: 0 20px; } .hw-letters { gap: .3em; margin-right: -.3em; } }
     @media (prefers-reduced-motion: reduce) {
-      .eclipse, .hw-l, .hero-evidenced, #hero .hero-tag, #hero .hero-subhead, #hero .hero-actions, #hero .hero-scroll { animation: none !important; opacity: 1; filter: none; transform: none; }
+      /* keep the intro, but as a plain fade: no scaling, blur or movement */
+      .eclipse { animation-name: rmFade; animation-duration: 1.6s; }
+      .hw-l { animation-name: rmFade; animation-duration: 1.2s; filter: none; transform: none; }
+      .hero-evidenced, #hero .hero-tag, #hero .hero-actions, #hero .hero-scroll { animation-name: rmFade; }
       .eclipse-ring { animation: none; }
     }
+    @keyframes rmFade { from { opacity: 0; } to { opacity: 1; } }
   `,
 ];
