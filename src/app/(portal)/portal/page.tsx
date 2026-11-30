@@ -154,6 +154,11 @@ export default async function PortalHome({ searchParams }: { searchParams: Promi
         Shortlist the charities you are interested in, then ask WAJIBU to connect you. WAJIBU takes over from there and
         both parties are notified.
       </p>
+      <div className="pt-strip">
+        <div><b>{shortlist.length}</b><span>Shortlisted</span></div>
+        <div><b>{connections.filter((c) => c.status !== "CLOSED").length}</b><span>Open requests</span></div>
+        <div><b>{fresh.length}</b><span>New this month</span></div>
+      </div>
       {pw && <div className="pt-msg ok">Your password has been updated.</div>}
       {msg && MSG[msg] && <div className={`pt-msg ${msg === "none" || msg === "exists" ? "info" : "ok"}`} role="status">{MSG[msg]}</div>}
 

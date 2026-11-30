@@ -147,3 +147,13 @@ Photos are stored in the database, so no separate file storage is needed.
 - `npm run smoke:live` (optionally `-- https://wajibu.uk`) is a read-only check of a deployed site: public pages load, security headers, protected pages and downloads turn visitors away, the digest endpoint refuses without its secret, an unknown page is a clean 404, and the sign-in page does not echo markup from the URL. It changes nothing and signs in as nobody.
 - `npm run smoke` now has an "Edge cases" section: unknown or malformed ids give 404s, odd query strings do not break pages, expired / tampered / wrongly-signed sessions are refused, and a suspended organisation or deactivated login is locked out and restored.
 - Keyboard walkthrough (by hand in the browser): sign-in, then in the directory ticking two charities with Space and opening Compare with Enter all work from the keyboard alone, with a visible focus ring.
+
+## Look and feel (UI revamp)
+
+The portal keeps the site's palette (deep green, gold, cream) and fonts (Cormorant Garamond headings, Inter text) but is styled in a quieter, more editorial way, all in `src/app/(portal)/portal.css`:
+
+- Square-cornered panels with hairline borders instead of soft rounded boxes, flat gold/green buttons (no gradients, glow or lift-on-hover), squared status pills.
+- A slim header with underlined current link (scrolls sideways on phones instead of stacking), page titles followed by a rule, and a ruled "number strip" (`.pt-strip`) on the company dashboard instead of separate stat cards.
+- Sign-in has a green panel beside the form (`.pt-auth`).
+- Definition lists, tables and notification lists use rules and spacing instead of boxes.
+Class names did not change, so every page picks the new look up.
