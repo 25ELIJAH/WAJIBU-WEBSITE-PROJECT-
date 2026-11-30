@@ -33,10 +33,10 @@ export default async function ReportsPage({ searchParams }: { searchParams: Prom
         <a href={`/api/portal/reports?range=${key}`} className="pt-btn small dark" download>Download CSV</a>
       </div>
 
-      <div className="pt-grid cols3" style={{ marginBottom: 28 }}>
-        <div className="pt-card"><div className="pt-stat">{total("views")}</div><div className="pt-stat-l">Profile views</div></div>
-        <div className="pt-card"><div className="pt-stat">{total("shortlists")}</div><div className="pt-stat-l">Shortlist adds</div></div>
-        <div className="pt-card"><div className="pt-stat">{total("connections")}</div><div className="pt-stat-l">Connection requests</div></div>
+      <div className="pt-strip">
+        <div><b>{total("views")}</b><span>Profile views</span></div>
+        <div><b>{total("shortlists")}</b><span>Shortlist adds</span></div>
+        <div><b>{total("connections")}</b><span>Connection requests</span></div>
       </div>
 
       {rows.length === 0 ? (

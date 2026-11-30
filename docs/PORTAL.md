@@ -163,3 +163,9 @@ Class names did not change, so every page picks the new look up.
 - **Admin side menu:** administrators now navigate from a left menu grouped as Work (Overview, Requests, Connections), Directory (Organisations, Import, Sectors, Announce) and Oversight (Search, Reports, Activity, Status, Staff), with the waiting-count badges kept. The top bar for admins only holds Notifications, Help, Account and Sign out. On phones the menu becomes a sideways-scrolling strip. Companies and charities keep the top bar.
 - **Charity cards** show the charity's first photo across the top, or a green monogram of its name when it has no photo (`CharityMark`).
 - **Sign-in style pages** (sign in, request access, forgot and reset password) share one green side panel (`AuthSide`).
+
+### UI revamp, third pass
+
+- **Charity profile** opens with a green heading block (kicker, name, country and sectors), then the story and photos on the left and a sticky "key facts" panel on the right (charity number, country, sectors). On phones the facts come first.
+- **Admin overview and reports** use the same number strip as the company dashboard.
+- **FAQ and other expandable panels** show a + / − marker.

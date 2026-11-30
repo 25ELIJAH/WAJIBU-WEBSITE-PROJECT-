@@ -71,11 +71,11 @@ export default async function AdminHome({ searchParams }: { searchParams: Promis
         </section>
       )}
 
-      <div className="pt-grid cols3" style={{ gridTemplateColumns: "repeat(auto-fit, minmax(220px, 1fr))" }}>
+      <div className="pt-strip">
         {stats.map((s) => (
-          <Link key={s.l} href={s.href} className="pt-card">
-            <div className="pt-stat">{s.n}</div>
-            <div className="pt-stat-l">{s.l}</div>
+          <Link key={s.l} href={s.href}>
+            <b>{s.n}</b>
+            <span>{s.l}</span>
           </Link>
         ))}
       </div>

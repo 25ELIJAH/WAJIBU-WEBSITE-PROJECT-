@@ -11,53 +11,68 @@ type Charity = {
   photos: { id: string; file: string; caption: string }[];
 };
 
-/** A charity's profile page: name and country on top, then the summary (including the registered number). */
+/** A charity's profile page: a green heading block, then the story on the left and the key facts on the right. */
 export default async function CharityView({ charity, children }: { charity: Charity; children?: React.ReactNode }) {
   const sectors = parseSectors(charity.sectors);
   const labels = await getSectorLabels();
+  const [lead, ...rest] = charity.photos;
+  const alt = (p: { caption: string }) => p.caption || `${charity.organisation.name} photo`;
   return (
     <>
-      <p className="pt-eyebrow">Charity profile</p>
-      <h1 className="pt-title">{charity.organisation.name}</h1>
-      <p className="pt-sub" style={{ marginBottom: 20 }}>
-        {charity.organisation.country}
-        {charity.featured && (
-          <>
-            {" · "}
-            <span className="pt-pill ok">Featured</span>
-          </>
-        )}
-      </p>
+      <header className="pt-hero">
+        <p className="pt-hero-kicker">
+          Charity profile
+          {charity.featured && <span className="pt-featured-inline">Featured</span>}
+        </p>
+        <h1 className="pt-title">{charity.organisation.name}</h1>
+        <p className="pt-hero-meta">
+          {charity.organisation.country}
+          {sectors.length > 0 && <span aria-hidden="true"> · </span>}
+          {sectors.map((s) => labels[s] ?? s).join(", ")}
+        </p>
+      </header>
       {children}
-      <section className="pt-card" aria-labelledby="summary">
-        <h3 id="summary">Profile summary</h3>
-        <dl className="pt-dl" style={{ marginTop: 14 }}>
-          <dt>Registered charity number</dt>
-          <dd>{charity.registeredNumber || "Not provided"}</dd>
-          <dt>Sectors</dt>
-          <dd>
-            {sectors.length ? (
-              <span className="pt-tags">
-                {sectors.map((s) => (
-                  <span key={s} className="pt-tag">{labels[s] ?? s}</span>
-                ))}
-              </span>
-            ) : (
-              "Not yet categorised"
-            )}
-          </dd>
-          <dt>About</dt>
-          <dd style={{ whiteSpace: "pre-line", lineHeight: 1.7 }}>{charity.summary || "WAJIBU is preparing this profile."}</dd>
-        </dl>
-        {charity.photos.length > 0 && (
-          <div className="pt-gallery">
-            {charity.photos.map((p) => (
-              // eslint-disable-next-line @next/next/no-img-element
-              <img key={p.id} src={`/api/portal/photo/${p.file}`} alt={p.caption || `${charity.organisation.name} photo`} loading="lazy" />
-            ))}
-          </div>
-        )}
-      </section>
+      <div className="pt-profile">
+        <section aria-labelledby="about">
+          <h2 id="about" className="pt-h2">About</h2>
+          <p className="pt-prose">{charity.summary || "WAJIBU is preparing this profile."}</p>
+          {lead && (
+            <figure className="pt-lead">
+              {/* eslint-disable-next-line @next/next/no-img-element */}
+              <img src={`/api/portal/photo/${lead.file}`} alt={alt(lead)} />
+              {lead.caption && <figcaption>{lead.caption}</figcaption>}
+            </figure>
+          )}
+          {rest.length > 0 && (
+            <div className="pt-gallery">
+              {rest.map((p) => (
+                // eslint-disable-next-line @next/next/no-img-element
+                <img key={p.id} src={`/api/portal/photo/${p.file}`} alt={alt(p)} loading="lazy" />
+              ))}
+            </div>
+          )}
+        </section>
+        <aside className="pt-facts" aria-label="Key facts">
+          <dl>
+            <dt>Registered charity number</dt>
+            <dd>{charity.registeredNumber || "Not provided"}</dd>
+            <dt>Country</dt>
+            <dd>{charity.organisation.country}</dd>
+            <dt>Sectors</dt>
+            <dd>
+              {sectors.length ? (
+                <span className="pt-tags">
+                  {sectors.map((s) => (
+                    <span key={s} className="pt-tag">{labels[s] ?? s}</span>
+                  ))}
+                </span>
+              ) : (
+                "Not yet categorised"
+              )}
+            </dd>
+          </dl>
+        </aside>
+      </div>
     </>
   );
 }
