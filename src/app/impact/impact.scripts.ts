@@ -126,7 +126,7 @@ if (tlWrap) tlObs.observe(tlWrap);
 })();
 
 /* Footer newsletter */
-document.getElementById('ftNl').addEventListener('submit', function(e) {
+document.getElementById('ftNl')?.addEventListener('submit', function(e) {
   e.preventDefault();
   const input = this.querySelector('input');
   if (input.value && /^[^\\s@]+@[^\\s@]+\\.[^\\s@]+$/.test(input.value)) {

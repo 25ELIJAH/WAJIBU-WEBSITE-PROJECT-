@@ -39,8 +39,8 @@ export const SCRIPTS: string[] = [
       function startAuto() { paused = false; raf = requestAnimationFrame(tick); }
       function stopAuto() { paused = true; cancelAnimationFrame(raf); }
 
-      document.getElementById('tcPrev').addEventListener('click', () => { goTo(cur-1); resetTimer(); });
-      document.getElementById('tcNext').addEventListener('click', () => { goTo(cur+1); resetTimer(); });
+      document.getElementById('tcPrev')?.addEventListener('click', () => { goTo(cur-1); resetTimer(); });
+      document.getElementById('tcNext')?.addEventListener('click', () => { goTo(cur+1); resetTimer(); });
 
       // Pause on hover
       const wrap = document.querySelector('.tc-wrap');
@@ -162,16 +162,17 @@ export const SCRIPTS: string[] = [
     let current = 0;
     let autoTimer;
     function goTo(idx) {
+      if (!slides.length) return;
       slides[current].classList.remove('active'); dots[current].classList.remove('active'); dots[current].setAttribute('aria-selected','false');
       current = (idx + slides.length) % slides.length;
       slides[current].classList.add('active'); dots[current].classList.add('active'); dots[current].setAttribute('aria-selected','true');
     }
     function startAuto() { autoTimer = setInterval(() => goTo(current+1), 6000); }
     function resetAuto() { clearInterval(autoTimer); startAuto(); }
-    document.getElementById('prevBtn').addEventListener('click', () => { goTo(current-1); resetAuto(); });
-    document.getElementById('nextBtn').addEventListener('click', () => { goTo(current+1); resetAuto(); });
+    document.getElementById('prevBtn')?.addEventListener('click', () => { goTo(current-1); resetAuto(); });
+    document.getElementById('nextBtn')?.addEventListener('click', () => { goTo(current+1); resetAuto(); });
     dots.forEach((d,i) => d.addEventListener('click', () => { goTo(i); resetAuto(); }));
-    startAuto();
+    if (slides.length) startAuto();
 
     // Mobile drawer
     const burgerBtn = document.getElementById('burgerBtn');
@@ -188,7 +189,7 @@ export const SCRIPTS: string[] = [
     }));
 
     // Newsletter
-    document.getElementById('newsletterForm').addEventListener('submit', function(e) {
+    document.getElementById('newsletterForm')?.addEventListener('submit', function(e) {
       e.preventDefault();
       const input = this.querySelector('input');
       if (input.value && input.checkValidity()) {
