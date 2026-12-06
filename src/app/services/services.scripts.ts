@@ -69,7 +69,7 @@ export const SCRIPTS: string[] = [
     // Mobile drawer — handled by MOBILE MENU JS block below
 
     // Newsletter
-    document.getElementById('newsletterForm').addEventListener('submit', function(e) {
+    document.getElementById('newsletterForm')?.addEventListener('submit', function(e) {
       e.preventDefault();
       const input = this.querySelector('input');
       if (input.value && input.checkValidity()) {

@@ -145,7 +145,7 @@ function showSuccess(meetType,refNum){
     setTimeout(function(){btn.classList.add('go');},2000);
   });
 }
-document.getElementById('sovClose').addEventListener('click',function(){
+document.getElementById('sovClose')?.addEventListener('click',function(){
   sov.classList.remove('on');
   document.body.style.overflow='';
 });
@@ -188,7 +188,7 @@ handleForm('meetForm',null,function(){
   document.getElementById('meetSection').style.pointerEvents='none';
   showSuccess(mt?mt.value:'Meeting',ref);
   // Reset after close
-  document.getElementById('sovClose').addEventListener('click',function once(){
+  document.getElementById('sovClose')?.addEventListener('click',function once(){
     document.getElementById('meetSection').style.opacity='';
     document.getElementById('meetSection').style.pointerEvents='';
     document.getElementById('meetForm').reset();
@@ -198,7 +198,7 @@ handleForm('meetForm',null,function(){
 });
 
 /* ── NEWSLETTER ── */
-document.getElementById('nlForm').addEventListener('submit',function(e){
+document.getElementById('nlForm')?.addEventListener('submit',function(e){
   e.preventDefault();
   var inp=this.querySelector('input');
   if(inp.value&&inp.checkValidity()){
@@ -218,8 +218,8 @@ document.getElementById('nlForm').addEventListener('submit',function(e){
   document.body.appendChild(banner);
   setTimeout(function(){banner.style.bottom='0';banner.style.pointerEvents='all';},1200);
   function hide(){banner.style.bottom='-200px';banner.style.pointerEvents='none';}
-  document.getElementById('cbA').addEventListener('click',function(){localStorage.setItem('wcb','1');hide();});
-  document.getElementById('cbD').addEventListener('click',function(){localStorage.setItem('wcb','0');hide();});
+  document.getElementById('cbA')?.addEventListener('click',function(){localStorage.setItem('wcb','1');hide();});
+  document.getElementById('cbD')?.addEventListener('click',function(){localStorage.setItem('wcb','0');hide();});
 })();
 `,
 ];
