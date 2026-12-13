@@ -157,6 +157,7 @@ function handleForm(formId,succId,onSuccess){
   if(!form)return;
   form.addEventListener('submit',async function(e){
     e.preventDefault();
+    if(!form.reportValidity())return;
     var ck=form.querySelector('input[type=checkbox]');
     if(ck&&!ck.checked){ck.closest('.fck').style.outline='2px solid #D4A017';return;}
     var btn=form.querySelector('button[type=submit]');
@@ -173,6 +174,9 @@ function handleForm(formId,succId,onSuccess){
       }else{throw new Error('fail');}
     }catch(err){
       btn.innerHTML=orig;btn.disabled=false;
+      var note=form.querySelector('.form-status');
+      if(!note){note=document.createElement('p');note.className='form-status';note.setAttribute('role','alert');note.style.cssText='font-size:13px;margin:10px 0 0;color:#c73c3c';form.appendChild(note);}
+      note.textContent='That did not send. Please try again, or email Admin1@wajibu.uk.';
       btn.style.background='linear-gradient(135deg,#c73c3c,#e05555)';
       setTimeout(function(){btn.style.background='';},2800);
     }

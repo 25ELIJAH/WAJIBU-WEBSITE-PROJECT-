@@ -220,8 +220,8 @@ a.pt-card:hover { border-color: var(--gd); background: #fff; }
 @media (max-width: 640px) {
   .pt-head { position: static; }
   .pt-head-in { width: 100%; }
-  .pt-nav { width: calc(100% + 24px); flex-wrap: nowrap; overflow-x: auto; scrollbar-width: none; margin-bottom: 4px; }
-  .pt-nav::-webkit-scrollbar { display: none; }
+  /* Wraps onto a second row, so every link (Sign out included) is visible without swiping. */
+  .pt-nav { width: calc(100% + 24px); margin-bottom: 4px; }
 }
 
 /* charity card top: photo or monogram */

@@ -8,6 +8,8 @@
  * gold glow appears beneath it, so it seems to lift off the page toward you.
  */
 export const NAV_GLASS = `
+/* Phones zoom the whole page when a field with text under 16px is tapped. */
+@media (max-width: 768px) { html body input:not([type="checkbox"]):not([type="radio"]), html body select, html body textarea { font-size: 16px !important; } }
 html body :is(#navbar, #nb),
 html body :is(#navbar, #nb).scrolled {
   top: 0 !important;

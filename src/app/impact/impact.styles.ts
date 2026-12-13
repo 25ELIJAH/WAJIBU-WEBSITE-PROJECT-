@@ -211,19 +211,19 @@ export const CSS: string[] = [
     .dv-header .ey::after{content:'';width:28px;height:1px;background:var(--golds)}
     .dv-header .stitle{color:var(--white)}
     .dv-grid{display:grid;grid-template-columns:1fr 1fr;gap:32px}
-    .dv-card{background:rgba(255,255,255,0.04);border:1px solid rgba(255,255,255,0.07);border-radius:12px;padding:36px 32px}
+    .dv-card{min-width:0;background:rgba(255,255,255,0.04);border:1px solid rgba(255,255,255,0.07);border-radius:12px;padding:36px 32px}
     .dv-card h4{font-family:var(--serif);font-size:20px;font-weight:600;color:var(--white);margin-bottom:6px}
     .dv-card p{font-size:13px;color:rgba(255,255,255,0.5);margin-bottom:28px;line-height:1.5}
     /* Bar chart */
     .bar-chart{display:flex;flex-direction:column;gap:14px}
     .bar-item{display:flex;flex-direction:column;gap:6px}
-    .bar-label-row{display:flex;justify-content:space-between;align-items:center}
-    .bar-label{font-size:12px;color:rgba(255,255,255,0.6)}
+    .bar-label-row{display:flex;flex-wrap:wrap;gap:2px 12px;justify-content:space-between;align-items:center}
+    .bar-label{min-width:0;font-size:12px;color:rgba(255,255,255,0.6)}
     .bar-value{font-size:12px;font-weight:600;color:var(--gold)}
     .bar-track{height:8px;background:rgba(255,255,255,0.07);border-radius:4px;overflow:hidden}
     .bar-fill{height:100%;border-radius:4px;background:linear-gradient(90deg,var(--gold),var(--golds));width:0;transition:width 1.4s cubic-bezier(0.4,0,0.2,1)}
     /* Donut chart */
-    .donut-wrap{display:flex;align-items:center;gap:32px}
+    .donut-wrap{display:flex;flex-wrap:wrap;align-items:center;gap:32px}
     .donut-svg{flex-shrink:0}
     .donut-legend{display:flex;flex-direction:column;gap:12px;flex:1}
     .donut-item{display:flex;align-items:center;gap:10px}

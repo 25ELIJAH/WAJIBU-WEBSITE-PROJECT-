@@ -209,6 +209,7 @@ export const CSS: string[] = [
     .about-badge { position: absolute; bottom: -24px; right: -24px; z-index: 2; background: var(--gold); color: var(--gdp); padding: 20px 28px; border-radius: 8px; text-align: center; }
     .about-badge-num { font-family: var(--serif); font-size: 36px; font-weight: 700; line-height: 1; }
     .about-badge-text { font-size: 11px; font-weight: 600; letter-spacing: 1px; text-transform: uppercase; margin-top: 4px; }
+@media (max-width: 480px) { .about-badge { right: 0; } }
     .about-content { padding-right: 20px; }
     .about-body { font-size: 16px; color: var(--gray); line-height: 1.85; margin-bottom: 24px; font-weight: 300; }
     .about-values { display: flex; gap: 12px; flex-wrap: wrap; margin: 32px 0 40px; }

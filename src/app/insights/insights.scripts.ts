@@ -51,24 +51,6 @@ for (let i = 0; i < 20; i++) {
 // Gooey blob
 (function(){var wrap=document.getElementById('gooNavWrap'),blob=document.getElementById('gooBlob');if(!wrap||!blob)return;wrap.querySelectorAll('.nm a').forEach(function(link){link.addEventListener('mouseenter',function(){var wr=wrap.getBoundingClientRect(),lr=link.getBoundingClientRect();blob.style.left=(lr.left-wr.left)+'px';blob.style.width=lr.width+'px';});});})();
 
-// Forms
-function handleForm(id) {
-  const form = document.getElementById(id);
-  if (!form) return;
-  form.addEventListener('submit', function(e) {
-    e.preventDefault();
-    const input = this.querySelector('input[type="email"]');
-    if (input && input.value && input.checkValidity()) {
-      const btn = this.querySelector('button[type="submit"]') || this.querySelector('button');
-      const orig = btn.innerHTML;
-      btn.innerHTML = '&#10003;'; btn.style.background = '#2d7a4f';
-      input.value = '';
-      setTimeout(() => { btn.innerHTML = orig; btn.style.background = ''; }, 3000);
-    }
-  });
-}
-handleForm('notifyForm');
-handleForm('footerNl');
 `,
   `
 (function() {

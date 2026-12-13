@@ -43,9 +43,6 @@
   "engines": {
     "node": ">=20"
   },
-  "prisma": {
-    "seed": "tsx prisma/seed.ts"
-  },
   "overrides": {
     "postcss": "^8.5.35",
     "effect": "^3.22.6",

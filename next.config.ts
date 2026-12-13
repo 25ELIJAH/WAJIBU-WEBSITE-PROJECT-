@@ -7,6 +7,8 @@ const nextConfig: NextConfig = {
   // Admin photo uploads are posted through server actions (5 MB images + form overhead).
   experimental: { serverActions: { bodySizeLimit: "6mb" } },
   trailingSlash: false,
+  // Another lockfile higher up the disk must not be mistaken for the project root.
+  outputFileTracingRoot: process.cwd(),
   async redirects() {
     // Old static-site URLs (about.html, ...) -> clean routes
     return [
