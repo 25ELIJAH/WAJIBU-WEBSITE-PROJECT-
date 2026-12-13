@@ -3,7 +3,8 @@
 import { redirect } from "next/navigation";
 import { z } from "zod";
 import { db } from "@/lib/portal/db";
-import { createSession, destroySession, getCurrentUser } from "@/lib/portal/session";
+import { clearPendingSignIn, createPendingSignIn, createSession, destroySession, getCurrentUser, readPendingSignIn } from "@/lib/portal/session";
+import { spendCode } from "@/lib/portal/two-step";
 import { hashPassword, passwordProblem, verifyPassword } from "@/lib/portal/password";
 import { audit } from "@/lib/portal/notify";
 import { sendMail } from "@/lib/portal/mail";
@@ -70,12 +71,31 @@ export async function login(formData: FormData) {
   }
 
   await db.auditLog.deleteMany({ where: { action: "login.failed", detail: email } });
+  if (user.totpEnabledAt) {
+    await createPendingSignIn(user.id, safeNext(next) ?? "");
+    redirect("/login/verify");
+  }
+  await finishSignIn(user, next);
+}
+
+async function finishSignIn(user: { id: string; role: string; mustChangePassword: boolean }, next?: string): Promise<never> {
   await db.user.update({ where: { id: user.id }, data: { lastLoginAt: new Date() } });
   await createSession(user.id);
   await audit(user.id, "login.ok");
 
   if (user.mustChangePassword) redirect("/portal/account?first=1");
   redirect(safeNext(next) ?? (user.role === "ADMIN" ? "/admin" : "/portal"));
+}
+
+/** Second step of signing in: the code from the authenticator app, or a recovery code. */
+export async function verifySignInCode(formData: FormData) {
+  const pending = await readPendingSignIn();
+  if (!pending) redirect("/login?error=expired");
+  const result = await spendCode(pending.user, String(formData.get("code") ?? "").trim().slice(0, 40));
+  if (result === "wrong" || result === "locked") redirect(`/login/verify?error=${result}`);
+  if (result === "recovery") await audit(pending.user.id, "twostep.recovery_used");
+  await clearPendingSignIn();
+  await finishSignIn(pending.user, pending.next);
 }
 
 export async function logout() {

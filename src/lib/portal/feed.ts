@@ -4,6 +4,10 @@
  */
 const EVENTS: Record<string, string> = {
   "login.ok": "signed in",
+  "twostep.enabled": "turned on two-step sign-in",
+  "twostep.disabled": "turned off two-step sign-in",
+  "twostep.reset": "turned off two-step sign-in for a colleague",
+  "twostep.recovery_used": "signed in with a recovery code",
   "charity.publish": "had a charity profile published",
   "org.create": "added an organisation",
   "org.delete": "deleted an organisation",

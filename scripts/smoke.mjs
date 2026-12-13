@@ -2,6 +2,8 @@
 // users by forging a session cookie, and checks that the main pages respond as expected.
 // Usage: npm run smoke   (never run it against a production database; it refuses to)
 import { spawn, spawnSync } from "node:child_process";
+import { createHmac } from "node:crypto";
+import bcrypt from "bcryptjs";
 import fs from "node:fs";
 import { SignJWT } from "jose";
 import { PrismaClient } from "@prisma/client";
@@ -364,6 +366,63 @@ async function edgeTests({ ta, tc, company }) {
   check("a deactivated login is locked out", inactive.status >= 300 && inactive.status < 400, `status ${inactive.status}`);
 }
 
+/** The six digits an authenticator app would show for this key, `ahead` half-minutes from now. */
+function appCode(key, ahead = 0) {
+  const abc = "ABCDEFGHIJKLMNOPQRSTUVWXYZ234567";
+  const bits = [...key].map((c) => abc.indexOf(c).toString(2).padStart(5, "0")).join("");
+  const counter = Buffer.alloc(8);
+  counter.writeBigUInt64BE(BigInt(Math.floor(Date.now() / 30000) + ahead));
+  const mac = createHmac("sha1", Buffer.from(bits.match(/.{8}/g).map((b) => parseInt(b, 2)))).update(counter).digest();
+  return String((mac.readUInt32BE(mac[19] & 15) & 0x7fffffff) % 1000000).padStart(6, "0");
+}
+
+/** Runs last: turning two-step sign-in on signs the admin out of every older session. */
+async function twoStepTests({ admin }) {
+  console.log("\nTwo-step sign-in");
+  const password = "Smoke-" + Math.random().toString(36).slice(2) + "-A9";
+  await prisma.user.update({ where: { id: admin.id }, data: { passwordHash: await bcrypt.hash(password, 10), mustChangePassword: false } });
+  const ta = await token(admin.id);
+  const has = (name) => (f) => f.html.includes(`name="${name}"`);
+
+  await submitForm("/admin/security", ta, has("password"), { password });
+  const setup = await get("/admin/security?step=confirm", ta);
+  const key = (setup.text.match(/class="pt-key">([A-Z2-7 ]+)</)?.[1] ?? "").replace(/ /g, "");
+  check("setup shows a key", key.length === 32);
+  if (!key) return;
+
+  const post = async (path, cookieHeader, pick, extra) => {
+    const page = await fetch(BASE + path, { headers: { cookie: cookieHeader } });
+    const form = parseForms(await page.text()).find(pick);
+    if (!form) return { status: page.status, location: "", cookies: [] };
+    const fd = new FormData();
+    for (const [k, v] of form.fields) fd.append(k, v);
+    for (const [k, v] of Object.entries(extra)) { fd.delete(k); fd.append(k, v); }
+    const res = await fetch(BASE + path, { method: "POST", body: fd, redirect: "manual", headers: { cookie: cookieHeader } });
+    return { status: res.status, location: res.headers.get("location") ?? "", cookies: res.headers.getSetCookie() };
+  };
+
+  const on = await post("/admin/security?step=confirm", `wajibu_session=${ta}`, (f) => f.html.includes('inputMode="numeric"') || f.html.includes('inputmode="numeric"'), { code: appCode(key) });
+  const stored = await prisma.user.findUnique({ where: { id: admin.id } });
+  check("a correct code turns it on", !!stored.totpEnabledAt && !stored.totpSecret.includes(key), on.location);
+
+  const signIn = await post("/login", "", has("email"), { email: admin.email, password });
+  const ticket = signIn.cookies.find((c) => c.startsWith("wajibu_2fa="))?.split(";")[0] ?? "";
+  check("the password alone does not sign in", signIn.location.includes("/login/verify") && !signIn.cookies.some((c) => c.startsWith("wajibu_session=")), signIn.location);
+  const asSession = await get("/admin", ticket.split("=")[1]);
+  check("the half-way ticket opens nothing", redirected(asSession), `status ${asSession.status}`);
+
+  const wrong = await post("/login/verify", ticket, has("code"), { code: "000000" });
+  check("a wrong code is refused", wrong.location.includes("error=wrong"), wrong.location);
+  const right = await post("/login/verify", ticket, has("code"), { code: appCode(key, 1) });
+  check("the right code signs in", right.cookies.some((c) => c.startsWith("wajibu_session=")), right.location);
+  const again = await post("/login/verify", ticket, has("code"), { code: appCode(key, 1) });
+  check("a used code is refused", again.location.includes("error=wrong"), again.location);
+
+  let last;
+  for (let i = 0; i < 6; i++) last = await post("/login/verify", ticket, has("code"), { code: "000000" });
+  check("repeated wrong codes are locked out", last.location.includes("error=locked"), last.location);
+}
+
 async function main() {
   console.log("Loading demo data...");
   if (run("npm run db:demo --silent").status !== 0) throw new Error("demo data failed");
@@ -440,6 +499,7 @@ async function main() {
   check("charity my-data is JSON", cmd.status === 200 && cmd.text.trim().startsWith("{"), `status ${cmd.status}`);
   const noShort = await get("/api/portal/shortlist", th);
   check("charity cannot download a shortlist", noShort.status === 403, `status ${noShort.status}`);
+  await twoStepTests({ admin });
 }
 
 try {

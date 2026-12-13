@@ -8,7 +8,8 @@ import type { Role } from "./constants";
 export const SESSION_COOKIE = "wajibu_session";
 const MAX_AGE_SECONDS = 60 * 60 * 8; // 8 hours
 
-function secret() {
+/** Key material for things that must only be readable by this server. */
+export function secretKey() {
   const s = process.env.SESSION_SECRET;
   if (!s || s.length < 32) {
     if (process.env.NODE_ENV === "production") throw new Error("SESSION_SECRET must be set (min 32 characters).");
@@ -22,7 +23,7 @@ export async function createSession(userId: string) {
     .setProtectedHeader({ alg: "HS256" })
     .setIssuedAt()
     .setExpirationTime(`${MAX_AGE_SECONDS}s`)
-    .sign(secret());
+    .sign(secretKey());
   (await cookies()).set(SESSION_COOKIE, token, {
     httpOnly: true,
     sameSite: "lax",
@@ -30,6 +31,44 @@ export async function createSession(userId: string) {
     path: "/",
     maxAge: MAX_AGE_SECONDS,
   });
+}
+
+/* Between the password and the code: a five-minute ticket that is not a session and opens nothing. */
+const PENDING_COOKIE = "wajibu_2fa";
+const PENDING_SECONDS = 5 * 60;
+
+export async function createPendingSignIn(userId: string, next: string) {
+  const token = await new SignJWT({ pending: userId, next })
+    .setProtectedHeader({ alg: "HS256" })
+    .setIssuedAt()
+    .setExpirationTime(`${PENDING_SECONDS}s`)
+    .sign(secretKey());
+  (await cookies()).set(PENDING_COOKIE, token, {
+    httpOnly: true,
+    sameSite: "strict",
+    secure: process.env.NODE_ENV === "production",
+    path: "/login",
+    maxAge: PENDING_SECONDS,
+  });
+}
+
+export async function readPendingSignIn() {
+  const token = (await cookies()).get(PENDING_COOKIE)?.value;
+  if (!token) return null;
+  try {
+    const { payload } = await jwtVerify(token, secretKey());
+    if (typeof payload.pending !== "string") return null;
+    const user = await db.user.findUnique({ where: { id: payload.pending } });
+    if (!user || !user.active || !user.totpEnabledAt) return null;
+    if (user.sessionsValidFrom && (payload.iat ?? 0) < user.sessionsValidFrom.getTime() / 1000) return null;
+    return { user, next: String(payload.next ?? "") };
+  } catch {
+    return null;
+  }
+}
+
+export async function clearPendingSignIn() {
+  (await cookies()).set(PENDING_COOKIE, "", { path: "/login", maxAge: 0 });
 }
 
 export async function destroySession() {
@@ -43,9 +82,10 @@ export async function getCurrentUser() {
   const token = (await cookies()).get(SESSION_COOKIE)?.value;
   if (!token) return null;
   try {
-    const { payload } = await jwtVerify(token, secret());
+    const { payload } = await jwtVerify(token, secretKey());
+    if (typeof payload.uid !== "string") return null;
     const user = await db.user.findUnique({
-      where: { id: String(payload.uid) },
+      where: { id: payload.uid },
       include: { organisation: true },
     });
     if (!user || !user.active) return null;

@@ -500,6 +500,17 @@ export async function setStaffActive(formData: FormData) {
   redirect("/admin/staff?msg=saved");
 }
 
+/** For a colleague who has lost their phone and recovery codes. They sign in with just their password afterwards. */
+export async function resetStaffTwoStep(formData: FormData) {
+  const admin = await requireUser("ADMIN");
+  const id = cuid.safeParse(formData.get("userId"));
+  if (!id.success || id.data === admin.id) redirect("/admin/staff?error=invalid"); // your own is managed under Security
+  await db.user.update({ where: { id: id.data, role: "ADMIN" }, data: { totpSecret: "", totpEnabledAt: null, totpLastStep: 0, totpRecovery: "", sessionsValidFrom: sessionCutoff() } });
+  await audit(admin.id, "twostep.reset", id.data);
+  revalidatePath("/admin/staff");
+  redirect("/admin/staff?msg=saved");
+}
+
 /* ───────────────────────── deletion requests ───────────────────────── */
 
 /** Decline an organisation's deletion request. (To approve it, delete the organisation from its page.) */

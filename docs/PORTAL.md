@@ -178,3 +178,17 @@ Class names did not change, so every page picks the new look up.
 - Every status change and internal-note change on a connection request is recorded (`ConnectionEvent`). Admins see
   the full history on the Connections page. Companies only ever get the status entries, which date the progress steps.
 - Requests made before this was added have no recorded history.
+
+## Two-step sign-in (WAJIBU administrators)
+
+- Each administrator turns it on under Security in the admin menu (needs an authenticator app). After the password
+  they are asked for a 6-digit code. Eight one-time recovery codes are shown once when it is switched on.
+- The key is stored encrypted with `SESSION_SECRET`. **If you ever change `SESSION_SECRET`, app codes stop working**:
+  sign in with a recovery code, turn two-step off and set it up again.
+- Lost phone: use a recovery code, or ask another administrator to choose "Turn off two-step" on the Staff page.
+- Only administrator, with phone and recovery codes both lost: run this in the database console (Neon SQL editor),
+  with your own address, then sign in with your password:
+
+  ```sql
+  UPDATE "User" SET "totpSecret" = '', "totpEnabledAt" = NULL, "totpRecovery" = '' WHERE lower(email) = 'admin1@wajibu.uk';
+  ```

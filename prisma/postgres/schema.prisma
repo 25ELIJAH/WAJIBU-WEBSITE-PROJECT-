@@ -45,6 +45,11 @@ model User {
   lastLoginAt        DateTime?
   /// Sessions issued before this moment are rejected (set when the password is changed or reset).
   sessionsValidFrom  DateTime?
+  /// Two-step sign-in (WAJIBU administrators). The secret is encrypted; recovery codes are stored as hashes.
+  totpSecret         String       @default("")
+  totpEnabledAt      DateTime?
+  totpLastStep       Int          @default(0)
+  totpRecovery       String       @default("")
   passwordResets     PasswordReset[]
   organisationId     String?
   organisation       Organisation? @relation(fields: [organisationId], references: [id], onDelete: Cascade)

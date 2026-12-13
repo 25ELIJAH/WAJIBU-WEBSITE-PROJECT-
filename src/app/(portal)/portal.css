@@ -286,3 +286,4 @@ details.pt-card > summary::-webkit-details-marker { display: none; }
 details.pt-card > summary::after { content: '+'; font: 300 24px/1 var(--sans); color: var(--gold-text); flex: none; }
 details.pt-card[open] > summary::after { content: '\2212'; }
 details.pt-card[open] { border-color: var(--line-strong); }
+.pt-key { font: 600 20px ui-monospace, Consolas, monospace; letter-spacing: 0.08em; color: var(--gd); overflow-wrap: anywhere; }

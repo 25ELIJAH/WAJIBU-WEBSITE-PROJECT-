@@ -7,7 +7,7 @@ export const dynamic = "force-dynamic";
 
 /** Filter chips -> the action prefixes they cover (actions are recorded as "area.verb"). */
 const AREAS: Record<string, { label: string; prefixes: string[] }> = {
-  signins: { label: "Sign-ins", prefixes: ["login", "logout"] },
+  signins: { label: "Sign-ins", prefixes: ["login", "logout", "twostep."] },
   passwords: { label: "Passwords", prefixes: ["password", "user.reset"] },
   orgs: { label: "Organisations", prefixes: ["org.", "charity.", "company.", "photo.", "sector.", "staff.", "request."] },
   matching: { label: "Matching", prefixes: ["connection.", "shortlist."] },

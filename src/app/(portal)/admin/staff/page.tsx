@@ -1,6 +1,6 @@
 import { db } from "@/lib/portal/db";
 import { requireUser } from "@/lib/portal/session";
-import { addStaff, resetPassword, setStaffActive } from "../actions";
+import { addStaff, resetPassword, resetStaffTwoStep, setStaffActive } from "../actions";
 import FlashBox from "../FlashBox";
 
 export const metadata = { title: "WAJIBU staff" };
@@ -29,13 +29,14 @@ export default async function StaffPage({ searchParams }: { searchParams: Promis
 
       <div className="pt-tablewrap">
         <table className="pt-table">
-          <thead><tr><th>Name</th><th>Email</th><th>Last sign-in</th><th>Status</th><th></th></tr></thead>
+          <thead><tr><th>Name</th><th>Email</th><th>Last sign-in</th><th>Two-step</th><th>Status</th><th></th></tr></thead>
           <tbody>
             {staff.map((u) => (
               <tr key={u.id}>
                 <td><strong>{u.name}</strong>{u.id === me.id && <> <span className="pt-pill">You</span></>}</td>
                 <td>{u.email}</td>
                 <td>{u.lastLoginAt ? u.lastLoginAt.toLocaleDateString("en-GB") : "Never"}</td>
+                <td>{u.totpEnabledAt ? "On" : "Off"}</td>
                 <td><span className={`pt-pill ${u.active ? "ok" : "bad"}`}>{u.active ? "Active" : "Deactivated"}</span></td>
                 <td>
                   <div className="pt-row">
@@ -43,6 +44,12 @@ export default async function StaffPage({ searchParams }: { searchParams: Promis
                       <input type="hidden" name="userId" value={u.id} />
                       <button type="submit" className="pt-btn small ghost">Reset password</button>
                     </form>
+                    {u.id !== me.id && u.totpEnabledAt && (
+                      <form action={resetStaffTwoStep}>
+                        <input type="hidden" name="userId" value={u.id} />
+                        <button type="submit" className="pt-btn small ghost">Turn off two-step</button>
+                      </form>
+                    )}
                     {u.id !== me.id && (
                       <form action={setStaffActive}>
                         <input type="hidden" name="userId" value={u.id} />
