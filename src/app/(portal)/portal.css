@@ -287,3 +287,4 @@ details.pt-card > summary::after { content: '+'; font: 300 24px/1 var(--sans); c
 details.pt-card[open] > summary::after { content: '\2212'; }
 details.pt-card[open] { border-color: var(--line-strong); }
 .pt-key { font: 600 20px ui-monospace, Consolas, monospace; letter-spacing: 0.08em; color: var(--gd); overflow-wrap: anywhere; }
+.pt-qr { display: block; border: 1px solid var(--line-strong); border-radius: var(--radius); }

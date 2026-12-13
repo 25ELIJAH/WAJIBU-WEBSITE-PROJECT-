@@ -181,7 +181,7 @@ Class names did not change, so every page picks the new look up.
 
 ## Two-step sign-in (WAJIBU administrators)
 
-- Each administrator turns it on under Security in the admin menu (needs an authenticator app). After the password
+- Each administrator turns it on under Security in the admin menu (needs an authenticator app: scan the QR code or type the key). After the password
   they are asked for a 6-digit code. Eight one-time recovery codes are shown once when it is switched on.
 - The key is stored encrypted with `SESSION_SECRET`. **If you ever change `SESSION_SECRET`, app codes stop working**:
   sign in with a recovery code, turn two-step off and set it up again.

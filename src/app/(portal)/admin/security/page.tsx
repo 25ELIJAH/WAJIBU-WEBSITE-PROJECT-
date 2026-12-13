@@ -1,3 +1,4 @@
+import { toString as qrSvg } from "qrcode";
 import { requireUser, secretKey } from "@/lib/portal/session";
 import { open, otpauthUri } from "@/lib/portal/totp";
 import { recoveryLeft } from "@/lib/portal/two-step";
@@ -28,6 +29,11 @@ export default async function SecurityPage({ searchParams }: { searchParams: Pro
   // The key is only shown while setting up, never once two-step sign-in is on
   const secret = !on && step === "confirm" && user.totpSecret ? open(user.totpSecret, secretKey()) : null;
 
+  // Drawn here on the server, so the key is never sent to an outside QR service
+  const qr = secret
+    ? `data:image/svg+xml;base64,${Buffer.from(await qrSvg(otpauthUri(secret, user.email), { type: "svg", margin: 2, errorCorrectionLevel: "M", color: { dark: "#072B1E", light: "#ffffff" } })).toString("base64")}`
+    : null;
+
   return (
     <main className="pt-main narrow" id="main">
       <p className="pt-eyebrow">WAJIBU administration</p>
@@ -55,8 +61,12 @@ export default async function SecurityPage({ searchParams }: { searchParams: Pro
         <>
           <section className="pt-card" aria-labelledby="add">
             <h3 id="add">1. Add the key to your app</h3>
-            <p className="pt-hint" style={{ margin: "8px 0 12px" }}>
-              In the app choose <em>Enter a setup key</em>, type any name, and type this key (time-based):
+            <p className="pt-hint" style={{ margin: "8px 0 12px" }}>In the app choose <em>Scan a QR code</em> and point your phone at this square.</p>
+            {/* a data URI: nothing for next/image to fetch or resize */}
+            {/* eslint-disable-next-line @next/next/no-img-element */}
+            <img className="pt-qr" src={qr!} width={208} height={208} alt="QR code that adds WAJIBU Portal to your authenticator app" />
+            <p className="pt-hint" style={{ margin: "14px 0 8px" }}>
+              Cannot scan it? Choose <em>Enter a setup key</em>, type any name, and type this key (time-based):
             </p>
             <p className="pt-key">{secret.match(/.{1,4}/g)!.join(" ")}</p>
             <p className="pt-hint" style={{ marginTop: 12 }}>

@@ -388,6 +388,7 @@ async function twoStepTests({ admin }) {
   const setup = await get("/admin/security?step=confirm", ta);
   const key = (setup.text.match(/class="pt-key">([A-Z2-7 ]+)</)?.[1] ?? "").replace(/ /g, "");
   check("setup shows a key", key.length === 32);
+  check("setup shows a QR code", setup.text.includes('class="pt-qr" src="data:image/svg+xml;base64,'));
   if (!key) return;
 
   const post = async (path, cookieHeader, pick, extra) => {
