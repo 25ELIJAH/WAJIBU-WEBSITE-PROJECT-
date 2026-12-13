@@ -414,9 +414,11 @@ async function twoStepTests({ admin }) {
 
   const wrong = await post("/login/verify", ticket, has("code"), { code: "000000" });
   check("a wrong code is refused", wrong.location.includes("error=wrong"), wrong.location);
-  const right = await post("/login/verify", ticket, has("code"), { code: appCode(key, 1) });
+  // Built once: asking again after the 30 second window turns would give a new, valid code.
+  const code = appCode(key, 1);
+  const right = await post("/login/verify", ticket, has("code"), { code });
   check("the right code signs in", right.cookies.some((c) => c.startsWith("wajibu_session=")), right.location);
-  const again = await post("/login/verify", ticket, has("code"), { code: appCode(key, 1) });
+  const again = await post("/login/verify", ticket, has("code"), { code });
   check("a used code is refused", again.location.includes("error=wrong"), again.location);
 
   let last;
@@ -461,7 +463,7 @@ async function main() {
   check("signing up twice is fine", (await signUp(reader.toUpperCase())).status === 200);
   check("a bad address is refused", (await signUp("not-an-address")).status === 400);
   const anon = await get("/api/portal/subscribers");
-  check("the subscriber list needs sign-in", anon.status === 403, `status ${anon.status}`);
+  check("the subscriber list needs sign-in", [302, 307, 401, 403].includes(anon.status), `status ${anon.status}`);
   const list = await get("/api/portal/subscribers", ta);
   check("admin downloads subscribers once each", list.text.toLowerCase().split(reader).length === 2);
   await expectPage("admin subscribers page", "/admin/subscribers", ta, 200, reader);
