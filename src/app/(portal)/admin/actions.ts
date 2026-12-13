@@ -511,6 +511,14 @@ export async function resetStaffTwoStep(formData: FormData) {
   redirect("/admin/staff?msg=saved");
 }
 
+/** An unsubscribe request from a newsletter reader. */
+export async function removeSubscriber(formData: FormData) {
+  await requireUser("ADMIN");
+  const id = cuid.safeParse(formData.get("id"));
+  if (id.success) await db.subscriber.deleteMany({ where: { id: id.data } });
+  revalidatePath("/admin/subscribers");
+}
+
 /* ───────────────────────── deletion requests ───────────────────────── */
 
 /** Decline an organisation's deletion request. (To approve it, delete the organisation from its page.) */

@@ -442,7 +442,10 @@ async function main() {
   if (!(await waitForServer())) throw new Error("the site did not start in time");
 
   console.log("\nPublic pages");
-  await expectPage("home page", "/", null, 200);
+  await expectPage("home page", "/", null, 200, "Your ESG. Evidenced.");
+  for (const [p, t] of [["/about", "Why we exist"], ["/services", "Compare engagements"], ["/impact", "Real engagements"], ["/insights", "Six topics"], ["/contact", "Send enquiry"], ["/privacy", "Privacy Policy"], ["/terms", "Terms and Conditions"], ["/thank-you?for=newsletter", "on the list"]])
+    await expectPage(`website ${p}`, p, null, 200, t);
+  await expectPage("unknown address", "/no-such-page", null, 404, "Page not found");
   await expectPage("sign-in page", "/login", null, 200, "Sign in");
   await expectPage("help page", "/help", null, 200);
   await expectPage("data and privacy page", "/data-and-privacy", null, 200, "Data and privacy");
@@ -450,6 +453,20 @@ async function main() {
   const h = await expectPage("health check", "/api/health", null, 200);
   if (h) check("security headers present", !!h.headers.get("x-content-type-options") && !!h.headers.get("cross-origin-opener-policy"));
   await expectPage("digest endpoint refuses without secret", "/api/cron/digest", null, 401);
+
+  console.log("\nNewsletter");
+  const reader = `smoke-${Date.now()}@reader.test`;
+  const signUp = (email) => fetch(BASE + "/api/subscribe", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ email, page: "/insights" }) });
+  check("a sign-up is saved", (await signUp(reader)).status === 200);
+  check("signing up twice is fine", (await signUp(reader.toUpperCase())).status === 200);
+  check("a bad address is refused", (await signUp("not-an-address")).status === 400);
+  const anon = await get("/api/portal/subscribers");
+  check("the subscriber list needs sign-in", anon.status === 403, `status ${anon.status}`);
+  const list = await get("/api/portal/subscribers", ta);
+  check("admin downloads subscribers once each", list.text.toLowerCase().split(reader).length === 2);
+  await expectPage("admin subscribers page", "/admin/subscribers", ta, 200, reader);
+  const blocked = await get("/api/portal/subscribers", tc);
+  check("a company cannot download subscribers", blocked.status === 403, `status ${blocked.status}`);
 
   console.log("\nSigned out");
   for (const p of ["/portal", "/admin", "/api/portal/backup", "/api/portal/my-data"]) {
@@ -511,6 +528,7 @@ try {
   stopServer();
   try { await prisma?.$disconnect(); } catch {}
   try { await prisma?.notification.deleteMany({ where: { title: { startsWith: "[smoke]" } } }); } catch {}
+  try { await prisma?.subscriber.deleteMany({ where: { email: { endsWith: "@reader.test" } } }); } catch {}
   try { await prisma?.$disconnect(); } catch {}
   console.log("\nRemoving demo data...");
   run("npm run db:demo:clean --silent");

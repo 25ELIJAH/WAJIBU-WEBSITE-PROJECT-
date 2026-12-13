@@ -150,7 +150,7 @@ Photos are stored in the database, so no separate file storage is needed.
 
 ## Look and feel (UI revamp)
 
-The portal keeps the site's palette (deep green, gold, cream) and fonts (Cormorant Garamond headings, Inter text) but is styled in a quieter, more editorial way, all in `src/app/(portal)/portal.css`:
+The portal keeps the site's palette (deep green, gold, cream) and fonts (Libre Caslon Display headings, Libre Franklin text) but is styled in a quieter, more editorial way, all in `src/app/(portal)/portal.css`:
 
 - Square-cornered panels with hairline borders instead of soft rounded boxes, flat gold/green buttons (no gradients, glow or lift-on-hover), squared status pills.
 - A slim header with underlined current link (scrolls sideways on phones instead of stacking), page titles followed by a rule, and a ruled "number strip" (`.pt-strip`) on the company dashboard instead of separate stat cards.

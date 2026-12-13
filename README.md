@@ -1,8 +1,6 @@
 # WAJIBU web app
 
-The WAJIBU ESG advisory site (formerly a static HTML site), rebuilt on
-**Next.js 15 (App Router) + React 19 + TypeScript**. Visual design, copy, layout and
-behaviour are unchanged: every page keeps its original markup, class names and CSS.
+The WAJIBU ESG advisory website and Charity Portal, built on **Next.js 15 (App Router) + React 19 + TypeScript**.
 
 ## Requirements
 
@@ -35,39 +33,26 @@ npm run typecheck
 ```
 src/
   app/
-    layout.tsx               root layout (html/body, fonts preconnect, base metadata)
-    page.tsx + HomePage.tsx  one folder per route: page.tsx (metadata) + <Name>Page.tsx (markup)
-    about/ services/ insights/ impact/ contact/ privacy/ terms/
-    not-found.tsx            the old 404.html
-    robots.ts, sitemap.ts    replace robots.txt / sitemap.xml
-    api/chat/route.ts        placeholder for AI / LLM features (Vercel AI SDK)
-  components/
-    LegacyScripts.tsx        runs each page's original JS (counters, carousel, burger menu…)
-    legacy/                  markup blocks shared by several pages (navbar, footer, cookie banner…)
-  lib/
-    site.ts                  SITE_URL
-    legacy-handlers.ts       React versions of the old inline onerror/onsubmit handlers
-    ai/                      reserved for prompts/tools/provider setup
+    layout.tsx               html, body, fonts (Libre Caslon Display + Libre Franklin)
+    (site)/                  the public website: one page.tsx per route, one stylesheet (site.css)
+    (portal)/                the Charity and Company portal
+    api/                     health, subscribe, cron, portal downloads
+  components/site/           menu, hero, page header, footer and forms
+  lib/                       site settings, form delivery, portal logic
 public/
-  global.css                 the original global.css, served as-is
-  images/                    original images (+ images/embedded: the base64 images, extracted)
-legacy/                      untouched copy of the old static site (git-ignored; safe to delete)
-tools/convert.mjs            the one-off converter that produced src/app from legacy/
+  images/                    logo and London photography
+  videos/london.mp4          add the home page film here
 ```
 
-Notes on fidelity:
+## Images and video
 
-- Each page's inline `<style>` blocks sit in the same order relative to `global.css` as
-  before, so the cascade is identical. Per-page Google Fonts links are preserved
-  (weights differ between pages).
-- The original page scripts run unchanged inside `LegacyScripts`; listeners, timers and
-  observers are cleaned up on navigation, so client-side routing is safe.
-- The navbar/footer differ slightly from page to page in the original, so they are kept as
-  page-specific markup where they differ and as shared components in
-  `src/components/legacy/` where they were identical. Active-link highlighting is now
-  computed from the current route.
-- Old URLs (`/about.html`, `/index.html`, …) 301-redirect to the clean routes
-  (`next.config.ts`).
+- Website pictures live in `public/images` and are served through `next/image`, which resizes them for each screen
+  and converts them to modern formats on Vercel. Add the largest version you have (about 2400px wide).
+- The home page film is `public/videos/london.mp4` (H.264, 1920x1080, no sound, under 8 MB). Until it exists the
+  London photograph is shown.
+- Portal photographs are stored in the database and served only to signed in users.
+
+Old URLs (`/about.html`, `/index.html`) redirect to the clean routes (`next.config.ts`).
 
 ## Environment variables
 

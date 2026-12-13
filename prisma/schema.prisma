@@ -240,3 +240,11 @@ model AuditLog {
 
   @@index([action, detail, createdAt])
 }
+
+/// Newsletter sign-ups from the public website, so none are lost if the notification email fails.
+model Subscriber {
+  id        String   @id @default(cuid())
+  email     String   @unique
+  page      String   @default("")
+  createdAt DateTime @default(now())
+}

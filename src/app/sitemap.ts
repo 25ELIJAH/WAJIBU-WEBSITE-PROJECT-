@@ -1,7 +1,7 @@
 import type { MetadataRoute } from "next";
 import { SITE_URL } from "@/lib/site";
 
-const LAST_MODIFIED = new Date("2026-06-07");
+const LAST_MODIFIED = new Date("2026-12-14");
 
 const ROUTES: { path: string; changeFrequency: "weekly" | "monthly" | "yearly"; priority: number }[] = [
   { path: "", changeFrequency: "weekly", priority: 1.0 },

@@ -1,15 +1,11 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import "./portal.css";
-import SiteFooter from "@/components/SiteFooter";
 import PortalNav from "./PortalNav";
 import AdminSideNav, { type SideGroup } from "./AdminSideNav";
 import { getCurrentUser } from "@/lib/portal/session";
 import { db } from "@/lib/portal/db";
 import { logout } from "./auth-actions";
-
-const FONTS =
-  "https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,600;0,700;1,400&family=Inter:wght@300;400;500;600;700&display=swap";
 
 export const metadata: Metadata = {
   title: { default: "WAJIBU Charity Portal", template: "%s | WAJIBU Portal" },
@@ -46,6 +42,7 @@ export default async function PortalLayout({ children }: { children: React.React
         { href: "/admin/import", label: "Import" },
         { href: "/admin/sectors", label: "Sectors" },
         { href: "/admin/announce", label: "Announce" },
+        { href: "/admin/subscribers", label: "Subscribers" },
       ],
     },
     {
@@ -74,7 +71,6 @@ export default async function PortalLayout({ children }: { children: React.React
 
   return (
     <div className="pt">
-      <link rel="stylesheet" href={FONTS} precedence="default" />
       <a href="#main" className="pt-skip">Skip to main content</a>
       <header className="pt-head">
         <div className="pt-head-in">
@@ -118,7 +114,6 @@ export default async function PortalLayout({ children }: { children: React.React
       ) : (
         children
       )}
-      <SiteFooter />
     </div>
   );
 }

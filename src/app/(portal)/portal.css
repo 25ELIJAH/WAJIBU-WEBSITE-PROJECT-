@@ -1,5 +1,5 @@
 /*
-  WAJIBU portal. Same palette and fonts as the public site (deep green, gold, cream; Cormorant Garamond + Inter),
+  WAJIBU portal. Same palette and fonts as the public site (deep green, gold, cream; Libre Caslon Display + Libre Franklin),
   applied in a quieter, more editorial way: hairline rules instead of boxed cards, square corners, flat buttons,
   and serif type kept for headings only.
 */
@@ -8,7 +8,7 @@
   --char: #1A2521; --gray: #5E6964; --gold-text: #8A6508; --paper: #FFFFFF;
   --line: rgba(10, 61, 42, 0.14); --line-strong: rgba(10, 61, 42, 0.32); --wash: rgba(10, 61, 42, 0.04);
   --radius: 4px;
-  --serif: 'Cormorant Garamond', Georgia, serif; --sans: 'Inter', system-ui, sans-serif;
+  --serif: var(--font-serif), Georgia, serif; --sans: var(--font-sans), system-ui, sans-serif;
   font-family: var(--sans); color: var(--char); background: var(--cream);
   min-height: 100vh; display: flex; flex-direction: column; -webkit-font-smoothing: antialiased;
   font-size: 15px; line-height: 1.55;
@@ -288,3 +288,6 @@ details.pt-card[open] > summary::after { content: '\2212'; }
 details.pt-card[open] { border-color: var(--line-strong); }
 .pt-key { font: 600 20px ui-monospace, Consolas, monospace; letter-spacing: 0.08em; color: var(--gd); overflow-wrap: anywhere; }
 .pt-qr { display: block; border: 1px solid var(--line-strong); border-radius: var(--radius); }
+
+/* Libre Caslon Display has one weight; stop the browser drawing a fake bold. */
+.pt h1, .pt h2, .pt h3, .pt-brand b { font-weight: 400; }
