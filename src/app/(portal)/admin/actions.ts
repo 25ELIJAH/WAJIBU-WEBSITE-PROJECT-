@@ -15,7 +15,7 @@ import { prepareImage, type PreparedImage } from "@/lib/portal/storage";
 import { emailConfigured, sendMail } from "@/lib/portal/mail";
 import { missingForPublish } from "@/lib/portal/readiness";
 import { planImport, summarisePlan } from "@/lib/portal/import";
-import { mergedProfile, photoOffset, planShortlists } from "@/lib/portal/merge";
+import { mergedProfile, photoOffset, planShortlists, mergedNote } from "@/lib/portal/merge";
 
 const cuid = z.string().regex(/^[a-z0-9]{20,30}$/);
 const text = (max: number) => z.string().trim().max(max);
@@ -408,8 +408,13 @@ export async function mergeCharities(formData: FormData) {
   await db.$transaction(async (tx) => {
     await tx.photo.updateMany({ where: { charityId: d.id }, data: { charityId: k.id, sort: { increment: photoBase } } });
     const mine = (await tx.shortlist.findMany({ where: { charityId: k.id }, select: { companyId: true } })).map((s) => s.companyId);
-    const theirs = await tx.shortlist.findMany({ where: { charityId: d.id }, select: { id: true, companyId: true } });
+    const theirs = await tx.shortlist.findMany({ where: { charityId: d.id }, select: { id: true, companyId: true, note: true } });
     const plan = planShortlists(mine, theirs);
+    // A company that had both keeps one entry: carry the duplicate's private note across before removing it
+    for (const e of theirs.filter((t) => t.note && plan.remove.includes(t.id))) {
+      const kept = await tx.shortlist.findUnique({ where: { companyId_charityId: { companyId: e.companyId, charityId: k.id } } });
+      if (kept) await tx.shortlist.update({ where: { id: kept.id }, data: { note: mergedNote(kept.note, e.note) } });
+    }
     await tx.shortlist.deleteMany({ where: { id: { in: plan.remove } } });
     await tx.shortlist.updateMany({ where: { id: { in: plan.move } }, data: { charityId: k.id } });
     await tx.connection.updateMany({ where: { charityId: d.id }, data: { charityId: k.id } });
@@ -440,7 +445,11 @@ export async function updateConnection(formData: FormData) {
   const before = await db.connection.findUnique({ where: { id: p.data.connectionId }, include: { charity: { include: { organisation: true } } } });
   if (!before) redirect("/admin/connections?error=invalid");
 
-  await db.connection.update({ where: { id: before.id }, data: { status: p.data.status, adminNote: p.data.adminNote } });
+  // Keep what changed, so an overwritten note or an earlier status is not lost
+  const events: { kind: string; text: string; actorName: string }[] = [];
+  if (before.status !== p.data.status) events.push({ kind: "STATUS", text: p.data.status, actorName: admin.name });
+  if (before.adminNote !== p.data.adminNote) events.push({ kind: "NOTE", text: p.data.adminNote, actorName: admin.name });
+  await db.connection.update({ where: { id: before.id }, data: { status: p.data.status, adminNote: p.data.adminNote, events: { create: events } } });
   if (before.status !== p.data.status && p.data.status === "IN_PROGRESS") {
     await notifyOrganisation(before.companyId, "WAJIBU is in contact", `WAJIBU has started work on your connection with ${before.charity.organisation.name}.`, "/portal");
   }

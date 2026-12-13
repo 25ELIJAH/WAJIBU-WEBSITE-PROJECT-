@@ -22,7 +22,7 @@ export default function DataAndPrivacyPage() {
       <ul style={{ lineHeight: 1.7, paddingLeft: 20 }}>
         <li style={li}><strong>Your organisation:</strong> name, country, and the profile WAJIBU holds for it (for a charity: registered number, summary, sectors, compliance level and photos; for a company: industry and the priorities you write).</li>
         <li style={li}><strong>Your login:</strong> the administrator&rsquo;s name and email address, a scrambled (hashed) password &ndash; we cannot read it &ndash; and when you last signed in.</li>
-        <li style={li}><strong>What you do in the portal:</strong> shortlists, connection requests, change requests and notifications, plus a security record of sign-ins and account changes.</li>
+        <li style={li}><strong>What you do in the portal:</strong> shortlists and your private notes on them, connection requests and their history, change requests and notifications, plus a security record of sign-ins and account changes.</li>
         <li style={li}><strong>Your first request:</strong> what you typed into the Request access form.</li>
       </ul>
 

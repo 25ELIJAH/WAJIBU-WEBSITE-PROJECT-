@@ -17,13 +17,14 @@ export async function GET() {
   const user = await getCurrentUser();
   if (!user || user.role !== "ADMIN") return new NextResponse("Forbidden", { status: 403 });
 
-  const [orgs, users, connections, shortlists, activity, requests] = await Promise.all([
+  const [orgs, users, connections, shortlists, activity, requests, events] = await Promise.all([
     db.organisation.findMany({ include: { charity: true, company: true }, orderBy: [{ type: "asc" }, { name: "asc" }] }),
     db.user.findMany({ include: { organisation: { select: { name: true } } }, orderBy: { email: "asc" } }),
     db.connection.findMany({ include: { company: { select: { name: true } }, charity: { include: { organisation: { select: { name: true } } } } }, orderBy: { createdAt: "asc" } }),
     db.shortlist.findMany({ include: { company: { select: { name: true } }, charity: { include: { organisation: { select: { name: true } } } } }, orderBy: { createdAt: "asc" } }),
     db.auditLog.findMany({ orderBy: { createdAt: "desc" }, take: 5000 }),
     db.accessRequest.findMany({ orderBy: { createdAt: "asc" } }),
+    db.connectionEvent.findMany({ include: { connection: { select: { company: { select: { name: true } }, charity: { select: { organisation: { select: { name: true } } } } } } }, orderBy: { createdAt: "asc" } }),
   ]);
 
   const stamp = new Date().toISOString().slice(0, 10);
@@ -69,6 +70,13 @@ export async function GET() {
       content: toCsv([
         ["company", "charity", "status", "company note", "WAJIBU note", "requested", "last updated"],
         ...connections.map((c) => [c.company.name, c.charity.organisation.name, c.status, c.note, c.adminNote, iso(c.createdAt), iso(c.updatedAt)]),
+      ]),
+    },
+    {
+      name: "connection-history.csv",
+      content: toCsv([
+        ["when", "company", "charity", "kind", "detail", "by"],
+        ...events.map((e) => [iso(e.createdAt), e.connection.company.name, e.connection.charity.organisation.name, e.kind, e.text, e.actorName]),
       ]),
     },
     {

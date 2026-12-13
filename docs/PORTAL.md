@@ -49,7 +49,7 @@ Generate a session secret with:
 
 The code already runs on SQLite locally and PostgreSQL in production – the right database is chosen from
 `DATABASE_URL`, so there is nothing to edit. A ready-made Postgres schema and migration are committed in
-`prisma/postgres/` (regenerate with `npm run db:postgres` after any change to `prisma/schema.prisma`).
+`prisma/postgres/` (after any change to `prisma/schema.prisma`, run `npm run db:postgres -- short_name`, which adds a new migration and leaves the earlier ones alone).
 Photos are stored in the database, so no separate file storage is needed.
 
 1. **Create a Postgres database** – Neon or Supabase (both have a free tier). Copy the connection string
@@ -169,3 +169,12 @@ Class names did not change, so every page picks the new look up.
 - **Charity profile** opens with a green heading block (kicker, name, country and sectors), then the story and photos on the left and a sticky "key facts" panel on the right (charity number, country, sectors). On phones the facts come first.
 - **Admin overview and reports** use the same number strip as the company dashboard.
 - **FAQ and other expandable panels** show a + / − marker.
+
+## Shortlist notes and connection history
+
+- A company can keep a private note (up to 500 characters) on each shortlisted charity. It appears on the company
+  dashboard, the compare page, the shortlist CSV and the company's own data download. It is deliberately left out of
+  WAJIBU's screens, the admin backup and organisation copies. Removing a charity from the shortlist deletes its note.
+- Every status change and internal-note change on a connection request is recorded (`ConnectionEvent`). Admins see
+  the full history on the Connections page. Companies only ever get the status entries, which date the progress steps.
+- Requests made before this was added have no recorded history.

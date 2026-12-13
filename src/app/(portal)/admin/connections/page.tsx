@@ -32,6 +32,7 @@ export default async function ConnectionsPage({ searchParams }: { searchParams: 
   const rows = await db.connection.findMany({
     where: filter ? { status: filter } : {},
     include: {
+      events: { orderBy: { createdAt: "asc" } },
       company: { include: { company: true, users: { select: { name: true, email: true }, orderBy: { createdAt: "asc" }, take: 1 } } },
       charity: { include: { organisation: { include: { users: { select: { name: true, email: true }, orderBy: { createdAt: "asc" }, take: 1 } } } } },
     },
@@ -132,6 +133,21 @@ export default async function ConnectionsPage({ searchParams }: { searchParams: 
                   ) : null;
                 })()}
               </dl>
+              <details className="pt-history">
+                <summary>History ({r.events.length + 1})</summary>
+                <ol>
+                  <li>
+                    <time dateTime={r.createdAt.toISOString()}>{r.createdAt.toLocaleString("en-GB")}</time>
+                    Requested by {r.company.name}
+                  </li>
+                  {r.events.map((e) => (
+                    <li key={e.id}>
+                      <time dateTime={e.createdAt.toISOString()}>{e.createdAt.toLocaleString("en-GB")} · {e.actorName}</time>
+                      {e.kind === "STATUS" ? `Status changed to ${LABEL[e.text] ?? e.text}` : e.text ? `Note: ${e.text}` : "Note cleared"}
+                    </li>
+                  ))}
+                </ol>
+              </details>
               <form action={updateConnection} className="pt-form">
                 <input type="hidden" name="connectionId" value={r.id} />
                 <div className="pt-grid cols2">

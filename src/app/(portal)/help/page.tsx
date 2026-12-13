@@ -19,7 +19,7 @@ const FAQ: { q: string; a: React.ReactNode }[] = [
   },
   {
     q: "Can other companies see what I do?",
-    a: "No. The company side of the portal is fully private. Companies cannot see each other, and your shortlist and requests are visible only to you and WAJIBU.",
+    a: "No. The company side of the portal is fully private. Companies cannot see each other, and your shortlist and requests are visible only to you and WAJIBU. Private notes you add to your shortlist are not shown to charities or on any WAJIBU screen.",
   },
   {
     q: "I am a charity. Who can see my profile?",

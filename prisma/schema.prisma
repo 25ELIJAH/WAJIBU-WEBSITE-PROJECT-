@@ -109,6 +109,7 @@ model Shortlist {
   company    Organisation   @relation("CompanyShortlist", fields: [companyId], references: [id], onDelete: Cascade)
   charityId  String
   charity    CharityProfile @relation(fields: [charityId], references: [id], onDelete: Cascade)
+  note       String         @default("") // the company's own private note
   createdAt  DateTime       @default(now())
 
   @@unique([companyId, charityId])
@@ -126,9 +127,24 @@ model Connection {
   adminNote  String         @default("")
   createdAt  DateTime       @default(now())
   updatedAt  DateTime       @updatedAt
+  events     ConnectionEvent[]
 
   @@index([status])
   @@index([charityId])
+}
+
+// What happened to a connection request, newest last. Companies see STATUS entries only;
+// NOTE entries hold WAJIBU's internal notes and are for WAJIBU administrators.
+model ConnectionEvent {
+  id           String     @id @default(cuid())
+  connectionId String
+  connection   Connection @relation(fields: [connectionId], references: [id], onDelete: Cascade)
+  kind         String // STATUS | NOTE
+  text         String
+  actorName    String     @default("")
+  createdAt    DateTime   @default(now())
+
+  @@index([connectionId, createdAt])
 }
 
 model ProfileView {

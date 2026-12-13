@@ -28,6 +28,7 @@ export default async function ComparePage({ searchParams }: { searchParams: Prom
     orderBy: { createdAt: "desc" },
   });
   const shortlisted = new Set(shortlistRows.map((r) => r.charityId));
+  const myNotes = new Map(shortlistRows.filter((r) => r.note).map((r) => [r.charityId, r.note]));
 
   let charities;
   let total = shortlistRows.length;
@@ -113,6 +114,12 @@ export default async function ComparePage({ searchParams }: { searchParams: Prom
                     </td>
                   ))}
                 </tr>
+                {charities.some((c) => myNotes.has(c.id)) && (
+                  <tr>
+                    <th scope="row">Your private note</th>
+                    {charities.map((c) => <td key={c.id} style={{ whiteSpace: "pre-line" }}>{myNotes.get(c.id) ?? <span className="pt-hint">&ndash;</span>}</td>)}
+                  </tr>
+                )}
                 <tr>
                   <th scope="row">Next step</th>
                   {charities.map((c) => (

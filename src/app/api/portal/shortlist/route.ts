@@ -27,8 +27,8 @@ export async function GET() {
   const status = (s: string | undefined) => (!s ? "Not requested" : s === "NEW" ? "Requested" : s === "IN_PROGRESS" ? "WAJIBU in contact" : "Closed");
 
   const csv = toCsv([
-    ["charity", "country", "sectors", "compliance level", "charity number", "added to shortlist", "connection"],
-    ...rows.map(({ charity: c, createdAt }) => [
+    ["charity", "country", "sectors", "compliance level", "charity number", "added to shortlist", "connection", "your note"],
+    ...rows.map(({ charity: c, createdAt, note }) => [
       c.organisation.name,
       c.organisation.country,
       parseSectors(c.sectors).map((s) => labels[s] ?? s).join("; "),
@@ -36,6 +36,7 @@ export async function GET() {
       c.registeredNumber ?? "",
       createdAt.toISOString().slice(0, 10),
       status(requested.get(c.id)),
+      note,
     ]),
   ]);
 

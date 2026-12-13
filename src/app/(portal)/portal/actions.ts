@@ -50,6 +50,19 @@ export async function removeFromShortlist(formData: FormData) {
   redirect("/portal?msg=removed");
 }
 
+/** A company's own note against a charity on its shortlist. The text is never shown to charities or to WAJIBU. */
+export async function saveShortlistNote(formData: FormData) {
+  const user = await requireUser("COMPANY");
+  const [charityId] = ids(formData, "noteCharityId");
+  if (!charityId) redirect("/portal?msg=none");
+  const note = String(formData.get("shortlistNote") ?? "").trim().slice(0, 500);
+  const { count } = await db.shortlist.updateMany({ where: { companyId: user.organisationId!, charityId }, data: { note } });
+  if (!count) redirect("/portal?msg=none");
+  await audit(user.id, "shortlist.note", charityId); // the note itself is deliberately not logged
+  revalidatePath("/portal");
+  redirect("/portal?msg=noted");
+}
+
 /** A company selects one or more charities; WAJIBU takes over from here. Both parties are notified. */
 export async function requestConnection(formData: FormData) {
   const user = await requireUser("COMPANY");

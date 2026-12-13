@@ -22,7 +22,7 @@ export async function GET() {
     db.auditLog.findMany({ where: { actorId: user.id }, orderBy: { createdAt: "desc" }, take: 500, select: { action: true, createdAt: true } }),
     user.role === "COMPANY" ? db.shortlist.findMany({ where: { companyId: orgId }, include: { charity: { include: { organisation: { select: { name: true } } } } } }) : [],
     user.role === "COMPANY"
-      ? db.connection.findMany({ where: { companyId: orgId }, include: { charity: { include: { organisation: { select: { name: true } } } } } })
+      ? db.connection.findMany({ where: { companyId: orgId }, include: { charity: { include: { organisation: { select: { name: true } } } }, events: { where: { kind: "STATUS" }, orderBy: { createdAt: "asc" } } } })
       : db.connection.findMany({ where: { charity: { organisationId: orgId } }, select: { status: true, createdAt: true } }),
     org.charity ? db.profileView.count({ where: { charityId: org.charity.id } }) : 0,
     org.charity ? db.shortlist.count({ where: { charityId: org.charity.id } }) : 0,
@@ -40,10 +40,10 @@ export async function GET() {
       : undefined,
     companyProfile: org.company ? { industry: org.company.industry, valuesAndPriorities: org.company.values } : undefined,
     interestInYourProfile: org.charity ? { views: viewCount, shortlists: shortlistedCount, connectionRequests: connectionCount, note: "Counts only. Company names are not shared with charities." } : undefined,
-    shortlist: user.role === "COMPANY" ? (shortlist as { charity: { organisation: { name: string } }; createdAt: Date }[]).map((s) => ({ charity: s.charity.organisation.name, added: s.createdAt })) : undefined,
+    shortlist: user.role === "COMPANY" ? (shortlist as { charity: { organisation: { name: string } }; note: string; createdAt: Date }[]).map((s) => ({ charity: s.charity.organisation.name, added: s.createdAt, yourNote: s.note })) : undefined,
     connectionRequests:
       user.role === "COMPANY"
-        ? (connections as { charity: { organisation: { name: string } }; status: string; note: string; createdAt: Date }[]).map((c) => ({ charity: c.charity.organisation.name, status: c.status, yourNote: c.note, requested: c.createdAt }))
+        ? (connections as { charity: { organisation: { name: string } }; status: string; note: string; createdAt: Date; events: { text: string; createdAt: Date }[] }[]).map((c) => ({ charity: c.charity.organisation.name, status: c.status, yourNote: c.note, requested: c.createdAt, statusHistory: c.events.map((e) => ({ status: e.text, when: e.createdAt })) }))
         : (connections as { status: string; createdAt: Date }[]).map((c) => ({ status: c.status, requested: c.createdAt })),
     notifications,
     yourActivity: activity,

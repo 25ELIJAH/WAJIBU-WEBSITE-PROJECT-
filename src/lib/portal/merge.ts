@@ -27,5 +27,8 @@ export function planShortlists(keepCompanyIds: string[], dropEntries: { id: stri
   return { move, remove };
 }
 
+/** One private shortlist note from two: both are kept when they differ. */
+export const mergedNote = (keep: string, drop: string) => [...new Set([keep.trim(), drop.trim()].filter(Boolean))].join(" / ");
+
 /** Moved photos are placed after the kept charity's own, keeping their relative order. */
 export const photoOffset = (keepSorts: number[]) => Math.max(0, ...keepSorts) + 1000;

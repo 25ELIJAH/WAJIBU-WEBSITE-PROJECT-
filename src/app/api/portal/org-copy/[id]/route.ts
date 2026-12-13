@@ -27,8 +27,8 @@ export async function GET(_req: Request, { params }: { params: Promise<{ id: str
   const [shortlistedBy, shortlisted, requestsMade, requestsReceived, views] = await Promise.all([
     org.charity ? db.shortlist.findMany({ where: { charityId: org.charity.id }, include: { company: { select: { name: true } } } }) : [],
     org.company ? db.shortlist.findMany({ where: { companyId: org.id }, include: { charity: { include: { organisation: { select: { name: true } } } } } }) : [],
-    org.company ? db.connection.findMany({ where: { companyId: org.id }, include: { charity: { include: { organisation: { select: { name: true } } } } } }) : [],
-    org.charity ? db.connection.findMany({ where: { charityId: org.charity.id }, include: { company: { select: { name: true } } } }) : [],
+    org.company ? db.connection.findMany({ where: { companyId: org.id }, include: { charity: { include: { organisation: { select: { name: true } } } }, events: { orderBy: { createdAt: "asc" } } } }) : [],
+    org.charity ? db.connection.findMany({ where: { charityId: org.charity.id }, include: { company: { select: { name: true } }, events: { orderBy: { createdAt: "asc" } } } }) : [],
     org.charity ? db.profileView.count({ where: { charityId: org.charity.id } }) : 0,
   ]);
 
@@ -44,8 +44,8 @@ export async function GET(_req: Request, { params }: { params: Promise<{ id: str
     companyProfile: org.company ? { industry: org.company.industry, valuesAndPriorities: org.company.values } : undefined,
     shortlistedByCompanies: shortlistedBy.map((s) => ({ company: s.company.name, added: s.createdAt })),
     shortlistedCharities: shortlisted.map((s) => ({ charity: s.charity.organisation.name, added: s.createdAt })),
-    connectionRequestsMade: requestsMade.map((c) => ({ charity: c.charity.organisation.name, status: c.status, note: c.note, wajibuNote: c.adminNote, requested: c.createdAt })),
-    connectionRequestsReceived: requestsReceived.map((c) => ({ company: c.company.name, status: c.status, note: c.note, wajibuNote: c.adminNote, requested: c.createdAt })),
+    connectionRequestsMade: requestsMade.map((c) => ({ charity: c.charity.organisation.name, status: c.status, note: c.note, wajibuNote: c.adminNote, requested: c.createdAt, history: c.events.map((e) => ({ kind: e.kind, detail: e.text, by: e.actorName, when: e.createdAt })) })),
+    connectionRequestsReceived: requestsReceived.map((c) => ({ company: c.company.name, status: c.status, note: c.note, wajibuNote: c.adminNote, requested: c.createdAt, history: c.events.map((e) => ({ kind: e.kind, detail: e.text, by: e.actorName, when: e.createdAt })) })),
   };
   const safe = org.name.replace(/[^a-z0-9]+/gi, "-").replace(/^-|-$/g, "").slice(0, 40) || "organisation";
   return new NextResponse(JSON.stringify(data, null, 2), {

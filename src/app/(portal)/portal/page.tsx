@@ -10,7 +10,7 @@ import { suggest, words } from "@/lib/portal/matching";
 import { companyCompleteness } from "@/lib/portal/readiness";
 import CharityView from "../CharityView";
 import Meter from "../Meter";
-import { removeFromShortlist, requestChange, requestConnection } from "./actions";
+import { removeFromShortlist, requestChange, requestConnection, saveShortlistNote } from "./actions";
 
 export const metadata = { title: "Dashboard" };
 export const dynamic = "force-dynamic";
@@ -18,6 +18,7 @@ export const dynamic = "force-dynamic";
 const MSG: Record<string, string> = {
   added: "Added to your shortlist.",
   removed: "Removed from your shortlist.",
+  noted: "Note saved.",
   connected: "Request sent. WAJIBU will take over and be in touch.",
   exists: "You already have an open connection request with the selected charities.",
   none: "Please select at least one charity first.",
@@ -98,7 +99,8 @@ export default async function PortalHome({ searchParams }: { searchParams: Promi
     }),
     db.connection.findMany({
       where: { companyId },
-      include: { charity: { include: { organisation: true } } },
+      // STATUS entries only: NOTE entries are WAJIBU's internal notes and must not reach a company
+      include: { charity: { include: { organisation: true } }, events: { where: { kind: "STATUS" }, orderBy: { createdAt: "asc" } } },
       orderBy: { createdAt: "desc" },
       take: 20,
     }),
@@ -247,7 +249,7 @@ export default async function PortalHome({ searchParams }: { searchParams: Promi
       ) : (
         <form>
           <div className="pt-grid cols3">
-            {shortlist.map(({ charity: c }) => (
+            {shortlist.map(({ charity: c, note }) => (
               <div key={c.id} className="pt-charity">
                   <CharityMark name={c.organisation.name} file={c.photos[0]?.file} />
                 {c.featured && <span className="pt-featured">Featured</span>}
@@ -255,6 +257,13 @@ export default async function PortalHome({ searchParams }: { searchParams: Promi
                 <p className="pt-country">{c.organisation.country}</p>
                 <div className="pt-tags">
                   {parseSectors(c.sectors).map((s) => <span key={s} className="pt-tag">{labels[s] ?? s}</span>)}
+                </div>
+                <div className="pt-field pt-note">
+                  <label htmlFor={`sn-${c.id}`}>Your private note</label>
+                  <textarea id={`sn-${c.id}`} name="shortlistNote" form={`snf-${c.id}`} defaultValue={note} maxLength={500} rows={2} />
+                  <button type="submit" form={`snf-${c.id}`} className="pt-btn small ghost pt-noprint" aria-label={`Save note for ${c.organisation.name}`}>
+                    Save note
+                  </button>
                 </div>
                 <label className="pt-pick">
                   <input type="checkbox" name="charityId" value={c.id} /> Select
@@ -277,6 +286,12 @@ export default async function PortalHome({ searchParams }: { searchParams: Promi
         </form>
       )}
 
+      {shortlist.map(({ charity: c }) => (
+        <form key={c.id} id={`snf-${c.id}`} action={saveShortlistNote}>
+          <input type="hidden" name="noteCharityId" value={c.id} />
+        </form>
+      ))}
+
       <div className="pt-grid cols2" style={{ marginTop: 40 }}>
         <section>
           <h2 style={{ fontSize: 28, marginBottom: 14 }}>Connection requests</h2>
@@ -286,10 +301,13 @@ export default async function PortalHome({ searchParams }: { searchParams: Promi
             <div className="pt-grid">
               {connections.map((c) => {
                 const step = c.status === "NEW" ? 1 : c.status === "IN_PROGRESS" ? 2 : 3;
+                // Dates come from the recorded status changes; requests from before the history existed fall back to updatedAt
+                const changed = (status: string) =>
+                  c.events.filter((e) => e.text === status).at(-1)?.createdAt ?? (c.events.length ? null : c.updatedAt);
                 const steps = [
                   { label: "Received", date: c.createdAt },
-                  { label: "WAJIBU in contact", date: step >= 2 ? c.updatedAt : null },
-                  { label: "Closed", date: step === 3 ? c.updatedAt : null },
+                  { label: "WAJIBU in contact", date: step >= 2 ? changed("IN_PROGRESS") : null },
+                  { label: "Closed", date: step === 3 ? changed("CLOSED") : null },
                 ];
                 return (
                   <div key={c.id} className="pt-card" style={{ padding: 16 }}>

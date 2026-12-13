@@ -216,11 +216,28 @@ async function formTests({ ta, tc, company, charity }) {
   const listed = await prisma.shortlist.findFirst({ where: { companyId: company.organisationId, charityId: c1.id } });
   check("company can add a charity to the shortlist", redirected(add) && !!listed, `status ${add.status}${add.missing ? ", form not found" : ""}`);
 
+  // company: a private note on the shortlist, which no WAJIBU screen or export shows
+  const saved = await submitForm("/portal", tc, (f) => f.fields.some(([k, v]) => k === "noteCharityId" && v === c1.id), { shortlistNote: "[smoke] private note" });
+  const noted = await prisma.shortlist.findFirst({ where: { companyId: company.organisationId, charityId: c1.id } });
+  check("company can save a shortlist note", redirected(saved) && noted?.note === "[smoke] private note", `status ${saved.status}${saved.missing ? ", form not found" : ""}`);
+  check("the note shows on the company dashboard", (await get("/portal", tc)).text.includes("[smoke] private note"));
+  const exported = await Promise.all([`/api/portal/org-copy/${company.organisationId}`, `/admin/organisations/${company.organisationId}/preview`].map((p) => get(p, ta)));
+  check("WAJIBU screens do not show the note", exported.every((r) => !r.text.includes("[smoke] private note")));
+
   // company: ask WAJIBU to connect (from the compare page)
   const q = `charityId=${c1.id}&charityId=${c2.id}`;
   const conn = await submitForm(`/portal/compare?${q}`, tc, (f) => f.html.includes('name="note"') || f.fields.some(([k, v]) => k === "charityId" && v === c2.id && f.html.includes("Connect")), { note: "[smoke] hello" });
   const made = await prisma.connection.findFirst({ where: { companyId: company.organisationId, charityId: c2.id } });
   check("company can request a connection", redirected(conn) && !!made, `status ${conn.status}${conn.missing ? ", form not found" : ""}`);
+
+  // admin: a status change and an internal note are both recorded; the company never sees the note
+  if (made) {
+    const up = await submitForm("/admin/connections", ta, (f) => f.fields.some(([k, v]) => k === "connectionId" && v === made.id), { status: "IN_PROGRESS", adminNote: "[smoke] internal only" });
+    const events = await prisma.connectionEvent.findMany({ where: { connectionId: made.id }, orderBy: { createdAt: "asc" } });
+    check("connection changes are recorded", redirected(up) && events.map((e) => e.kind).sort().join() === "NOTE,STATUS", `status ${up.status}, ${events.length} entries`);
+    check("admin sees the history", (await get("/admin/connections", ta)).text.includes("Status changed to In progress"));
+    check("company cannot see the internal note", !(await get("/portal", tc)).text.includes("[smoke] internal only"));
+  }
 
   // charity user must not be able to shortlist
   const th2 = await token(charity.id);
