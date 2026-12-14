@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { redirect } from "next/navigation";
 import AuthSide from "../../AuthSide";
+import AuthBrand from "../../AuthBrand";
 import { readPendingSignIn } from "@/lib/portal/session";
 import { verifySignInCode } from "../../auth-actions";
 
@@ -18,8 +19,9 @@ export default async function VerifyPage({ searchParams }: { searchParams: Promi
 
   return (
     <main className="pt-auth" id="main">
-      <AuthSide />
+      <AuthSide sky="city" />
       <div className="pt-auth-main">
+      <AuthBrand />
         <p className="pt-eyebrow">Two-step sign-in</p>
         <h1 className="pt-title">Enter your code</h1>
         <p className="pt-sub">Open your authenticator app and type the 6-digit code for WAJIBU Portal.</p>

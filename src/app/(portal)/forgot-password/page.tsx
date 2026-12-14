@@ -1,5 +1,6 @@
 import Link from "next/link";
 import AuthSide from "../AuthSide";
+import AuthBrand from "../AuthBrand";
 import { requestReset } from "../auth-actions";
 
 export const metadata = { title: "Forgot password" };
@@ -9,8 +10,9 @@ export default async function ForgotPasswordPage({ searchParams }: { searchParam
 
   return (
     <main className="pt-auth" id="main">
-      <AuthSide />
+      <AuthSide sky="city" />
       <div className="pt-auth-main">
+      <AuthBrand />
       <p className="pt-eyebrow">Charity Portal</p>
       <h1 className="pt-title">Forgot your password?</h1>
       <p className="pt-sub">

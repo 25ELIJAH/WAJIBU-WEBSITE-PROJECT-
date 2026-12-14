@@ -1,5 +1,6 @@
 import { redirect } from "next/navigation";
 import AuthSide from "../AuthSide";
+import AuthBrand from "../AuthBrand";
 import { z } from "zod";
 import { db } from "@/lib/portal/db";
 import { notifyAdmins } from "@/lib/portal/notify";
@@ -54,8 +55,9 @@ export default async function RequestAccessPage({ searchParams }: { searchParams
 
   return (
     <main className="pt-auth" id="main">
-      <AuthSide />
+      <AuthSide sky="dusk" />
       <div className="pt-auth-main">
+      <AuthBrand />
       <p className="pt-eyebrow">Charity Portal</p>
       <h1 className="pt-title">Request access</h1>
       <p className="pt-sub">
