@@ -7,7 +7,7 @@ import { useCallback, useEffect, useRef, useState } from "react";
 import { PAGES } from "./contact-details";
 
 /**
- * A glass bar with every page in one line at every screen size. A gold highlight glides to the tab under the
+ * Every page in one line of glass tabs: at the top on wide screens, floating at the foot on phones and tablets. A gold highlight glides to the tab under the
  * pointer and rests on the current page. On wider screens each tab also lists the sections of its page.
  */
 export default function Header() {

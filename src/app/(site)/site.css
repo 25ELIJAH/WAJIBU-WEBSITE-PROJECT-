@@ -195,30 +195,33 @@ html { scroll-behavior: smooth; scroll-padding-top: 6rem; }
   .hd-login { padding: .65rem .95rem; letter-spacing: .08em; font-size: .66rem; }
   .news button, .news input { flex-basis: 100%; }
 }
-/* Narrower screens keep every tab in one line, on its own row under the logo. */
+/* Phones and tablets: the logo and portal login stay at the top; the tabs float in one line at the foot, under the thumb. */
 @media (max-width: 899px) {
-  html { scroll-padding-top: 8.5rem; }
-  .hd-bar { flex-wrap: wrap; row-gap: .5rem; padding-block: .6rem; }
+  html { scroll-padding-top: 5rem; scroll-padding-bottom: 5rem; }
+  .hd-bar { padding-block: .6rem; }
   .hd-login { margin-left: auto; }
-  .nav { order: 3; flex-basis: 100%; min-width: 0; margin: 0; overflow-x: auto; scrollbar-width: none; }
-  .nav ul { width: max-content; min-width: 100%; justify-content: space-between; }
+  .nav { position: fixed; z-index: 2; left: .5rem; right: .5rem; bottom: calc(.6rem + env(safe-area-inset-bottom, 0px)); margin: 0; display: flex; justify-content: center; }
+  .nav ul { width: 100%; max-width: 36rem; justify-content: space-between; gap: 0; padding: .3rem; background: rgba(7, 43, 30, .9); border-color: rgba(229, 196, 106, .32); -webkit-backdrop-filter: blur(18px) saturate(150%); backdrop-filter: blur(18px) saturate(150%); box-shadow: 0 18px 40px -18px rgba(0, 0, 0, .65); }
+  .nav li:not(.nav-glide) { flex: 1 0 auto; text-align: center; }
   .nav-drop { display: none; }
-  .nav-page { padding: .55rem .5rem; font-size: .66rem; letter-spacing: .04em; }
+  .nav-page { padding: .95rem .2rem; font-size: .7rem; letter-spacing: .04em; }
+  /* Room at the end of the page and the home header so the tabs cover nothing. */
+  .site .ft { padding-bottom: calc(5.5rem + env(safe-area-inset-bottom, 0px)); }
+  .hero-book { bottom: calc(5.5rem + env(safe-area-inset-bottom, 0px)); }
+  .hero:has(.hero-book) .hero-words { padding-bottom: 12rem; }
 }
 @media (max-width: 419px) {
   .hd .hd-bar { padding-inline: .7rem; }
-  .nav-page { padding-inline: .28rem; font-size: .6rem; letter-spacing: 0; }
+  .nav-page { padding-inline: .1rem; font-size: .6rem; letter-spacing: 0; }
 }
-/* Very narrow windows: the tabs sit three to a row so that none is hidden. */
 @media (max-width: 359px) {
   .hd .hd-bar { gap: .4rem; padding-inline: .6rem; }
   .hd .brand { font-size: .9rem; gap: .4rem; letter-spacing: .08em; }
   .hd .brand img { width: 2rem; height: 2rem; }
   .hd .hd-login { padding: .5rem .65rem; font-size: .58rem; letter-spacing: .04em; }
-  .nav ul { width: 100%; flex-wrap: wrap; justify-content: center; border-radius: 1.1rem; }
-  .nav li:not(.nav-glide) { flex: 1 0 30%; text-align: center; }
-  .site .ph .wrap { padding-top: 11.5rem; }
-  .nav .nav-page { padding-block: .4rem; }
+  .nav { left: .3rem; right: .3rem; }
+  .nav ul { padding: .2rem; }
+  .nav-page { font-size: .55rem; }
 }
 @media (prefers-reduced-motion: reduce) {
   html { scroll-behavior: auto; }

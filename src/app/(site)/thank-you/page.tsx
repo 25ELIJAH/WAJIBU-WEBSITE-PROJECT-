@@ -1,5 +1,7 @@
 import type { Metadata } from "next";
+import Image from "next/image";
 import Link from "next/link";
+import { PHOTOS } from "@/components/site/photos";
 
 export const metadata: Metadata = { title: "Thank you | WAJIBU", robots: { index: false } };
 
@@ -15,6 +17,8 @@ export default async function ThankYouPage({ searchParams }: { searchParams: Pro
   const [title, text] = MESSAGES[(await searchParams).for ?? ""] ?? ["Thank you", "Your message has been received."];
   return (
     <section className="hero">
+      <Image src={PHOTOS.buckingham.src} alt="" fill priority sizes="100vw" className="hero-photo" />
+      <div className="hero-shade" />
       <div className="wrap hero-words">
         <p className="kicker">Thank you</p>
         <h1>{title}</h1>

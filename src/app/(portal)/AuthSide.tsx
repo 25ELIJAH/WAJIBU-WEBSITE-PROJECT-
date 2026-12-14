@@ -2,13 +2,12 @@ import Image from "next/image";
 
 // London skies, used only by the sign-in style pages (not by the public website).
 const SKIES = {
-  sunset: "thames-sunset",
   dusk: "river-dusk",
   city: "city-dusk",
 } as const;
 
 /** The photo panel beside the sign-in style forms, with the blurred sky behind the card. */
-export default function AuthSide({ sky = "sunset" }: { sky?: keyof typeof SKIES }) {
+export default function AuthSide({ sky = "dusk" }: { sky?: keyof typeof SKIES }) {
   const name = SKIES[sky];
   return (
     <>

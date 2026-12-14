@@ -55,7 +55,7 @@ export default async function RequestAccessPage({ searchParams }: { searchParams
 
   return (
     <main className="pt-auth" id="main">
-      <AuthSide sky="dusk" />
+      <AuthSide sky="city" />
       <div className="pt-auth-main">
       <AuthBrand />
       <p className="pt-eyebrow">Charity Portal</p>
