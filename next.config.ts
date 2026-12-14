@@ -37,6 +37,8 @@ const nextConfig: NextConfig = {
     return [
       { source: "/:path*", headers: security },
       { source: "/images/:path*", headers: immutable },
+      // The film keeps its name if it is swapped, so it is cached for a month rather than for good.
+      { source: "/videos/:path*", headers: [{ key: "Cache-Control", value: "public, max-age=2678400" }] },
       { source: "/:file(.*\.ico)", headers: immutable },
     ];
   },

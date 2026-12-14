@@ -7,8 +7,10 @@ import { useEffect, useRef, useState } from "react";
 /**
  * The home page header. A London film fills the frame, faded on the side that carries the words.
  *
- * To add the film, save it as public/videos/london.mp4 (MP4, H.264, 1920x1080, ideally under 8 MB, no sound).
- * Until that file exists, the London photograph is shown with a slow pan.
+ * The film is public/videos/london.mp4 (MP4, H.264, ideally under 8 MB, no sound). The current one is
+ * "Downtown London at Night" by George Morina, free to use under the Pexels licence:
+ * https://www.pexels.com/video/downtown-london-at-night-5844901/
+ * Without the file, the London photograph is shown with a slow pan.
  */
 export default function Hero({ film, children }: { film: boolean; children: React.ReactNode }) {
   const ref = useRef<HTMLVideoElement>(null);
