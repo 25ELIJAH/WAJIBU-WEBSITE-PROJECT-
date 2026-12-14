@@ -14,10 +14,6 @@ export default async function OrganisationsPage({ searchParams }: { searchParams
   await requireUser("ADMIN");
   const { type, msg, error, q: rawQ, status: rawStatus, sort: rawSort, did, n, skipped } = await searchParams;
   const byQuality = rawSort === "quality";
-  const sortHref = (s: "quality" | null) => {
-    const base = orgListHref({ type: type === "CHARITY" || type === "COMPANY" ? type : null, status: rawStatus, q: (rawQ ?? "").trim().slice(0, 80) });
-    return s ? `${base}${base.includes("?") ? "&" : "?"}sort=${s}` : base;
-  };
   const here = orgListHref({ type: type === "CHARITY" || type === "COMPANY" ? type : null, status: rawStatus, q: (rawQ ?? "").trim().slice(0, 80) });
   const q = (rawQ ?? "").trim().slice(0, 80);
   const status = normaliseOrgStatus(rawStatus);
@@ -53,31 +49,26 @@ export default async function OrganisationsPage({ searchParams }: { searchParams
       )}
       {error && <div className="pt-msg err">{error === "email" ? "That administrator email already has an account." : "Please check the details and try again."}</div>}
 
-      <div className="pt-subnav">
-        <Link href={orgListHref({ status, q })} className={`pt-chip${!filter ? " on" : ""}`}>All</Link>
-        <Link href={orgListHref({ type: "CHARITY", status, q })} className={`pt-chip${filter === "CHARITY" ? " on" : ""}`}>Charities</Link>
-        <Link href={orgListHref({ type: "COMPANY", status, q })} className={`pt-chip${filter === "COMPANY" ? " on" : ""}`}>Companies</Link>
-        <a href={orgExportHref({ type: filter, status, q })} className="pt-chip" download>Download CSV</a>
-      </div>
-      {shown.length > visible.length && <p className="pt-hint" style={{ marginBottom: 12 }}>Showing the first {visible.length} of {shown.length} organisations. Use search or the filters to narrow the list.</p>}
-      <div className="pt-subnav">
-        <Link href={sortHref(null)} className={`pt-chip${!byQuality ? " on" : ""}`}>Sort A to Z</Link>
-        <Link href={sortHref("quality")} className={`pt-chip${byQuality ? " on" : ""}`}>Sort by profile quality (weakest first)</Link>
-      </div>
-      <div className="pt-subnav">
-        <Link href={orgListHref({ type: filter, q })} className={`pt-chip${!status ? " on" : ""}`}>Any status</Link>
-        {Object.entries(ORG_STATUS_FILTERS).map(([k, label]) => (
-          <Link key={k} href={orgListHref({ type: filter, status: k, q })} className={`pt-chip${status === k ? " on" : ""}`}>{label}</Link>
-        ))}
-      </div>
-      <form method="get" action="/admin/organisations" role="search" className="pt-row" style={{ margin: "0 0 20px" }}>
-        {filter && <input type="hidden" name="type" value={filter} />}
-        {status && <input type="hidden" name="status" value={status} />}
-        <label htmlFor="q" className="pt-hint">Search</label>
-        <input id="q" name="q" type="search" defaultValue={q} maxLength={80} placeholder="Name or country" style={{ flex: "1 1 240px" }} />
-        <button type="submit" className="pt-btn small dark">Search</button>
-        {(q || status) && <Link href={orgListHref({ type: filter })} className="pt-btn small ghost">Clear</Link>}
+      <form method="get" action="/admin/organisations" role="search" className="pt-filters">
+        <select name="type" aria-label="Type" defaultValue={filter ?? ""} key={`t${filter}`}>
+          <option value="">All types</option>
+          <option value="CHARITY">Charities</option>
+          <option value="COMPANY">Companies</option>
+        </select>
+        <select name="status" aria-label="Status" defaultValue={status ?? ""} key={`s${status}`}>
+          <option value="">Any status</option>
+          {Object.entries(ORG_STATUS_FILTERS).map(([k, label]) => <option key={k} value={k}>{label}</option>)}
+        </select>
+        <select name="sort" aria-label="Sort" defaultValue={byQuality ? "quality" : ""} key={`o${byQuality}`}>
+          <option value="">Sort A to Z</option>
+          <option value="quality">Weakest profiles first</option>
+        </select>
+        <input name="q" type="search" aria-label="Search by name or country" defaultValue={q} key={`q${q}`} maxLength={80} placeholder="Name or country" />
+        <button type="submit" className="pt-btn small dark">Show</button>
+        {(q || status || filter || byQuality) && <Link href="/admin/organisations" className="pt-btn small ghost">Clear</Link>}
+        <a href={orgExportHref({ type: filter, status, q })} className="pt-btn small ghost" download>Download CSV</a>
       </form>
+      {shown.length > visible.length && <p className="pt-hint" style={{ marginBottom: 12 }}>Showing the first {visible.length} of {shown.length} organisations. Search or filter to narrow the list.</p>}
 
       {orgs.length === 0 ? (
         <div className="pt-empty">{q || status ? "No organisations match those filters." : "No organisations yet. Approve a request or add one below."}</div>

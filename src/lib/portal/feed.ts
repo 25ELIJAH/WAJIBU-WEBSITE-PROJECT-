@@ -20,6 +20,48 @@ const EVENTS: Record<string, string> = {
   "announce.sent": "sent an announcement",
 };
 
+/** Actions that only appear in the full activity log, worded to follow a person's name. */
+const LOG_ONLY: Record<string, string> = {
+  "login.failed": "failed to sign in",
+  "login.failed.ip": "failed to sign in from one address",
+  "logout": "signed out",
+  "session.revoke_all": "signed out on every device",
+  "twostep.failed": "entered a wrong sign-in code",
+  "twostep.recovery_replaced": "made new recovery codes",
+  "password.changed": "changed their password",
+  "password.reset.requested": "asked for a password reset",
+  "password.reset.completed": "reset their password",
+  "user.reset": "reset someone's password",
+  "request.reject": "declined an access request",
+  "org.update": "changed an organisation",
+  "org.bulk": "changed several organisations",
+  "org.admin": "set an administrator login",
+  "org.copy": "downloaded an organisation's data",
+  "charity.update": "saved a charity profile",
+  "company.update": "saved a company profile",
+  "company.profile": "updated their company priorities",
+  "photo.add": "added a photo",
+  "photo.delete": "removed a photo",
+  "photo.caption": "edited a photo caption",
+  "photo.move": "reordered photos",
+  "staff.add": "added a staff member",
+  "staff.activate": "reactivated a staff member",
+  "staff.deactivate": "deactivated a staff member",
+  "sector.add": "added a sector",
+  "sector.update": "changed a sector",
+  "sector.delete": "removed a sector",
+  "shortlist.add": "shortlisted a charity",
+  "shortlist.remove": "removed a charity from their shortlist",
+  "shortlist.note": "saved a shortlist note",
+  "deletion.decline": "declined a deletion request",
+  "mail.test": "sent a test email",
+  "data.export": "downloaded their data",
+  "backup.export": "downloaded a full backup",
+};
+
+/** Plain wording for any audit action. An action with no wording yet reads as its own words. */
+export const describeLog = (action: string): string => describeEvent(action) ?? (Object.hasOwn(LOG_ONLY, action) ? LOG_ONLY[action] : action.replace(/[._]+/g, " "));
+
 /** Friendly wording for an audit action, or null when it is not worth showing on the home page. */
 export function describeEvent(action: string): string | null {
   return Object.hasOwn(EVENTS, action) ? EVENTS[action] : null;

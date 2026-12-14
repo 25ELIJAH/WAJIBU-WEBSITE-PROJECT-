@@ -55,8 +55,7 @@ export default async function AdminHome({ searchParams }: { searchParams: Promis
       <FlashBox />
       {!emailConfigured() && (
         <div className="pt-msg info" role="status">
-          Email is not set up yet, so password-reset links and notifications are not being emailed (they still appear in the portal).
-          Add <code>RESEND_API_KEY</code> in the hosting settings to turn email on. See the go-live checklist in docs/PORTAL.md.
+          Email is not set up yet, so password resets and notifications are not being emailed. <Link href="/admin/status" style={{ textDecoration: "underline" }}>See Status</Link>
         </div>
       )}
 

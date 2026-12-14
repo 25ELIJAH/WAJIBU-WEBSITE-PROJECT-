@@ -226,17 +226,47 @@ a.pt-card:hover { border-color: var(--gd); background: #fff; }
 .pt-side a:hover { background: var(--wash); border-left-color: var(--line-strong); }
 .pt-side a[aria-current="page"] { border-left-color: var(--gold); background: var(--paper); color: var(--gd); font-weight: 600; }
 .pt-side .pt-badge { margin-left: 0; }
+.pt-side-list { display: grid; gap: 26px; }
+.pt-side-btn { display: none; }
 @media (max-width: 1000px) {
   .pt-shell { display: block; }
-  .pt-side { position: static; display: flex; gap: 0; padding: 0 5%; overflow-x: auto; background: var(--paper); border-bottom: 1px solid var(--line); scrollbar-width: none; }
-  .pt-side::-webkit-scrollbar { display: none; }
-  .pt-side-group { display: flex; align-items: center; }
-  .pt-side-title { display: none; }
-  .pt-side ul { display: flex; }
-  .pt-side a { white-space: nowrap; border-left: 0; border-bottom: 2px solid transparent; padding: 14px 12px; }
-  .pt-side a:hover { background: none; border-bottom-color: var(--line-strong); }
-  .pt-side a[aria-current="page"] { border-bottom-color: var(--gold); background: none; }
+  .pt-side { position: relative; top: 0; z-index: 40; display: block; padding: 0; background: var(--paper); border-bottom: 1px solid var(--line); }
+  .pt-side-btn { display: flex; align-items: center; gap: 10px; width: 100%; min-height: 54px; padding: 0 5%; background: none; border: 0; cursor: pointer; color: var(--gd); font: 600 15px var(--sans); text-align: left; }
+  .pt-burger { margin-left: auto; width: 40px; height: 40px; border-radius: 50%; border: 1px solid var(--line-strong); display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px; }
+  .pt-burger span { width: 17px; height: 2px; background: var(--gd); border-radius: 2px; transition: transform .25s, opacity .2s; }
+  .pt-side.open .pt-burger span:nth-child(1) { transform: translateY(6px) rotate(45deg); }
+  .pt-side.open .pt-burger span:nth-child(2) { opacity: 0; }
+  .pt-side.open .pt-burger span:nth-child(3) { transform: translateY(-6px) rotate(-45deg); }
+  .pt-side-list { display: none; position: absolute; left: 10px; right: 10px; top: calc(100% + 8px); grid-template-columns: repeat(2, minmax(0, 1fr)); align-items: start; gap: 18px 10px; padding: 18px 8px; border: 1px solid rgba(255, 255, 255, .22); border-radius: 18px; background: rgba(7, 43, 30, .88); -webkit-backdrop-filter: blur(14px); backdrop-filter: blur(14px); box-shadow: 0 24px 50px rgba(0, 0, 0, .28); }
+  .pt-side.open .pt-side-list { display: grid; }
+  .pt-side-title { color: var(--golds); margin-left: 12px; }
+  .pt-side a { border-left: 0; border-radius: 10px; color: #fff; padding: 9px 12px; font-size: 15px; }
+  .pt-side a:hover { background: rgba(255, 255, 255, .1); }
+  .pt-side a[aria-current="page"] { background: rgba(255, 255, 255, .14); color: var(--golds); }
+  .pt .pt-side a:focus-visible { outline-color: var(--golds); }
   .pt-shell .pt-main { padding-left: 5%; padding-right: 5%; max-width: 1200px; margin: 0 auto; }
+}
+
+/* staff pages: a thin strip of London, and the header lined up with the side menu */
+.pt-admin > .pt-banner { height: clamp(44px, 6vw, 80px); }
+.pt-admin .pt-head-in { max-width: 1440px; padding-left: 26px; padding-right: 48px; }
+.pt-admin .pt-main { padding-top: 32px; }
+.pt-title:not(:has(+ .pt-sub)) { margin-bottom: 26px; }
+@media (max-width: 1000px) { .pt-admin .pt-head-in { padding-left: 5%; padding-right: 5%; } }
+
+/* organisation filters on one line */
+.pt-filters { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; margin: 0 0 20px; }
+.pt-filters select, .pt-filters input { min-height: 40px; padding: 8px 10px; border: 1px solid var(--line-strong); border-radius: var(--radius); background: #fff; font: 400 14px var(--sans); color: var(--char); min-width: 0; }
+.pt-filters input { flex: 1 1 180px; }
+@media (max-width: 640px) { .pt-filters select { flex: 1 1 140px; } .pt-filters input { flex-basis: 100%; } }
+
+/* activity log: each entry stacks on a phone */
+@media (max-width: 640px) {
+  .pt-stack thead { display: none; }
+  .pt-stack table, .pt-stack tbody, .pt-stack tr, .pt-stack td { display: block; width: 100%; min-width: 0; }
+  .pt-stack tr { padding: 12px 14px; border-bottom: 1px solid var(--line); }
+  .pt-stack .pt-table td { padding: 1px 0; border: 0; white-space: normal !important; }
+  .pt-stack td:empty { display: none; }
 }
 
 /* strip cells may be links */

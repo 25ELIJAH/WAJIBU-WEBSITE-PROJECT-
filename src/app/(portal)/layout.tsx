@@ -70,7 +70,7 @@ export default async function PortalLayout({ children }: { children: React.React
           : [];
 
   return (
-    <div className="pt">
+    <div className={`pt${user?.role === "ADMIN" ? " pt-admin" : ""}`}>
       <a href="#main" className="pt-skip">Skip to main content</a>
       <header className="pt-head">
         <div className="pt-head-in">
