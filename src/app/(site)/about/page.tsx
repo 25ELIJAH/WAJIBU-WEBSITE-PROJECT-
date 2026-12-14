@@ -3,8 +3,8 @@ import Cta from "@/components/site/Cta";
 import PageHead from "@/components/site/PageHead";
 
 export const metadata: Metadata = {
-  title: "About | WAJIBU",
-  description: "Regulatory lawyers and risk professionals building ESG compliance that regulated businesses can prove.",
+  title: "About WAJIBU | ESG Compliance Advisers, London",
+  description: "WAJIBU is a London advisory firm of regulatory lawyers and risk professionals building ESG compliance that regulated businesses can prove.",
   alternates: { canonical: "/about" },
 };
 
@@ -36,9 +36,9 @@ const DIFFERENCE = [
 export default function AboutPage() {
   return (
     <>
-      <PageHead kicker="About WAJIBU" title="Compliance is not optional" lead="We make ESG compliance something regulated businesses can prove." view="8% 30%" />
+      <PageHead crumbs={[["About", "/about"]]} kicker="About WAJIBU" title="Compliance is not optional" lead="We make ESG compliance something regulated businesses can prove." photo="buckingham" />
 
-      <section className="s">
+      <section id="why" className="s">
         <div className="wrap split">
           <div>
             <h2>Why we exist</h2>
@@ -57,7 +57,7 @@ export default function AboutPage() {
         </div>
       </section>
 
-      <section className="s s-deep">
+      <section id="values" className="s s-deep">
         <div className="wrap">
           <div className="head">
             <h2>What we stand for</h2>
@@ -73,7 +73,7 @@ export default function AboutPage() {
         </div>
       </section>
 
-      <section className="s">
+      <section id="people" className="s">
         <div className="wrap">
           <div className="head">
             <h2>Our people</h2>
@@ -92,7 +92,7 @@ export default function AboutPage() {
         </div>
       </section>
 
-      <section className="s">
+      <section id="different" className="s">
         <div className="wrap">
           <div className="head">
             <h2>What sets us apart</h2>

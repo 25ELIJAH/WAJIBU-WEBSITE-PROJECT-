@@ -100,6 +100,7 @@ export default async function PortalHome({ searchParams }: { searchParams: Promi
     db.connection.findMany({
       where: { companyId },
       // STATUS entries only: NOTE entries are WAJIBU's internal notes and must not reach a company
+      omit: { adminNote: true }, // WAJIBU's internal note is never loaded for a company
       include: { charity: { include: { organisation: true } }, events: { where: { kind: "STATUS" }, orderBy: { createdAt: "asc" } } },
       orderBy: { createdAt: "desc" },
       take: 20,

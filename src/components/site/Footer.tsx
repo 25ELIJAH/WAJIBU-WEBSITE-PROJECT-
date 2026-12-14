@@ -21,11 +21,12 @@ export default function Footer() {
           </address>
         </div>
         <nav aria-label="Footer" className="ft-links">
-          {PAGES.slice(1).map((p) => (
+          {PAGES.map((p) => (
             <Link key={p.href} href={p.href}>
               {p.label}
             </Link>
           ))}
+          <Link href="/insights#articles">Articles</Link>
         </nav>
         <div className="ft-news">
           <p>ESG updates by email.</p>
@@ -37,7 +38,8 @@ export default function Footer() {
         <span>
           <Link href="/privacy">Privacy</Link>
           <Link href="/terms">Terms</Link>
-          <Link href="/login">Client portal</Link>
+          <Link href="/credits">Photo credits</Link>
+          <Link href="/login">Portal login</Link>
         </span>
       </div>
     </footer>

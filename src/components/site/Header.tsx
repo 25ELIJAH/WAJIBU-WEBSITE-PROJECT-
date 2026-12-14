@@ -3,23 +3,41 @@
 import Image from "next/image";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { useEffect, useRef, useState } from "react";
-import { ADDRESS, EMAIL, MAIL_HREF, PAGES, PHONE, PHONE_HREF } from "./contact-details";
+import { useCallback, useEffect, useRef, useState } from "react";
+import { PAGES } from "./contact-details";
 
 /**
- * A quiet bar with the logo, the name of the page you are on and one "Menu" control. The menu opens as a full screen
- * index: large page names beside a London view that moves to match the page under the pointer.
+ * A glass bar with every page in one line at every screen size. A gold highlight glides to the tab under the
+ * pointer and rests on the current page. On wider screens each tab also lists the sections of its page.
  */
 export default function Header() {
   const pathname = usePathname();
-  const [open, setOpen] = useState(false);
   const [solid, setSolid] = useState(false);
-  const [view, setView] = useState(PAGES[0].view);
-  const menuRef = useRef<HTMLDivElement>(null);
-  const toggleRef = useRef<HTMLButtonElement>(null);
-  const current = PAGES.find((p) => p.href === pathname);
+  const [hover, setHover] = useState<number | null>(null);
+  const [glide, setGlide] = useState({ left: 0, top: 0, width: 0, height: 0 });
+  const [ready, setReady] = useState(false);
+  const tabs = useRef<(HTMLLIElement | null)[]>([]);
+  const current = PAGES.findIndex((p) => (p.href === "/" ? pathname === "/" : pathname === p.href || pathname.startsWith(`${p.href}/`)));
+  const lit = hover ?? current;
 
-  useEffect(() => setOpen(false), [pathname]);
+  const measure = useCallback(() => {
+    const tab = tabs.current[lit];
+    setGlide(tab ? { left: tab.offsetLeft, top: tab.offsetTop, width: tab.offsetWidth, height: tab.offsetHeight } : { left: 0, top: 0, width: 0, height: 0 });
+  }, [lit]);
+
+  useEffect(() => {
+    measure();
+    document.fonts?.ready.then(measure);
+    window.addEventListener("resize", measure);
+    return () => window.removeEventListener("resize", measure);
+  }, [measure]);
+
+  // The highlight appears in place on arrival and only glides after that.
+  useEffect(() => {
+    if (!glide.width) return;
+    const timer = window.setTimeout(() => setReady(true), 100);
+    return () => window.clearTimeout(timer);
+  }, [glide.width]);
 
   useEffect(() => {
     const onScroll = () => setSolid(window.scrollY > 24);
@@ -28,67 +46,51 @@ export default function Header() {
     return () => window.removeEventListener("scroll", onScroll);
   }, []);
 
-  // While the menu is open the page behind it stays still, and Escape closes it.
-  useEffect(() => {
-    if (!open) return;
-    setView(current?.view ?? PAGES[0].view);
-    document.body.style.overflow = "hidden";
-    menuRef.current?.querySelector("a")?.focus({ preventScroll: true });
-    const onKey = (e: KeyboardEvent) => {
-      if (e.key !== "Escape") return;
-      setOpen(false);
-      toggleRef.current?.focus();
-    };
-    window.addEventListener("keydown", onKey);
-    return () => {
-      document.body.style.overflow = "";
-      window.removeEventListener("keydown", onKey);
-    };
-  }, [open, current]);
+  // Dropping focus on click stops a section list staying open over the new page.
+  const done = () => {
+    setHover(null);
+    (document.activeElement as HTMLElement | null)?.blur();
+  };
 
   return (
-    <header className={`hd${solid ? " hd-solid" : ""}${open ? " hd-open" : ""}`}>
+    <header className={`hd${solid ? " hd-solid" : ""}`}>
       <div className="hd-bar">
         <Link href="/" className="brand" aria-label="WAJIBU home">
           <Image src="/images/wajibu_logo.jpeg" alt="" width={44} height={44} priority />
           <span>WAJIBU</span>
         </Link>
-        {current && current.href !== "/" && <span className="hd-here">{current.label}</span>}
-        <div className="hd-actions">
-          <Link href="/login" className="hd-link">
-            Client portal
-          </Link>
-          <Link href="/contact" className="hd-link">
-            Book a consultation
-          </Link>
-          <button ref={toggleRef} type="button" className="hd-toggle" aria-expanded={open} aria-controls="site-menu" onClick={() => setOpen(!open)}>
-            {open ? "Close" : "Menu"}
-            <i aria-hidden="true" />
-          </button>
-        </div>
-      </div>
 
-      <div id="site-menu" ref={menuRef} className="menu" hidden={!open}>
-        <nav aria-label="Main" className="menu-list">
-          {PAGES.map((p) => (
-            <Link key={p.href} href={p.href} aria-current={p.href === pathname ? "page" : undefined} onClick={() => setOpen(false)} onMouseEnter={() => setView(p.view)} onFocus={() => setView(p.view)}>
-              {p.label}
-            </Link>
-          ))}
-          <Link href="/login" onClick={() => setOpen(false)}>
-            Client portal
-          </Link>
+        <nav aria-label="Main" className="nav">
+          <ul onMouseLeave={() => setHover(null)}>
+            <li aria-hidden="true" role="presentation" className={`nav-glide${ready ? " ready" : ""}`} style={{ translate: `${glide.left}px ${glide.top}px`, width: glide.width, height: glide.height }} />
+            {PAGES.map((p, i) => (
+              <li
+                key={p.href}
+                ref={(el) => {
+                  tabs.current[i] = el;
+                }}
+                onMouseEnter={() => setHover(i)}
+                onFocus={() => setHover(i)}
+                onBlur={() => setHover(null)}
+              >
+                <Link href={p.href} className={`nav-page${i === lit ? " lit" : ""}`} aria-current={i === current ? "page" : undefined} onClick={done}>
+                  {p.label}
+                </Link>
+                <div className="nav-drop">
+                  {p.sections.map(([label, id]) => (
+                    <Link key={id} href={`${p.href}#${id}`} onClick={done}>
+                      {label}
+                    </Link>
+                  ))}
+                </div>
+              </li>
+            ))}
+          </ul>
         </nav>
-        <div className="menu-side">
-          {open && <Image src="/images/london.jpg" alt="The Thames and Westminster, London" fill sizes="50vw" style={{ objectFit: "cover", objectPosition: view }} />}
-          <address>
-            <span>{ADDRESS}</span>
-            <a href={MAIL_HREF} target="_blank" rel="noopener noreferrer">
-              {EMAIL}
-            </a>
-            <a href={PHONE_HREF}>{PHONE}</a>
-          </address>
-        </div>
+
+        <Link href="/login" className="hd-login">
+          Portal login
+        </Link>
       </div>
     </header>
   );

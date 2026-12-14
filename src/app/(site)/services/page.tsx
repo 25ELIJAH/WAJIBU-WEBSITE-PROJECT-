@@ -1,11 +1,12 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import Cta from "@/components/site/Cta";
+import JsonLd from "@/components/site/JsonLd";
 import PageHead from "@/components/site/PageHead";
 
 export const metadata: Metadata = {
-  title: "Services | WAJIBU",
-  description: "Diagnose, architect and evidence your ESG compliance, plus training, audits and retained advisory.",
+  title: "ESG Compliance Services: Audit, Framework, Reporting | WAJIBU",
+  description: "ESG gap analysis, framework design, policy writing, evidence packs, audits, training and retained advisory for UK regulated businesses.",
   alternates: { canonical: "/services" },
 };
 
@@ -72,7 +73,8 @@ const FAQS = [
 export default function ServicesPage() {
   return (
     <>
-      <PageHead kicker="Services" title="Diagnose. Architect. Evidence." lead="We identify your obligations, build the framework and prove it works." view="82% 20%" />
+      <JsonLd data={{ "@context": "https://schema.org", "@type": "FAQPage", mainEntity: FAQS.map(([q, a]) => ({ "@type": "Question", name: q, acceptedAnswer: { "@type": "Answer", text: a } })) }} />
+      <PageHead crumbs={[["Services", "/services"]]} kicker="Services" title="Diagnose. Architect. Evidence." lead="We identify your obligations, build the framework and prove it works." photo="skyline" />
 
       {CORE.map((s) => (
         <section key={s.id} id={s.id} className="s">
@@ -107,7 +109,7 @@ export default function ServicesPage() {
         </section>
       ))}
 
-      <section className="s s-deep">
+      <section id="training" className="s s-deep">
         <div className="wrap">
           <div className="head">
             <h2>Training, audits and advisory</h2>
@@ -126,7 +128,7 @@ export default function ServicesPage() {
         </div>
       </section>
 
-      <section className="s">
+      <section id="compare" className="s">
         <div className="wrap">
           <div className="head">
             <h2>Compare engagements</h2>
@@ -158,7 +160,7 @@ export default function ServicesPage() {
         </div>
       </section>
 
-      <section className="s">
+      <section id="sectors" className="s">
         <div className="wrap split">
           <h2>Sectors we serve</h2>
           <ul className="tags">
@@ -169,7 +171,7 @@ export default function ServicesPage() {
         </div>
       </section>
 
-      <section className="s">
+      <section id="questions" className="s">
         <div className="wrap">
           <div className="head">
             <h2>Common questions</h2>

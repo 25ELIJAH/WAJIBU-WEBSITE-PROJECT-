@@ -1,6 +1,7 @@
 "use client";
 
 import Image from "next/image";
+import Link from "next/link";
 import { useEffect, useRef, useState } from "react";
 
 /**
@@ -28,6 +29,9 @@ export default function Hero({ film, children }: { film: boolean; children: Reac
       <video ref={ref} className={`hero-film${playing ? " on" : ""}`} muted loop playsInline preload="none" aria-hidden="true" onPlaying={() => setPlaying(true)} />
       <div className="hero-shade" />
       <div className="wrap hero-words">{children}</div>
+      <Link href="/contact" className="btn hero-book">
+        Book a consultation
+      </Link>
     </section>
   );
 }

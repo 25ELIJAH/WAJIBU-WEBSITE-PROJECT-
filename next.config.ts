@@ -7,6 +7,8 @@ const nextConfig: NextConfig = {
   // Admin photo uploads are posted through server actions (5 MB images + form overhead).
   experimental: { serverActions: { bodySizeLimit: "6mb" } },
   trailingSlash: false,
+  // Smaller picture formats, and each resized picture is kept for a month instead of being made again.
+  images: { formats: ["image/avif", "image/webp"], minimumCacheTTL: 2678400 },
   // Another lockfile higher up the disk must not be mistaken for the project root.
   outputFileTracingRoot: process.cwd(),
   async redirects() {

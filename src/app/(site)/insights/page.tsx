@@ -1,10 +1,11 @@
 import type { Metadata } from "next";
+import ArticleCards from "@/components/site/ArticleCards";
 import PageHead from "@/components/site/PageHead";
 import NewsletterForm from "@/components/site/NewsletterForm";
 
 export const metadata: Metadata = {
-  title: "Insights | WAJIBU",
-  description: "FCA enforcement, CSRD and Modern Slavery Act developments, plainly explained.",
+  title: "ESG Insights: FCA, CSRD and Modern Slavery | WAJIBU",
+  description: "Plain English ESG articles on the FCA anti-greenwashing rule, Consumer Duty, CSRD, modern slavery and carbon reporting.",
   alternates: { canonical: "/insights" },
 };
 
@@ -20,9 +21,19 @@ const TOPICS = [
 export default function InsightsPage() {
   return (
     <>
-      <PageHead kicker="Insights" title="Enforcement, plainly explained" lead="Written by practitioners who work inside these rules every day." view="45% 45%" />
+      <PageHead crumbs={[["Insights", "/insights"]]} kicker="Insights" title="Enforcement, plainly explained" lead="Written by practitioners who work inside these rules every day." photo="stPauls" />
 
-      <section className="s">
+      <section id="articles" className="s">
+        <div className="wrap">
+          <div className="head">
+            <h2>Articles</h2>
+            <p className="lead">Short reads on the rules that reach your board.</p>
+          </div>
+          <ArticleCards />
+        </div>
+      </section>
+
+      <section id="topics" className="s">
         <div className="wrap">
           <div className="head">
             <h2>Six topics</h2>

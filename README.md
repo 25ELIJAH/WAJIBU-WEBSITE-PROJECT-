@@ -50,6 +50,8 @@ public/
   and converts them to modern formats on Vercel. Add the largest version you have (about 2400px wide).
 - The home page film is `public/videos/london.mp4` (H.264, 1920x1080, no sound, under 8 MB). Until it exists the
   London photograph is shown.
+- Page top photographs are in `public/images/london`, chosen in `src/components/site/photos.ts`. Those from
+  Wikimedia Commons must keep their credit on `/credits`.
 - Portal photographs are stored in the database and served only to signed in users.
 
 Old URLs (`/about.html`, `/index.html`) redirect to the clean routes (`next.config.ts`).

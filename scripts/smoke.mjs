@@ -445,8 +445,45 @@ async function main() {
 
   console.log("\nPublic pages");
   await expectPage("home page", "/", null, 200, "Your ESG. Evidenced.");
-  for (const [p, t] of [["/about", "Why we exist"], ["/services", "Compare engagements"], ["/impact", "Real engagements"], ["/insights", "Six topics"], ["/contact", "Send enquiry"], ["/privacy", "Privacy Policy"], ["/terms", "Terms and Conditions"], ["/thank-you?for=newsletter", "on the list"]])
+  for (const [p, t] of [["/about", "Why we exist"], ["/services", "Compare engagements"], ["/impact", "Real engagements"], ["/insights", "Six topics"], ["/contact", "Send enquiry"], ["/privacy", "Privacy Policy"], ["/terms", "Terms and Conditions"], ["/thank-you?for=newsletter", "on the list"], ["/credits", "Wikimedia Commons"]])
     await expectPage(`website ${p}`, p, null, 200, t);
+  // Every link on the public website must lead to a page, and to a section that exists on it.
+  const pages = new Map();
+  const load = async (path) => pages.get(path) ?? pages.set(path, await get(path)).get(path);
+  const queue = ["/"], broken = [], visited = new Set();
+  while (queue.length) {
+    const from = queue.shift();
+    if (visited.has(from)) continue;
+    visited.add(from);
+    for (const m of (await load(from)).text.matchAll(/<a\b[^>]*?href="(\/[^"]*)"/g)) {
+      const [target, hash] = m[1].split("#");
+      const path = target.split("?")[0];
+      const page = await load(path);
+      if (page.status >= 400) broken.push(`${from} -> ${m[1]} (${page.status})`);
+      else if (hash && !page.text.includes(`id="${hash}"`)) broken.push(`${from} -> ${m[1]} (no such section)`);
+      else if (page.status === 200 && !["/login", "/request-access", "/forgot-password", "/help", "/data-and-privacy"].includes(path)) queue.push(path);
+    }
+  }
+  check(`website links all work (${visited.size} pages)`, broken.length === 0, [...new Set(broken)].join("; "));
+  // What search engines see: every address in the sitemap loads, may be indexed and describes itself.
+  const listed = [...(await get("/sitemap.xml")).text.matchAll(/<loc>([^<]+)<\/loc>/g)].map((m) => new URL(m[1]).pathname);
+  const titles = new Set(), problems = [];
+  for (const path of listed) {
+    const { status, text } = await get(path);
+    const title = text.match(/<title>([^<]*)<\/title>/)?.[1] ?? "";
+    if (status !== 200) problems.push(`${path} status ${status}`);
+    if (!title || titles.has(title)) problems.push(`${path} title missing or repeated`);
+    titles.add(title);
+    if (/<meta name="robots" content="[^"]*noindex/.test(text)) problems.push(`${path} is noindex`);
+    for (const need of ['name="description"', 'rel="canonical"', 'property="og:image"', "application/ld+json"]) if (!text.includes(need)) problems.push(`${path} lacks ${need}`);
+    for (const m of text.matchAll(/<script type="application\/ld\+json">([\s\S]*?)<\/script>/g)) {
+      try { JSON.parse(m[1]); } catch { problems.push(`${path} has broken structured data`); }
+    }
+  }
+  check(`search engines can read all ${listed.length} sitemap pages`, listed.length > 10 && problems.length === 0, problems.join("; "));
+  const robots = (await get("/robots.txt")).text;
+  check("robots points to the sitemap and keeps the portal out", robots.includes("/sitemap.xml") && robots.includes("Disallow: /portal"));
+  await expectPage("an article", "/insights/modern-slavery-statement", null, 200, "section 54");
   await expectPage("unknown address", "/no-such-page", null, 404, "Page not found");
   await expectPage("sign-in page", "/login", null, 200, "Sign in");
   await expectPage("help page", "/help", null, 200);

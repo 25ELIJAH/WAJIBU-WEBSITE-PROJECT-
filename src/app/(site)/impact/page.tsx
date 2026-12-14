@@ -3,8 +3,8 @@ import Cta from "@/components/site/Cta";
 import PageHead from "@/components/site/PageHead";
 
 export const metadata: Metadata = {
-  title: "Impact | WAJIBU",
-  description: "Outcomes from ESG compliance engagements with UK regulated businesses.",
+  title: "ESG Compliance Results and Case Studies | WAJIBU",
+  description: "Outcomes from ESG compliance engagements with UK regulated businesses, from gap analysis to board attestation.",
   alternates: { canonical: "/impact" },
 };
 
@@ -120,7 +120,7 @@ const GOALS = [
 export default function ImpactPage() {
   return (
     <>
-      <PageHead kicker="Impact" title="Delivered and documented" lead="Outcomes from real engagements with UK regulated businesses." view="60% 80%" />
+      <PageHead crumbs={[["Impact", "/impact"]]} kicker="Impact" title="Delivered and documented" lead="Outcomes from real engagements with UK regulated businesses." photo="towerBridge" />
 
       <section className="s">
         <div className="wrap">
@@ -145,7 +145,7 @@ export default function ImpactPage() {
         </div>
       </section>
 
-      <section className="s">
+      <section id="engagements" className="s">
         <div className="wrap">
           <div className="head">
             <h2>Real engagements</h2>
@@ -170,7 +170,7 @@ export default function ImpactPage() {
         </div>
       </section>
 
-      <section className="s">
+      <section id="results" className="s">
         <div className="wrap">
           <div className="head">
             <h2>Before and after</h2>
@@ -195,7 +195,7 @@ export default function ImpactPage() {
         </div>
       </section>
 
-      <section className="s s-deep">
+      <section id="history" className="s s-deep">
         <div className="wrap">
           <div className="head">
             <h2>Since 2014</h2>
@@ -245,7 +245,7 @@ export default function ImpactPage() {
         </div>
       </section>
 
-      <section className="s">
+      <section id="goals" className="s">
         <div className="wrap split">
           <h2>UN goals our work supports</h2>
           <ul className="tags">

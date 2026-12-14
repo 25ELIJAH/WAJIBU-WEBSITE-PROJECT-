@@ -1,20 +1,23 @@
 import { existsSync } from "node:fs";
 import path from "node:path";
 import type { Metadata } from "next";
+import Image from "next/image";
 import Link from "next/link";
+import ArticleCards from "@/components/site/ArticleCards";
 import Cta from "@/components/site/Cta";
 import Hero from "@/components/site/Hero";
+import { PHOTOS } from "@/components/site/photos";
 
 export const metadata: Metadata = {
-  title: "WAJIBU | ESG Compliance Advisory, London",
-  description: "ESG and social responsibility compliance for UK regulated businesses. FCA Consumer Duty, CSRD and Modern Slavery Act.",
+  title: "ESG Compliance Consultancy in London | WAJIBU",
+  description: "ESG compliance advisers in London. We map your FCA, CSRD and Modern Slavery Act duties, build the framework and evidence it for your board.",
   alternates: { canonical: "/" },
 };
 
 const SERVICES = [
-  { id: "diagnose", title: "Diagnose", text: "We map your FCA and CSRD exposure and rate each gap for your board." },
-  { id: "architect", title: "Architect", text: "We build the policies, controls and disclosures that survive scrutiny." },
-  { id: "evidence", title: "Evidence", text: "We produce the board papers and audit trail that regulators accept." },
+  { id: "diagnose", photo: "westminster" as const, title: "Diagnose", text: "We map your FCA and CSRD exposure and rate each gap for your board." },
+  { id: "architect", photo: "stPauls" as const, title: "Architect", text: "We build the policies, controls and disclosures that survive scrutiny." },
+  { id: "evidence", photo: "towerBridge" as const, title: "Evidence", text: "We produce the board papers and audit trail that regulators accept." },
 ];
 
 const STEPS = [
@@ -42,16 +45,13 @@ export default function HomePage() {
         <h1>Your ESG. Evidenced.</h1>
         <p className="lead">Regulation is live and enforcement has started. We build compliance that holds up.</p>
         <div className="actions">
-          <Link href="/contact" className="btn">
-            Find out where you stand
-          </Link>
           <Link href="/services" className="more">
             Our services
           </Link>
         </div>
       </Hero>
 
-      <section className="s">
+      <section id="engagements" className="s">
         <div className="wrap">
           <div className="head">
             <h2>Three engagements, one outcome</h2>
@@ -59,12 +59,17 @@ export default function HomePage() {
           </div>
           <div className="cards">
             {SERVICES.map((s) => (
-              <article key={s.id} className="card">
-                <h3>{s.title}</h3>
-                <p>{s.text}</p>
-                <Link href={`/services#${s.id}`} className="more">
-                  Read more
-                </Link>
+              <article key={s.id} className="card pic">
+                <span className="pic-frame">
+                  <Image src={PHOTOS[s.photo].src} alt="" fill sizes="(max-width: 700px) 100vw, 33vw" />
+                </span>
+                <div className="pic-body">
+                  <h3>{s.title}</h3>
+                  <p>{s.text}</p>
+                  <Link href={`/services#${s.id}`} className="more">
+                    Read more
+                  </Link>
+                </div>
               </article>
             ))}
           </div>
@@ -94,12 +99,13 @@ export default function HomePage() {
         </div>
       </section>
 
-      <section className="s">
+      <section id="approach" className="s">
         <div className="wrap split">
-          <div>
-            <h2>We have sat on both sides of the review</h2>
+          <div className="photo">
+            <Image src={PHOTOS.skyline.src} alt="The City of London" fill sizes="(max-width: 900px) 100vw, 50vw" />
           </div>
           <div>
+            <h2>We have sat on both sides of the review</h2>
             <p className="lead">WAJIBU was founded by regulatory lawyers and risk professionals. We know what the FCA looks for and where firms fall short.</p>
             <p className="actions">
               <Link href="/about" className="more">
@@ -127,6 +133,35 @@ export default function HomePage() {
       </section>
 
       <section className="s">
+        <div className="wrap">
+          <div className="head">
+            <h2>The frameworks we work in</h2>
+            <p className="lead">One programme of work, mapped to the standards your board, lenders and regulator ask about.</p>
+          </div>
+          <ul className="tags">
+            {["FCA Consumer Duty", "Anti-Greenwashing Rule", "Modern Slavery Act", "CSRD", "ISSB", "TCFD", "GRI", "SASB", "SECR", "Science Based Targets", "UK Stewardship Code", "UN SDGs"].map((f) => (
+              <li key={f}>{f}</li>
+            ))}
+          </ul>
+        </div>
+      </section>
+
+      <section id="articles" className="s">
+        <div className="wrap">
+          <div className="head">
+            <h2>Articles</h2>
+            <p className="lead">Short reads on the rules that reach your board.</p>
+          </div>
+          <ArticleCards limit={3} />
+          <p className="actions">
+            <Link href="/insights#articles" className="more">
+              All articles
+            </Link>
+          </p>
+        </div>
+      </section>
+
+      <section className="s">
         <div className="wrap cards">
           {VOICES.map(([words, who]) => (
             <blockquote key={who} className="quote">
@@ -134,6 +169,28 @@ export default function HomePage() {
               <footer>{who}</footer>
             </blockquote>
           ))}
+        </div>
+      </section>
+
+      <section id="portal" className="s">
+        <div className="wrap split">
+          <div>
+            <h2>The WAJIBU portal</h2>
+            <p className="lead">A private space where companies find charities that fit their values, and charities are seen.</p>
+            <div className="actions">
+              <Link href="/login" className="btn">
+                Portal login
+              </Link>
+              <Link href="/request-access" className="more">
+                Request access
+              </Link>
+            </div>
+          </div>
+          <ul className="list">
+            <li>Browse a directory of reviewed charities</li>
+            <li>Shortlist and compare side by side</li>
+            <li>Ask WAJIBU to make the introduction</li>
+          </ul>
         </div>
       </section>
 

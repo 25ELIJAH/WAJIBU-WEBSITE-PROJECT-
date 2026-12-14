@@ -1,0 +1,25 @@
+/* Press feedback, spinner, loading skeleton and back to top. Shared by the website and the portal. */
+.btn:active, .hd-login:active, .nav-page:active, .news button:active, .tabs button:active, .pt-btn:active:not(:disabled), .to-top:active { scale: .95; }
+
+.ripple { position: fixed; z-index: 120; overflow: hidden; pointer-events: none; }
+.ripple i { position: absolute; border-radius: 50%; background: #fff6d8; }
+
+.is-busy { cursor: progress; }
+.is-busy::after { content: ""; display: inline-block; width: .9em; height: .9em; margin-left: .7em; vertical-align: -.1em; border: 2px solid currentColor; border-right-color: transparent; border-radius: 50%; animation: spin .7s linear infinite !important; }
+@keyframes spin { to { rotate: 1turn; } }
+
+.skeleton { position: fixed; inset: 0; z-index: 50; display: flex; flex-direction: column; gap: 1rem; padding: 9rem clamp(1.25rem, 8vw, 8rem) 2rem; background: #F8F5F0; pointer-events: none; overflow: hidden; }
+.skeleton b, .skeleton i, .skeleton u { display: block; background: linear-gradient(100deg, #e8e3d9 30%, #f6f3ec 50%, #e8e3d9 70%); background-size: 250% 100%; animation: shimmer 1.4s linear infinite !important; }
+.skeleton b { height: 3rem; width: min(32rem, 80%); }
+.skeleton i { height: 1rem; width: min(40rem, 92%); }
+.skeleton i + i { width: min(28rem, 70%); }
+.skeleton div { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 17rem), 1fr)); gap: 1.25rem; margin-top: 2rem; }
+.skeleton u { height: 14rem; }
+@keyframes shimmer { from { background-position: 100% 0; } to { background-position: -50% 0; } }
+
+/* Pictures shimmer until they arrive. */
+.pic-frame, .photo { background: linear-gradient(100deg, #e8e3d9 30%, #f6f3ec 50%, #e8e3d9 70%); background-size: 250% 100%; animation: shimmer 1.4s linear infinite !important; }
+
+.to-top { position: fixed; right: 1.25rem; bottom: 1.25rem; z-index: 55; font: 600 .7rem var(--font-sans), sans-serif; letter-spacing: .14em; text-transform: uppercase; color: #fff; background: rgba(7, 43, 30, .82); -webkit-backdrop-filter: blur(12px); backdrop-filter: blur(12px); border: 1px solid rgba(229, 196, 106, .6); border-radius: 3rem; padding: .75rem 1.2rem; cursor: pointer; transition: background .25s, color .25s, translate .25s, scale .15s; }
+.to-top:hover { background: #D4A017; color: #072B1E; translate: 0 -2px; }
+@media print { .to-top, .skeleton { display: none; } }

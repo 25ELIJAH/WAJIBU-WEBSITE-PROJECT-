@@ -4,17 +4,17 @@ import PageHead from "@/components/site/PageHead";
 import { ADDRESS, EMAIL, HOURS, MAIL_HREF, PHONE, PHONE_HREF } from "@/components/site/contact-details";
 
 export const metadata: Metadata = {
-  title: "Contact | WAJIBU",
-  description: "Enquiries, consultations and meetings with WAJIBU, London EC2A.",
+  title: "Contact WAJIBU | ESG Consultants in London EC2A",
+  description: "Book a confidential ESG consultation with WAJIBU at 66 Paul Street, London EC2A, or online. We reply within one business day.",
   alternates: { canonical: "/contact" },
 };
 
 export default function ContactPage() {
   return (
     <>
-      <PageHead kicker="Contact" title="Let’s talk" lead="Confidential. In person in London or remote. We reply within one business day." view="96% 70%" />
+      <PageHead crumbs={[["Contact", "/contact"]]} kicker="Contact" title="Let’s talk" lead="Confidential. In person in London or remote. We reply within one business day." photo="westminster" />
 
-      <section className="s">
+      <section id="enquiry" className="s">
         <div className="wrap split">
           <div>
             <h2>Samuel Orie</h2>
