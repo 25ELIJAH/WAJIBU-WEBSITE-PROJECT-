@@ -106,6 +106,7 @@ export default async function PortalLayout({ children }: { children: React.React
           </nav>
         </div>
       </header>
+      <div className="pt-banner" aria-hidden="true" />
       {user?.role === "ADMIN" ? (
         <div className="pt-shell">
           <AdminSideNav groups={adminGroups} />

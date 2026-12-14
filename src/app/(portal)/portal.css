@@ -325,3 +325,8 @@ details.pt-card[open] { border-color: var(--line-strong); }
 
 /* Activity lists fill the width. */
 .pt ul.pt-note { justify-items: stretch; }
+
+/* A London sky at the top of every signed-in and help page, fading into the page. */
+.pt-banner { flex: none; height: clamp(96px, 14vw, 190px); background: linear-gradient(rgba(7, 43, 30, .18), rgba(7, 43, 30, 0) 55%, var(--cream)), url(/images/sky/city-dusk.jpg) center 55% / cover no-repeat; }
+.pt:has(.pt-auth) > .pt-banner { display: none; }
+@media print { .pt-banner { display: none; } }
