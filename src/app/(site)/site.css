@@ -60,7 +60,7 @@ html { scroll-behavior: smooth; scroll-padding-top: 6rem; }
 /* Home hero */
 .hero { position: relative; min-height: max(36rem, 100svh); display: flex; align-items: center; background: var(--deep); color: #fff; overflow: hidden; }
 .hero-photo { object-fit: cover; object-position: 60% 40%; animation: pan 36s ease-in-out infinite alternate; }
-.hero-film { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; opacity: 0; transition: opacity 1s; }
+.hero-film { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: 35% 50%; opacity: 0; transition: opacity 1s; }
 .hero-film.on { opacity: 1; }
 .hero-shade { position: absolute; inset: 0 0 -2px; background:
   linear-gradient(to bottom, rgba(4, 28, 19, .55) 0%, transparent 22%, transparent 76%, var(--cream) 100%),
