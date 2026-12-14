@@ -91,7 +91,7 @@ export async function requestConnection(formData: FormData) {
   for (const c of charities) {
     // WAJIBU gets the full picture…
     await notifyAdmins(
-      `Connection request: ${company.name} → ${c.organisation.name}`,
+      `Connection request: ${company.name} and ${c.organisation.name}`,
       `${company.name} (${company.country}) selected ${c.organisation.name}.${note ? ` Note: ${note}` : ""}`,
       "/admin/connections"
     );

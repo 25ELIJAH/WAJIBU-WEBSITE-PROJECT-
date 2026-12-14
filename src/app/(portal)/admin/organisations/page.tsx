@@ -48,7 +48,7 @@ export default async function OrganisationsPage({ searchParams }: { searchParams
       {msg === "bulk" && (
         <div className="pt-msg ok" role="status">
           Done for {Number(n) || 0} organisation{Number(n) === 1 ? "" : "s"}
-          {Number(skipped) > 0 && <> &ndash; {skipped} skipped because the profile is not complete yet (see &ldquo;Needs&rdquo; on each row)</>}.
+          {Number(skipped) > 0 && <>, {skipped} skipped because the profile is not complete yet (see &ldquo;Needs&rdquo; on each row)</>}.
         </div>
       )}
       {error && <div className="pt-msg err">{error === "email" ? "That administrator email already has an account." : "Please check the details and try again."}</div>}
@@ -61,7 +61,7 @@ export default async function OrganisationsPage({ searchParams }: { searchParams
       </div>
       {shown.length > visible.length && <p className="pt-hint" style={{ marginBottom: 12 }}>Showing the first {visible.length} of {shown.length} organisations. Use search or the filters to narrow the list.</p>}
       <div className="pt-subnav">
-        <Link href={sortHref(null)} className={`pt-chip${!byQuality ? " on" : ""}`}>Sort A&ndash;Z</Link>
+        <Link href={sortHref(null)} className={`pt-chip${!byQuality ? " on" : ""}`}>Sort A to Z</Link>
         <Link href={sortHref("quality")} className={`pt-chip${byQuality ? " on" : ""}`}>Sort by profile quality (weakest first)</Link>
       </div>
       <div className="pt-subnav">

@@ -63,7 +63,7 @@ async function createOrganisationWithAdmin(actorId: string, d: z.infer<typeof ne
     text:
       `Hello ${d.adminName},\n\nWAJIBU has approved ${d.name} and set you up as its portal administrator.\n` +
       `Sign in at the WAJIBU Charity Portal with this email address. WAJIBU will give you your temporary password separately.\n\n` +
-      `WAJIBU – admin1@wajibu.uk`,
+      `WAJIBU, admin1@wajibu.uk`,
   });
   return { org, temp };
 }
@@ -89,7 +89,7 @@ export async function approveRequest(formData: FormData) {
     title: `${parsed.data.name} approved`,
     lines: [
       `Administrator: ${parsed.data.adminName} <${parsed.data.adminEmail}>`,
-      `Temporary password (shown once – pass it on securely): ${res.temp}`,
+      `Temporary password (shown once, pass it on securely): ${res.temp}`,
       "They will be asked to choose their own password at first sign-in.",
     ],
   });
@@ -117,7 +117,7 @@ export async function createOrganisation(formData: FormData) {
     title: `${parsed.data.name} created`,
     lines: [
       `Administrator: ${parsed.data.adminName} <${parsed.data.adminEmail}>`,
-      `Temporary password (shown once – pass it on securely): ${res.temp}`,
+      `Temporary password (shown once, pass it on securely): ${res.temp}`,
     ],
   });
   redirect(`/admin/organisations/${res.org.id}`);
@@ -320,7 +320,7 @@ export async function resetPassword(formData: FormData) {
   await audit(admin.id, "user.reset", user.id);
   await setFlash({
     title: `Password reset for ${user.name}`,
-    lines: [`Temporary password (shown once – pass it on securely): ${temp}`],
+    lines: [`Temporary password (shown once, pass it on securely): ${temp}`],
   });
   redirect(user.organisationId ? `/admin/organisations/${user.organisationId}` : "/admin");
 }
@@ -361,7 +361,7 @@ export async function setOrganisationAdministrator(formData: FormData) {
   if (!clash) {
     await setFlash({
       title: `Administrator set for ${org.name}`,
-      lines: [`${p.data.adminName} <${p.data.adminEmail}>`, `Temporary password (shown once – pass it on securely): ${temp}`],
+      lines: [`${p.data.adminName} <${p.data.adminEmail}>`, `Temporary password (shown once, pass it on securely): ${temp}`],
     });
   }
   redirect(`/admin/organisations/${org.id}?msg=saved`);
@@ -478,7 +478,7 @@ export async function addStaff(formData: FormData) {
   await audit(admin.id, "staff.add", p.data.email);
   await setFlash({
     title: `${p.data.name} added as a WAJIBU administrator`,
-    lines: [`${p.data.email}`, `Temporary password (shown once – pass it on securely): ${temp}`],
+    lines: [`${p.data.email}`, `Temporary password (shown once, pass it on securely): ${temp}`],
   });
   redirect("/admin/staff");
 }

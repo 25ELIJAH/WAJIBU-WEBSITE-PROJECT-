@@ -177,7 +177,7 @@ export async function requestReset(formData: FormData) {
           text:
             `Hello ${user.name},\n\nWe received a request to reset your WAJIBU Charity Portal password.\n\n` +
             `Choose a new password (this link works once and expires in 1 hour):\n${link}\n\n` +
-            `If you did not ask for this, you can ignore this email – your password has not changed.\n\nWAJIBU`,
+            `If you did not ask for this, you can ignore this email. Your password has not changed.\n\nWAJIBU`,
         });
         await audit(user.id, "password.reset.requested");
       }

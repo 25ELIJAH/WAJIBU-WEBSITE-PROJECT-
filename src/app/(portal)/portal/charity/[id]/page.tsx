@@ -38,14 +38,14 @@ export default async function CharityPage({ params }: { params: Promise<{ id: st
     <main className="pt-main" id="main">
       <p className="pt-hint" style={{ marginBottom: 16 }}>
         <Link href={user.role === "ADMIN" ? "/admin/organisations" : user.role === "CHARITY" ? "/portal" : "/portal/directory"} style={{ textDecoration: "underline" }}>
-          &larr; Back
+          Back
         </Link>
       </p>
       <CharityView charity={charity}>
         {user.role === "COMPANY" && (
           <div className="pt-row" style={{ marginBottom: 24 }}>
             {shortlisted ? (
-              <Link href="/portal" className="pt-btn dark">On your shortlist – go to dashboard</Link>
+              <Link href="/portal" className="pt-btn dark">On your shortlist: go to dashboard</Link>
             ) : (
               <form action={addToShortlist}>
                 <input type="hidden" name="charityId" value={charity.id} />

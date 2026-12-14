@@ -27,7 +27,7 @@ export default async function ImportPage({ searchParams }: { searchParams: Promi
       <h1 className="pt-title">Import charities</h1>
       <p className="pt-sub">
         Load the first batch of charities from a CSV file (for example exported from SharePoint). Imported charities are created
-        <strong> unpublished</strong> and without logins &ndash; open each one to review the profile, add photos, assign its administrator and
+        <strong> unpublished</strong> and without logins. Open each one to review the profile, add photos, assign its administrator and
         tick <em>Published</em> when it is ready for companies.
       </p>
       <FlashBox />
@@ -49,7 +49,7 @@ export default async function ImportPage({ searchParams }: { searchParams: Promi
         <h3>File format</h3>
         <p className="pt-hint" style={{ margin: "6px 0 12px" }}>
           First row is the header. Only <code>name</code> and <code>country</code> are required. Separate several sectors with a semicolon
-          (use the names shown in Admin → Sectors; unknown names are ignored). <code>compliance_level</code> is 0&ndash;5. A charity is skipped when the same name
+          (use the names shown in Admin, Sectors; unknown names are ignored). <code>compliance_level</code> is 0 to 5. A charity is skipped when the same name
           (ignoring capitals, punctuation and &ldquo;The&rdquo;) and country, or the same charity number, already exists in the portal or earlier in the file.
           Country names such as UK, USA or GHANA are tidied automatically.
         </p>

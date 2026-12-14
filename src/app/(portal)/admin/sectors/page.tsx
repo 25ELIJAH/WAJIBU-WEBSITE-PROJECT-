@@ -28,7 +28,7 @@ export default async function SectorsPage({ searchParams }: { searchParams: Prom
       <p className="pt-eyebrow">Directory management</p>
       <h1 className="pt-title">Sectors</h1>
       <p className="pt-sub">
-        The tags a charity can carry and companies can filter by. Rename or hide a sector at any time &ndash; existing tags keep
+        The tags a charity can carry and companies can filter by. Rename or hide a sector at any time. Existing tags keep
         working. A sector can only be removed when no charity uses it.
       </p>
       {msg === "saved" && <div className="pt-msg ok" role="status">Saved.</div>}

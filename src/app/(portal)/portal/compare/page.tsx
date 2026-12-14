@@ -45,7 +45,7 @@ export default async function ComparePage({ searchParams }: { searchParams: Prom
     <main className="pt-main" id="main">
       <p className="pt-hint" style={{ marginBottom: 16 }}>
         <Link href={fromPicks ? "/portal/directory" : "/portal"} style={{ textDecoration: "underline" }}>
-          &larr; Back to {fromPicks ? "the directory" : "dashboard"}
+          Back to {fromPicks ? "the directory" : "dashboard"}
         </Link>
       </p>
       <p className="pt-eyebrow">{fromPicks ? "Directory" : "Shortlist"}</p>
@@ -62,7 +62,7 @@ export default async function ComparePage({ searchParams }: { searchParams: Prom
       ) : (
         <>
           <p className="pt-sub">
-            {fromPicks ? "The charities you picked" : "Your shortlisted charities"} side by side. When you are ready, ask WAJIBU to connect you &ndash; WAJIBU takes over from there.
+            {fromPicks ? "The charities you picked" : "Your shortlisted charities"} side by side. When you are ready, ask WAJIBU to connect you. WAJIBU takes over from there.
             {!fromPicks && total > MAX && ` Showing the ${MAX} most recently added of ${total}.`}
           </p>
           <div className="pt-tablewrap">
@@ -117,7 +117,7 @@ export default async function ComparePage({ searchParams }: { searchParams: Prom
                 {charities.some((c) => myNotes.has(c.id)) && (
                   <tr>
                     <th scope="row">Your private note</th>
-                    {charities.map((c) => <td key={c.id} style={{ whiteSpace: "pre-line" }}>{myNotes.get(c.id) ?? <span className="pt-hint">&ndash;</span>}</td>)}
+                    {charities.map((c) => <td key={c.id} style={{ whiteSpace: "pre-line" }}>{myNotes.get(c.id) ?? <span className="pt-hint">None</span>}</td>)}
                   </tr>
                 )}
                 <tr>

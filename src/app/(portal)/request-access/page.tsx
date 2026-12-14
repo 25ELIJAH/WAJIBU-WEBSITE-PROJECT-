@@ -65,7 +65,7 @@ export default async function RequestAccessPage({ searchParams }: { searchParams
 
       {sent ? (
         <div className="pt-msg ok" role="status">
-          Thank you &ndash; your request has been received. WAJIBU will contact you on the email address provided.
+          Thank you, your request has been received. WAJIBU will contact you on the email address provided.
         </div>
       ) : (
         <>

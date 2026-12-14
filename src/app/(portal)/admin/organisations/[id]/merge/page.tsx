@@ -22,7 +22,7 @@ export default async function MergePage({ params, searchParams }: { params: Prom
     const others = await db.organisation.findMany({ where: { type: "CHARITY", id: { not: id } }, orderBy: { name: "asc" }, take: 500, select: { id: true, name: true, country: true } });
     return (
       <main className="pt-main narrow" id="main">
-        <p className="pt-hint"><Link href={`/admin/organisations/${keep.id}`} style={{ textDecoration: "underline" }}>&larr; Back to {keep.name}</Link></p>
+        <p className="pt-hint"><Link href={`/admin/organisations/${keep.id}`} style={{ textDecoration: "underline" }}>Back to {keep.name}</Link></p>
         <h1 className="pt-title">Merge a duplicate into {keep.name}</h1>
         <form method="get" className="pt-card pt-form">
           <div className="pt-field">
@@ -48,7 +48,7 @@ export default async function MergePage({ params, searchParams }: { params: Prom
 
   return (
     <main className="pt-main narrow" id="main">
-      <p className="pt-hint"><Link href={`/admin/organisations/${keep.id}`} style={{ textDecoration: "underline" }}>&larr; Back to {keep.name}</Link></p>
+      <p className="pt-hint"><Link href={`/admin/organisations/${keep.id}`} style={{ textDecoration: "underline" }}>Back to {keep.name}</Link></p>
       <h1 className="pt-title">Confirm the merge</h1>
       {error === "confirm" && <div className="pt-msg err" role="alert">The name you typed did not match, so nothing was changed.</div>}
       <section className="pt-card">

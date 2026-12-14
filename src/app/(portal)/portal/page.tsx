@@ -65,7 +65,7 @@ export default async function PortalHome({ searchParams }: { searchParams: Promi
                   ? "No companies have looked at your profile yet. WAJIBU will tell you as soon as one does."
                   : <>{viewers.length} {viewers.length === 1 ? "company has" : "companies have"} viewed your profile and {shortlists} {shortlists === 1 ? "has" : "have"} shortlisted it.</>}
               </p>
-              <p className="pt-hint" style={{ marginTop: 6 }}>Counts only &ndash; company names stay private. WAJIBU introduces you when a company asks to connect.</p>
+              <p className="pt-hint" style={{ marginTop: 6 }}>Counts only: company names stay private. WAJIBU introduces you when a company asks to connect.</p>
             </div>
           )}
           <p className="pt-hint" style={{ marginBottom: 20 }}>

@@ -141,9 +141,9 @@ export default async function DirectoryPage({
 
           {pages > 1 && (
             <nav className="pt-pager" aria-label="Pages">
-              {current > 1 && <Link href={href({ page: current - 1 })} className="pt-chip">&larr; Previous</Link>}
+              {current > 1 && <Link href={href({ page: current - 1 })} className="pt-chip">Previous</Link>}
               <span className="pt-hint">Page {current} of {pages}</span>
-              {current < pages && <Link href={href({ page: current + 1 })} className="pt-chip">Next &rarr;</Link>}
+              {current < pages && <Link href={href({ page: current + 1 })} className="pt-chip">Next</Link>}
             </nav>
           )}
 

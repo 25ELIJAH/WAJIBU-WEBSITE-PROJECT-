@@ -33,7 +33,7 @@ export default async function ForgotPasswordPage({ searchParams }: { searchParam
       )}
 
       <p className="pt-hint" style={{ marginTop: 20 }}>
-        <Link href="/login" style={{ textDecoration: "underline" }}>&larr; Back to sign in</Link>
+        <Link href="/login" style={{ textDecoration: "underline" }}>Back to sign in</Link>
         {" · "}
         Need help? Email <a href="mailto:Admin1@wajibu.uk" style={{ textDecoration: "underline" }}>Admin1@wajibu.uk</a>
       </p>

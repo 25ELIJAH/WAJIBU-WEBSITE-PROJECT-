@@ -16,7 +16,7 @@ function Contact({ person }: { person?: { name: string; email: string } }) {
   if (!person) return <span className="pt-hint">No administrator assigned</span>;
   return (
     <>
-      {person.name} &ndash; <a href={`mailto:${person.email}`} style={{ textDecoration: "underline" }}>{person.email}</a>
+      {person.name}: <a href={`mailto:${person.email}`} style={{ textDecoration: "underline" }}>{person.email}</a>
     </>
   );
 }
@@ -73,7 +73,7 @@ export default async function ConnectionsPage({ searchParams }: { searchParams: 
     <main className="pt-main" id="main">
       <p className="pt-eyebrow">Matching</p>
       <h1 className="pt-title">Connection requests</h1>
-      <p className="pt-sub">A company selected a charity &ndash; WAJIBU takes over. Update the status as you progress.</p>
+      <p className="pt-sub">A company selected a charity. WAJIBU takes over. Update the status as you progress.</p>
       {msg === "saved" && <div className="pt-msg ok">Saved.</div>}
 
       <div className="pt-subnav">
@@ -92,13 +92,13 @@ export default async function ConnectionsPage({ searchParams }: { searchParams: 
             <section key={r.id} className="pt-card">
               <div className="pt-row" style={{ justifyContent: "space-between" }}>
                 <h3 style={{ fontSize: 20 }}>
-                  {r.company.name} <span style={{ color: "var(--gold)" }}>→</span>{" "}
+                  {r.company.name} <span style={{ color: "var(--gold)" }}>and</span>{" "}
                   <Link href={`/admin/organisations/${r.charity.organisationId}`} style={{ textDecoration: "underline" }}>{r.charity.organisation.name}</Link>
                 </h3>
                 <span className={`pt-pill ${r.status === "NEW" ? "new" : r.status === "CLOSED" ? "" : "ok"}`}>{LABEL[r.status]}</span>
               </div>
               <p className="pt-country" style={{ margin: "4px 0 10px" }}>
-                {r.company.country} → {r.charity.organisation.country} · requested {r.createdAt.toLocaleString("en-GB")}
+                {r.company.country} and {r.charity.organisation.country} · requested {r.createdAt.toLocaleString("en-GB")}
               </p>
               {r.note && <p style={{ margin: "0 0 12px", fontSize: 14 }}><strong>Company note:</strong> {r.note}</p>}
               <dl className="pt-dl" style={{ margin: "0 0 14px" }}>
@@ -125,7 +125,7 @@ export default async function ConnectionsPage({ searchParams }: { searchParams: 
                           <span key={m.id}>
                             {i > 0 && <br />}
                             <Link href={`/portal/charity/${m.id}`} style={{ textDecoration: "underline" }}>{nameById.get(m.id)}</Link>
-                            <span className="pt-hint"> &ndash; {m.because.join(", ")}</span>
+                            <span className="pt-hint"> ({m.because.join(", ")})</span>
                           </span>
                         ))}
                       </dd>

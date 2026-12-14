@@ -38,11 +38,11 @@ export type ConnectionStatus = (typeof CONNECTION_STATUSES)[number];
 /** 0-5 compliance level shown to WAJIBU staff and used to rank "featured" charities. */
 export const COMPLIANCE_LEVELS = [
   { value: 0, label: "Not assessed" },
-  { value: 1, label: "Level 1 – Foundation" },
-  { value: 2, label: "Level 2 – Developing" },
-  { value: 3, label: "Level 3 – Established" },
-  { value: 4, label: "Level 4 – Advanced" },
-  { value: 5, label: "Level 5 – Exemplary" },
+  { value: 1, label: "Level 1: Foundation" },
+  { value: 2, label: "Level 2: Developing" },
+  { value: 3, label: "Level 3: Established" },
+  { value: 4, label: "Level 4: Advanced" },
+  { value: 5, label: "Level 5: Exemplary" },
 ] as const;
 
 export const MAX_UPLOAD_BYTES = 5 * 1024 * 1024;

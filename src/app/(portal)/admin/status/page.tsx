@@ -10,7 +10,7 @@ export const dynamic = "force-dynamic";
 const MSG: Record<string, { cls: string; text: string }> = {
   sent: { cls: "ok", text: "Test email sent. Check your inbox (and spam folder)." },
   off: { cls: "info", text: "Email is not configured yet, so nothing was sent. Add RESEND_API_KEY first." },
-  failed: { cls: "err", text: "Sending failed. See Activity → Email problems for the status Resend returned." },
+  failed: { cls: "err", text: "Sending failed. See Activity, Email problems for the status Resend returned." },
   limit: { cls: "info", text: "You have sent several test emails this hour. Please wait a little." },
 };
 
@@ -41,7 +41,7 @@ export default async function StatusPage({ searchParams }: { searchParams: Promi
       <h1 className="pt-title">System status</h1>
       <p className="pt-sub">
         {allRequiredOk(checks) ? "Everything the portal needs is set up." : "Something the portal needs is not set up yet. Items marked Required are listed first."} This page only
-        shows yes or no &ndash; never a password or key.
+        shows yes or no, never a password or key.
       </p>
       <FlashBox />
       {m && <div className={`pt-msg ${m.cls}`} role="status">{m.text}</div>}

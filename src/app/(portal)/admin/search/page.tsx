@@ -47,7 +47,7 @@ export default async function AdminSearchPage({ searchParams }: { searchParams: 
           <h2 style={h}>Organisations</h2>
           <ul style={{ lineHeight: 1.9, paddingLeft: 20 }}>
             {orgs.map((o) => (
-              <li key={o.id}><Link href={`/admin/organisations/${o.id}`} style={{ textDecoration: "underline" }}>{o.name}</Link> &ndash; {o.type === "CHARITY" ? "Charity" : "Company"}, {o.country}{o.status !== "APPROVED" ? " (suspended)" : ""}</li>
+              <li key={o.id}><Link href={`/admin/organisations/${o.id}`} style={{ textDecoration: "underline" }}>{o.name}</Link>, {o.type === "CHARITY" ? "Charity" : "Company"}, {o.country}{o.status !== "APPROVED" ? " (suspended)" : ""}</li>
             ))}
           </ul>
         </section>
@@ -57,7 +57,7 @@ export default async function AdminSearchPage({ searchParams }: { searchParams: 
           <h2 style={h}>Logins</h2>
           <ul style={{ lineHeight: 1.9, paddingLeft: 20 }}>
             {users.map((u) => (
-              <li key={u.id}>{u.name} &lt;{u.email}&gt; &ndash; {u.role === "ADMIN" ? "WAJIBU staff" : u.organisation?.name ?? u.role}{u.active ? "" : " (inactive)"}</li>
+              <li key={u.id}>{u.name} &lt;{u.email}&gt;, {u.role === "ADMIN" ? "WAJIBU staff" : u.organisation?.name ?? u.role}{u.active ? "" : " (inactive)"}</li>
             ))}
           </ul>
         </section>
@@ -67,7 +67,7 @@ export default async function AdminSearchPage({ searchParams }: { searchParams: 
           <h2 style={h}>Connection requests</h2>
           <ul style={{ lineHeight: 1.9, paddingLeft: 20 }}>
             {conns.map((c) => (
-              <li key={c.id}><Link href="/admin/connections" style={{ textDecoration: "underline" }}>{c.company.name} &rarr; {c.charity.organisation.name}</Link> &ndash; {c.status === "NEW" ? "New" : c.status === "IN_PROGRESS" ? "In progress" : "Closed"}, {c.createdAt.toLocaleDateString("en-GB")}</li>
+              <li key={c.id}><Link href="/admin/connections" style={{ textDecoration: "underline" }}>{c.company.name} and {c.charity.organisation.name}</Link>, {c.status === "NEW" ? "New" : c.status === "IN_PROGRESS" ? "In progress" : "Closed"}, {c.createdAt.toLocaleDateString("en-GB")}</li>
             ))}
           </ul>
         </section>
@@ -77,7 +77,7 @@ export default async function AdminSearchPage({ searchParams }: { searchParams: 
           <h2 style={h}>Access requests</h2>
           <ul style={{ lineHeight: 1.9, paddingLeft: 20 }}>
             {requests.map((r) => (
-              <li key={r.id}><Link href="/admin/requests" style={{ textDecoration: "underline" }}>{r.orgName}</Link> &ndash; {r.contactName} &lt;{r.email}&gt;, {r.status.toLowerCase()}</li>
+              <li key={r.id}><Link href="/admin/requests" style={{ textDecoration: "underline" }}>{r.orgName}</Link>, {r.contactName} &lt;{r.email}&gt;, {r.status.toLowerCase()}</li>
             ))}
           </ul>
         </section>

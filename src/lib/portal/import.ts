@@ -103,7 +103,7 @@ export function planImport(header: string[], rows: string[][], ctx: ImportContex
     let level = 0;
     if (rawLevel) {
       const n = parseInt(rawLevel, 10);
-      if (Number.isNaN(n) || n < 0 || n > ctx.maxLevel) warnings.push(`compliance level “${rawLevel}” is not 0–${ctx.maxLevel} (stored as ${Number.isNaN(n) ? 0 : Math.min(Math.max(n, 0), ctx.maxLevel)})`);
+      if (Number.isNaN(n) || n < 0 || n > ctx.maxLevel) warnings.push(`compliance level “${rawLevel}” is not 0 to ${ctx.maxLevel} (stored as ${Number.isNaN(n) ? 0 : Math.min(Math.max(n, 0), ctx.maxLevel)})`);
       level = Number.isNaN(n) ? 0 : Math.min(Math.max(n, 0), ctx.maxLevel);
     }
 
@@ -123,7 +123,7 @@ export function summarisePlan(plan: PlannedRow[]): { title: string; lines: strin
   const skipped = plan.filter((p) => p.status === "skip");
   const problems = plan.filter((p) => p.status === "problem");
   const lines: string[] = [];
-  for (const p of [...problems, ...skipped].slice(0, 8)) lines.push(`Row ${p.row}: ${p.status === "problem" ? "problem – " : "skipped – "}${p.note}`);
+  for (const p of [...problems, ...skipped].slice(0, 8)) lines.push(`Row ${p.row}: ${p.status === "problem" ? "problem: " : "skipped: "}${p.note}`);
   if (problems.length + skipped.length > 8) lines.push(`…and ${problems.length + skipped.length - 8} more skipped or problem rows`);
 
   const byWarning = new Map<string, number[]>();

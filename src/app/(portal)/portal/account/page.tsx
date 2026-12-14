@@ -108,7 +108,7 @@ export default async function AccountPage({ searchParams }: { searchParams: Prom
         <section className="pt-card" style={{ marginTop: 20 }} aria-labelledby="prof">
           <h3 id="prof">Your company profile</h3>
           <p className="pt-hint" style={{ margin: "8px 0 14px" }}>
-            Private to your company and WAJIBU. Tell us your industry and the causes you care about &ndash; WAJIBU uses this to suggest suitable charities.
+            Private to your company and WAJIBU. Tell us your industry and the causes you care about. WAJIBU uses this to suggest suitable charities.
           </p>
           <div style={{ marginBottom: 14 }}><Meter c={companyCompleteness(company, true)} label="Your profile" /></div>
           {saved && <div className="pt-msg ok" role="status">{saved === "digestoff" ? "Weekly summary turned off." : saved === "digeston" ? "Weekly summary turned on." : "Saved."}</div>}

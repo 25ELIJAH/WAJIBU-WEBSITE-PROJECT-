@@ -23,7 +23,7 @@ export default async function PreviewPage({ params }: { params: Promise<{ id: st
   return (
     <main className="pt-main" id="main">
       <p className="pt-hint" style={{ marginBottom: 14 }}>
-        <Link href={`/admin/organisations/${org.id}`} style={{ textDecoration: "underline" }}>&larr; Back to {org.name}</Link>
+        <Link href={`/admin/organisations/${org.id}`} style={{ textDecoration: "underline" }}>Back to {org.name}</Link>
       </p>
       <div className={`pt-msg ${c.published ? "ok" : "err"}`} role="status">
         <strong>Preview.</strong>{" "}

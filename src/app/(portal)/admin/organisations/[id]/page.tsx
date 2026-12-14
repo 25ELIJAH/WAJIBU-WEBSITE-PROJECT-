@@ -75,7 +75,7 @@ export default async function OrganisationPage({
   return (
     <main className="pt-main" id="main">
       <p className="pt-hint" style={{ marginBottom: 14 }}>
-        <Link href="/admin/organisations" style={{ textDecoration: "underline" }}>&larr; All organisations</Link>
+        <Link href="/admin/organisations" style={{ textDecoration: "underline" }}>All organisations</Link>
       </p>
       <p className="pt-eyebrow">{org.type === "CHARITY" ? "Charity" : "Company"}</p>
       <h1 className="pt-title">{org.name}</h1>
@@ -89,7 +89,7 @@ export default async function OrganisationPage({
       {deletionRequest && (
         <div className="pt-msg err" role="status">
           <strong>Deletion requested</strong> on {deletionRequest.createdAt.toLocaleDateString("en-GB")}
-          {deletionRequest.reason && <> &ndash; &ldquo;{deletionRequest.reason}&rdquo;</>}. Use <em>Delete organisation</em> below to carry it out,
+          {deletionRequest.reason && <>: &ldquo;{deletionRequest.reason}&rdquo;</>}. Use <em>Delete organisation</em> below to carry it out,
           or decline it from <Link href="/admin/requests" style={{ textDecoration: "underline" }}>Requests</Link>.
         </div>
       )}
@@ -209,8 +209,8 @@ export default async function OrganisationPage({
                       <button type="submit" className="pt-btn small">Save caption</button>
                     </form>
                     <div className="pt-row" style={{ margin: "6px 0" }}>
-                      <form action={movePhoto}><input type="hidden" name="photoId" value={p.id} /><input type="hidden" name="dir" value="up" /><button type="submit" className="pt-btn small ghost" aria-label="Move photo earlier">&larr; Earlier</button></form>
-                      <form action={movePhoto}><input type="hidden" name="photoId" value={p.id} /><input type="hidden" name="dir" value="down" /><button type="submit" className="pt-btn small ghost" aria-label="Move photo later">Later &rarr;</button></form>
+                      <form action={movePhoto}><input type="hidden" name="photoId" value={p.id} /><input type="hidden" name="dir" value="up" /><button type="submit" className="pt-btn small ghost" aria-label="Move photo earlier">Earlier</button></form>
+                      <form action={movePhoto}><input type="hidden" name="photoId" value={p.id} /><input type="hidden" name="dir" value="down" /><button type="submit" className="pt-btn small ghost" aria-label="Move photo later">Later</button></form>
                     </div>
                     <form action={deletePhoto}>
                       <input type="hidden" name="photoId" value={p.id} />
@@ -258,7 +258,7 @@ export default async function OrganisationPage({
             {history.map((h) => (
               <li key={h.id}>
                 <strong>{h.actorId ? historyActors.get(h.actorId) ?? "A former user" : "Someone"}</strong> {describeChange(h.action)}{" "}
-                <span className="pt-hint">&ndash; {h.createdAt.toLocaleString("en-GB")}</span>
+                <span className="pt-hint">{h.createdAt.toLocaleString("en-GB")}</span>
               </li>
             ))}
           </ul>
@@ -281,7 +281,7 @@ export default async function OrganisationPage({
           Deleting cannot be undone. <a href={`/api/portal/org-copy/${org.id}`} download style={{ textDecoration: "underline" }}>Download a copy of this organisation</a> first if you may need it again.
         </p>
         <p className="pt-hint" style={{ margin: "6px 0 14px" }}>
-          Organisations cannot delete themselves &ndash; they ask WAJIBU. This permanently removes the organisation, its login, profile, photos,
+          Organisations cannot delete themselves. They ask WAJIBU. This permanently removes the organisation, its login, profile, photos,
           shortlists and connection history.
         </p>
         <form action={deleteOrganisation} className="pt-form">
