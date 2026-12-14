@@ -15,26 +15,52 @@ import { useEffect, useRef, useState } from "react";
  */
 export default function Hero({ film, children }: { film: boolean; children: React.ReactNode }) {
   const ref = useRef<HTMLVideoElement>(null);
+  const [shown, setShown] = useState(false);
   const [playing, setPlaying] = useState(false);
 
   useEffect(() => {
     const v = ref.current;
-    if (!film || !v || window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+    if (!film || !v) return;
     // React leaves `muted` off server rendered video, which stops autoplay, so set it here before loading.
     v.muted = true;
     v.src = "/videos/london.mp4?v=2";
     v.play().catch(() => {});
   }, [film]);
 
+  const toggle = () => {
+    const v = ref.current;
+    if (!v) return;
+    if (v.paused) v.play().catch(() => {});
+    else v.pause();
+  };
+
   return (
     <section className="hero">
       <Image src="/images/london.jpg" alt="" fill priority sizes="100vw" className="hero-photo" />
-      <video ref={ref} className={`hero-film${playing ? " on" : ""}`} muted loop playsInline preload="none" aria-hidden="true" onPlaying={() => setPlaying(true)} />
+      <video
+        ref={ref}
+        className={`hero-film${shown ? " on" : ""}`}
+        muted
+        loop
+        playsInline
+        preload="none"
+        aria-hidden="true"
+        onPlaying={() => {
+          setShown(true);
+          setPlaying(true);
+        }}
+        onPause={() => setPlaying(false)}
+      />
       <div className="hero-shade" />
       <div className="wrap hero-words">{children}</div>
       <Link href="/contact" className="btn hero-book">
         Book a consultation
       </Link>
+      {film && (
+        <button type="button" className="hero-toggle" onClick={toggle}>
+          {playing ? "Pause video" : "Play video"}
+        </button>
+      )}
     </section>
   );
 }

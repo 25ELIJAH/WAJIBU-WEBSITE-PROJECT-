@@ -3,41 +3,18 @@
 import Image from "next/image";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { useCallback, useEffect, useRef, useState } from "react";
+import { useEffect, useState } from "react";
 import { PAGES } from "./contact-details";
 
 /**
- * Every page in one line of glass tabs: at the top on wide screens, floating at the foot on phones and tablets. A gold highlight glides to the tab under the
- * pointer and rests on the current page. On wider screens each tab also lists the sections of its page.
+ * A floating glass bar. On wide screens every page sits in one line, the current one in gold, and each lists the sections
+ * of its page. On phones and tablets a Menu button opens the pages as a simple list.
  */
 export default function Header() {
   const pathname = usePathname();
   const [solid, setSolid] = useState(false);
-  const [hover, setHover] = useState<number | null>(null);
-  const [glide, setGlide] = useState({ left: 0, top: 0, width: 0, height: 0 });
-  const [ready, setReady] = useState(false);
-  const tabs = useRef<(HTMLLIElement | null)[]>([]);
+  const [open, setOpen] = useState(false);
   const current = PAGES.findIndex((p) => (p.href === "/" ? pathname === "/" : pathname === p.href || pathname.startsWith(`${p.href}/`)));
-  const lit = hover ?? current;
-
-  const measure = useCallback(() => {
-    const tab = tabs.current[lit];
-    setGlide(tab ? { left: tab.offsetLeft, top: tab.offsetTop, width: tab.offsetWidth, height: tab.offsetHeight } : { left: 0, top: 0, width: 0, height: 0 });
-  }, [lit]);
-
-  useEffect(() => {
-    measure();
-    document.fonts?.ready.then(measure);
-    window.addEventListener("resize", measure);
-    return () => window.removeEventListener("resize", measure);
-  }, [measure]);
-
-  // The highlight appears in place on arrival and only glides after that.
-  useEffect(() => {
-    if (!glide.width) return;
-    const timer = window.setTimeout(() => setReady(true), 100);
-    return () => window.clearTimeout(timer);
-  }, [glide.width]);
 
   useEffect(() => {
     const onScroll = () => setSolid(window.scrollY > 24);
@@ -46,34 +23,37 @@ export default function Header() {
     return () => window.removeEventListener("scroll", onScroll);
   }, []);
 
+  // The phone menu closes on a new page and on the Escape key.
+  useEffect(() => setOpen(false), [pathname]);
+  useEffect(() => {
+    if (!open) return;
+    const onKey = (e: KeyboardEvent) => e.key === "Escape" && setOpen(false);
+    window.addEventListener("keydown", onKey);
+    return () => window.removeEventListener("keydown", onKey);
+  }, [open]);
+
   // Dropping focus on click stops a section list staying open over the new page.
   const done = () => {
-    setHover(null);
+    setOpen(false);
     (document.activeElement as HTMLElement | null)?.blur();
   };
 
   return (
-    <header className={`hd${solid ? " hd-solid" : ""}`}>
+    <header className={`hd${solid ? " hd-solid" : ""}${open ? " hd-open" : ""}`}>
       <div className="hd-bar">
         <Link href="/" className="brand" aria-label="WAJIBU home">
           <Image src="/images/wajibu_logo.jpeg" alt="" width={44} height={44} priority />
-          <span>WAJIBU</span>
+          <span className="brand-name">
+            WAJIBU
+            <small>Environmental • Social • Governance</small>
+          </span>
         </Link>
 
-        <nav aria-label="Main" className="nav">
-          <ul onMouseLeave={() => setHover(null)}>
-            <li aria-hidden="true" role="presentation" className={`nav-glide${ready ? " ready" : ""}`} style={{ translate: `${glide.left}px ${glide.top}px`, width: glide.width, height: glide.height }} />
+        <nav id="site-menu" aria-label="Main" className="nav">
+          <ul>
             {PAGES.map((p, i) => (
-              <li
-                key={p.href}
-                ref={(el) => {
-                  tabs.current[i] = el;
-                }}
-                onMouseEnter={() => setHover(i)}
-                onFocus={() => setHover(i)}
-                onBlur={() => setHover(null)}
-              >
-                <Link href={p.href} className={`nav-page${i === lit ? " lit" : ""}`} aria-current={i === current ? "page" : undefined} onClick={done}>
+              <li key={p.href}>
+                <Link href={p.href} className={`nav-page${i === current ? " lit" : ""}`} aria-current={i === current ? "page" : undefined} onClick={done}>
                   {p.label}
                 </Link>
                 <div className="nav-drop">
@@ -91,6 +71,10 @@ export default function Header() {
         <Link href="/login" className="hd-login">
           Portal login
         </Link>
+
+        <button type="button" className="hd-menu" aria-expanded={open} aria-controls="site-menu" onClick={() => setOpen((o) => !o)}>
+          {open ? "Close" : "Menu"}
+        </button>
       </div>
     </header>
   );
