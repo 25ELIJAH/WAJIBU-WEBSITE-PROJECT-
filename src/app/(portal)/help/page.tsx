@@ -4,7 +4,7 @@ export const metadata = { title: "Help" };
 
 const FAQ: { q: string; a: React.ReactNode }[] = [
   {
-    q: "How do I get access?",
+    q: "How does access work?",
     a: (
       <>
         Access is by invitation. <Link href="/request-access" style={{ textDecoration: "underline" }}>Request access</Link> and tell us about your
@@ -14,19 +14,19 @@ const FAQ: { q: string; a: React.ReactNode }[] = [
     ),
   },
   {
-    q: "I am a company. How do I find and contact a charity?",
+    q: "Companies: how to find and contact a charity",
     a: "Open the Charity Directory and filter by sector or country, or search by name. Tick the charities you are interested in and add them to your shortlist. When you are ready, choose “Connect me via WAJIBU” on your dashboard. WAJIBU takes over from there and stays in touch with both sides.",
   },
   {
-    q: "Can other companies see what I do?",
+    q: "Can other companies see your activity?",
     a: "No. The company side of the portal is fully private. Companies cannot see each other, and your shortlist and requests are visible only to you and WAJIBU. Private notes you add to your shortlist are not shown to charities or on any WAJIBU screen.",
   },
   {
-    q: "I am a charity. Who can see my profile?",
+    q: "Charities: who can see your profile?",
     a: "Only companies that WAJIBU has approved and that are signed in, plus WAJIBU. The directory shows your name and country; your full profile, including your registered charity number, is on your own page. You can open only your own page. When a company asks to connect, you are told that a company has expressed interest; WAJIBU introduces you and keeps the company’s details until the right moment.",
   },
   {
-    q: "Why can’t I edit my profile or add photos?",
+    q: "Why is profile editing handled by WAJIBU?",
     a: "WAJIBU manages every profile and all photos so that the directory stays accurate and consistent. To change anything, email Admin1@wajibu.uk and we will update it. Companies can keep their own industry and priorities up to date from the Account page.",
   },
   {
@@ -42,7 +42,7 @@ const FAQ: { q: string; a: React.ReactNode }[] = [
     ),
   },
   {
-    q: "I forgot my password.",
+    q: "Forgotten password",
     a: (
       <>
         Use <Link href="/forgot-password" style={{ textDecoration: "underline" }}>Forgot your password?</Link> on the sign-in page. We email a one-time link that works
@@ -52,7 +52,7 @@ const FAQ: { q: string; a: React.ReactNode }[] = [
     ),
   },
   {
-    q: "How do I close my account?",
+    q: "How to close an account",
     a: "Accounts can only be deleted by WAJIBU. Open your Account page and choose “Request account deletion”. WAJIBU will review the request and contact you.",
   },
 ];

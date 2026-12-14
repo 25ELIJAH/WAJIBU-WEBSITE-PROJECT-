@@ -110,7 +110,7 @@ export default async function OrganisationsPage({ searchParams }: { searchParams
                   <td>{o.type === "CHARITY" ? "Charity" : "Company"}</td>
                   <td>{o.country}</td>
                   <td>{o.users[0] ? <>{o.users[0].name}<br /><span className="pt-hint">{o.users[0].email}</span></> : <span className="pt-hint">None</span>}</td>
-                  <td>{o.users[0] ? (o.users[0].lastLoginAt ? o.users[0].lastLoginAt.toLocaleDateString("en-GB") : <span className="pt-hint">Never</span>) : <span className="pt-hint">&ndash;</span>}</td>
+                  <td>{o.users[0] ? (o.users[0].lastLoginAt ? o.users[0].lastLoginAt.toLocaleDateString("en-GB") : <span className="pt-hint">Never</span>) : <span className="pt-hint">None</span>}</td>
                   <td>
                     <span className={`pt-pill ${o.status === "APPROVED" ? "ok" : "bad"}`}>{o.status === "APPROVED" ? "Active" : "Suspended"}</span>
                     {o.charity && (
