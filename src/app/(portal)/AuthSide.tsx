@@ -6,12 +6,12 @@ const SKIES = {
   city: "city-dusk",
 } as const;
 
-/** The photo panel beside the sign-in style forms, with the blurred sky behind the card. */
+/** The sky for the sign-in style pages: a photo panel on wide screens, the whole background on phones and tablets. */
 export default function AuthSide({ sky = "dusk" }: { sky?: keyof typeof SKIES }) {
   const name = SKIES[sky];
   return (
     <>
-      <div className="pt-auth-bg" aria-hidden="true" style={{ backgroundImage: `url(/images/sky/${name}-blur.jpg)` }} />
+      <div className="pt-auth-bg" aria-hidden="true" style={{ "--sky": `url(/images/sky/${name}.jpg)`, "--sky-blur": `url(/images/sky/${name}-blur.jpg)` } as React.CSSProperties} />
       <section className="pt-auth-side" aria-label="About the portal">
         <div className="pt-photo">
           <Image src={`/images/sky/${name}.jpg`} alt="" fill priority sizes="(max-width: 900px) 100vw, 640px" />

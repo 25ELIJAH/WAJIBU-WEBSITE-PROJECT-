@@ -208,30 +208,44 @@ html { scroll-behavior: smooth; scroll-padding-top: 7rem; }
   .rows li { grid-template-columns: minmax(0, 1fr); }
   .news button, .news input { flex-basis: 100%; }
 }
-/* Phones and tablets: logo, portal login and a Menu button. The pages open as a plain list. */
+/* Phones and tablets: the logo and three lines. The pages and portal login open on a clear glass panel. */
 .hd-menu { display: none; }
 @media (max-width: 899px) {
   html { scroll-padding-top: 5.5rem; }
   .hd { padding: .5rem .5rem 0; }
-  .hd-bar { flex-wrap: wrap; column-gap: .6rem; row-gap: 0; padding: .35rem .6rem .35rem .35rem; border-radius: 2rem; }
-  .hd-open .hd-bar { border-radius: 1.4rem; padding-bottom: .8rem; }
-  .hd-login { margin-left: auto; }
-  .hd-menu { display: inline-flex; align-items: center; min-height: 2.6rem; padding: 0 1rem; cursor: pointer; font: 700 .7rem var(--sans); letter-spacing: .14em; text-transform: uppercase; color: #fff; background: none; border: 1px solid rgba(255, 255, 255, .45); border-radius: 3rem; }
-  .nav { display: none; order: 3; flex-basis: 100%; margin: 0; max-height: calc(100svh - 5rem); overflow-y: auto; }
+  .hd-bar { flex-wrap: wrap; column-gap: .6rem; row-gap: 0; padding: .35rem .5rem .35rem .35rem; border-radius: 2rem; }
+  .hd-menu { display: inline-flex; flex-direction: column; align-items: center; justify-content: center; gap: 5px; width: 2.8rem; height: 2.8rem; margin-left: auto; padding: 0; cursor: pointer; background: rgba(255, 255, 255, .08); border: 1px solid rgba(255, 255, 255, .3); border-radius: 50%; }
+  .hd-menu span { width: 1.15rem; height: 2px; border-radius: 2px; background: #fff; }
+  .site .hd-menu span { transition: translate .35s cubic-bezier(.16, 1, .3, 1), rotate .35s cubic-bezier(.16, 1, .3, 1), opacity .2s !important; }
+  .hd-open .hd-menu span:nth-child(1) { translate: 0 7px; rotate: 45deg; }
+  .hd-open .hd-menu span:nth-child(2) { opacity: 0; }
+  .hd-open .hd-menu span:nth-child(3) { translate: 0 -7px; rotate: -45deg; }
+  /* Light glass, so the film stays in view behind the open menu; heavier over pale pages so the words stay readable. */
+  .hd-open .hd-bar { border-radius: 1.6rem; padding-bottom: .7rem; }
+  .hd.hd-open .hd-bar::before { background: rgba(7, 43, 30, .34); -webkit-backdrop-filter: blur(12px) saturate(150%); backdrop-filter: blur(12px) saturate(150%); }
+  .hd.hd-solid.hd-open .hd-bar::before { background: rgba(7, 43, 30, .8); }
+  .nav { display: none; order: 3; flex-basis: 100%; margin: 0; max-height: calc(100svh - 10rem); overflow-y: auto; text-shadow: 0 1px 10px rgba(4, 28, 19, .8); }
   .hd-open .nav { display: block; }
-  .hd.hd-open .hd-bar::before { background: rgba(7, 43, 30, .97); }
-  .nav ul { display: block; margin-top: .6rem; padding: 0; background: none; border: 0; border-radius: 0; }
+  .nav ul { display: block; margin-top: .5rem; padding: 0 .5rem; }
   .nav-drop { display: none; }
-  .nav li { border-top: 1px solid rgba(255, 255, 255, .14); }
-  .nav-page { padding: .95rem .6rem; font: 400 1.4rem var(--serif); letter-spacing: .02em; text-transform: none; }
+  .nav li { border-top: 1px solid rgba(255, 255, 255, .16); }
+  .nav-page { padding: .85rem .3rem; font: 400 1.4rem var(--serif); letter-spacing: .02em; text-transform: none; }
+  .hd-login { display: none; }
+  .hd-open .hd-login { display: inline-flex; order: 4; justify-content: center; flex-basis: calc(100% - 1rem); margin: .7rem auto 0; }
+  .site .hd-open .nav li { animation: menu-in .45s cubic-bezier(.16, 1, .3, 1) both !important; }
+  .site .hd-open .hd-login { animation: menu-in .45s .3s cubic-bezier(.16, 1, .3, 1) both !important; }
+  .site .hd-open .nav li:nth-child(2) { animation-delay: 45ms !important; }
+  .site .hd-open .nav li:nth-child(3) { animation-delay: 90ms !important; }
+  .site .hd-open .nav li:nth-child(4) { animation-delay: 135ms !important; }
+  .site .hd-open .nav li:nth-child(5) { animation-delay: 180ms !important; }
+  .site .hd-open .nav li:nth-child(6) { animation-delay: 225ms !important; }
 }
+@keyframes menu-in { from { opacity: 0; translate: 0 -.9rem; } }
 @media (max-width: 419px) {
   .hd .hd-bar { padding-inline: .35rem .45rem; column-gap: .4rem; }
   .hd .brand { gap: .5rem; letter-spacing: .12em; }
   .hd .brand img { width: 2.5rem; height: 2.5rem; }
   .hd .brand-name { font-size: 1.05rem; }
-  .hd .hd-login { padding: .65rem .85rem; letter-spacing: .06em; font-size: .64rem; }
-  .hd-menu { padding-inline: .75rem; }
 }
 @media (max-width: 359px) {
   .hd { padding-inline: .3rem; }
@@ -239,11 +253,7 @@ html { scroll-behavior: smooth; scroll-padding-top: 7rem; }
   .hd .brand { gap: .3rem; letter-spacing: .04em; }
   .hd .brand img { width: 2rem; height: 2rem; }
   .hd .brand-name { font-size: .85rem; }
-  .hd .hd-login { padding: .5rem .55rem; font-size: .55rem; letter-spacing: .02em; }
-  .hd .hd-menu { padding-inline: .55rem; font-size: .6rem; letter-spacing: .06em; }
 }
-/* A quiet control for the home video, for anyone who would rather it stood still. */
-.hero-toggle { position: absolute; top: 7rem; right: clamp(1rem, 3vw, 3rem); z-index: 1; padding: .5rem .9rem; cursor: pointer; font: 600 .66rem var(--sans); letter-spacing: .14em; text-transform: uppercase; color: #fff; background: rgba(4, 28, 19, .5); border: 1px solid rgba(255, 255, 255, .28); border-radius: 3rem; }
 @media (prefers-reduced-motion: reduce) {
   html { scroll-behavior: auto; }
   .site *, .site *::before, .site *::after { animation: none !important; transition: none !important; }

@@ -16,7 +16,6 @@ import { useEffect, useRef, useState } from "react";
 export default function Hero({ film, children }: { film: boolean; children: React.ReactNode }) {
   const ref = useRef<HTMLVideoElement>(null);
   const [shown, setShown] = useState(false);
-  const [playing, setPlaying] = useState(false);
 
   useEffect(() => {
     const v = ref.current;
@@ -24,15 +23,18 @@ export default function Hero({ film, children }: { film: boolean; children: Reac
     // React leaves `muted` off server rendered video, which stops autoplay, so set it here before loading.
     v.muted = true;
     v.src = "/videos/london.mp4?v=2";
-    v.play().catch(() => {});
+    // Start now, again on returning to the tab, and on the first touch for phones that hold autoplay back.
+    const play = () => {
+      if (!document.hidden) v.play().catch(() => {});
+    };
+    play();
+    document.addEventListener("visibilitychange", play);
+    window.addEventListener("touchstart", play, { once: true, passive: true });
+    return () => {
+      document.removeEventListener("visibilitychange", play);
+      window.removeEventListener("touchstart", play);
+    };
   }, [film]);
-
-  const toggle = () => {
-    const v = ref.current;
-    if (!v) return;
-    if (v.paused) v.play().catch(() => {});
-    else v.pause();
-  };
 
   return (
     <section className="hero">
@@ -45,22 +47,13 @@ export default function Hero({ film, children }: { film: boolean; children: Reac
         playsInline
         preload="none"
         aria-hidden="true"
-        onPlaying={() => {
-          setShown(true);
-          setPlaying(true);
-        }}
-        onPause={() => setPlaying(false)}
+        onPlaying={() => setShown(true)}
       />
       <div className="hero-shade" />
       <div className="wrap hero-words">{children}</div>
       <Link href="/contact" className="btn hero-book">
         Book a consultation
       </Link>
-      {film && (
-        <button type="button" className="hero-toggle" onClick={toggle}>
-          {playing ? "Pause video" : "Play video"}
-        </button>
-      )}
     </section>
   );
 }

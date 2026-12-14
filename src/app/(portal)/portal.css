@@ -277,7 +277,7 @@ details.pt-card[open] { border-color: var(--line-strong); }
 /* Sign-in style pages: one rounded card, form left, London sky right, the same sky blurred behind. */
 .pt:has(.pt-auth) > .pt-head { display: none; }
 .pt-auth { flex: 1; position: relative; isolation: isolate; display: grid; grid-template-columns: minmax(0, 440px) minmax(0, 640px); justify-content: center; align-content: center; min-height: 100vh; min-height: 100svh; padding: clamp(16px, 4vw, 56px); overflow: clip; }
-.pt-auth-bg { position: absolute; inset: -30px; z-index: -1; background: var(--gdp) center / cover no-repeat; filter: blur(14px) brightness(.62); }
+.pt-auth-bg { position: absolute; inset: -30px; z-index: -1; background: var(--gdp) var(--sky-blur) center / cover no-repeat; filter: blur(14px) brightness(.62); }
 .pt-auth-main { grid-column: 1; grid-row: 1; background: #fff; border-radius: 40px 0 0 40px; padding: clamp(28px, 4vw, 56px) clamp(22px, 4vw, 58px); display: flex; flex-direction: column; justify-content: center; text-align: center; min-width: 0; box-shadow: -30px 30px 60px rgba(0, 0, 0, .18); }
 .pt-auth-side { grid-column: 2; grid-row: 1; background: #fff; border-radius: 0 40px 40px 0; padding: 12px 12px 12px 0; display: flex; box-shadow: 30px 30px 60px rgba(0, 0, 0, .18); }
 .pt-photo { flex: 1; position: relative; min-height: 640px; border-radius: 30px; overflow: hidden; background: linear-gradient(160deg, #1d5c45, var(--gdp)); }
@@ -314,12 +314,19 @@ details.pt-card[open] { border-color: var(--line-strong); }
 .pt-alt a:hover, .pt-small a:hover { text-decoration: underline; }
 .pt-small { display: flex; flex-wrap: wrap; justify-content: center; gap: 6px 18px; margin-top: 14px !important; font-size: 13px; color: var(--gray); }
 
+/* Phones and tablets: the sky fills the screen and the form sits on it as glass. */
 @media (max-width: 900px) {
-  .pt-auth { grid-template-columns: minmax(0, 520px); padding: 14px; align-content: start; }
-  .pt-auth-side { grid-column: 1; grid-row: 1; padding: 10px 10px 0; border-radius: 30px 30px 0 0; }
-  .pt-photo { min-height: 210px; border-radius: 22px; }
-  .pt-chip-glass { display: none; }
-  .pt-auth-main { grid-column: 1; grid-row: 2; border-radius: 0 0 30px 30px; padding: 26px 20px 32px; }
+  .pt-auth { grid-template-columns: minmax(0, 480px); padding: 18px 14px; }
+  .pt-auth-bg { position: fixed; inset: 0; background-image: var(--sky); filter: brightness(.82); }
+  .pt-auth-side { display: none; }
+  .pt-auth-main { grid-column: 1; grid-row: 1; border-radius: 28px; padding: 28px 22px 30px; color: #fff; background: rgba(7, 43, 30, .42); border: 1px solid rgba(255, 255, 255, .26); -webkit-backdrop-filter: blur(16px) saturate(140%); backdrop-filter: blur(16px) saturate(140%); box-shadow: 0 30px 60px -30px rgba(0, 0, 0, .7), inset 0 1px 0 rgba(255, 255, 255, .18); text-shadow: 0 1px 10px rgba(4, 28, 19, .55); }
+  .pt-auth-main :is(h1, h2, h3, .pt-title, .pt-sub, label, legend, .pt-alt, .pt-small, .pt-hint, .pt-auth-brand b) { color: #fff; }
+  .pt-auth-main .pt-alt a, .pt-auth-main .pt-small a, .pt-auth-main p:not(.pt-msg) a { color: var(--golds) !important; }
+  .pt-auth-main .pt-eyebrow { color: var(--golds); }
+  .pt-auth-main .pt-msg { text-shadow: none; }
+  .pt-auth-main .pt-field input:not([type="checkbox"]):not([type="radio"]), .pt-auth-main .pt-field select, .pt-auth-main .pt-field textarea { background: rgba(255, 255, 255, .92); color: var(--char); text-shadow: none; }
+  .pt-auth-main .pt-btn { background: var(--golds); border-color: var(--golds); color: var(--gdp); text-shadow: none; }
+  .pt-auth-main .pt-btn:hover { background: var(--gold); }
 }
 @media (prefers-reduced-motion: reduce) { .pt-chip-glass { animation: none; } }
 

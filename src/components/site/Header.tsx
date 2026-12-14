@@ -8,7 +8,7 @@ import { PAGES } from "./contact-details";
 
 /**
  * A floating glass bar. On wide screens every page sits in one line, the current one in gold, and each lists the sections
- * of its page. On phones and tablets a Menu button opens the pages as a simple list.
+ * of its page. On phones and tablets three lines open the pages and portal login on a glass panel.
  */
 export default function Header() {
   const pathname = usePathname();
@@ -72,8 +72,10 @@ export default function Header() {
           Portal login
         </Link>
 
-        <button type="button" className="hd-menu" aria-expanded={open} aria-controls="site-menu" onClick={() => setOpen((o) => !o)}>
-          {open ? "Close" : "Menu"}
+        <button type="button" className="hd-menu" aria-label={open ? "Close menu" : "Open menu"} aria-expanded={open} aria-controls="site-menu" onClick={() => setOpen((o) => !o)}>
+          <span />
+          <span />
+          <span />
         </button>
       </div>
     </header>
