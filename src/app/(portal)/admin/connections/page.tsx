@@ -90,18 +90,19 @@ export default async function ConnectionsPage({ searchParams }: { searchParams: 
         <div className="pt-grid">
           {rows.map((r) => (
             <section key={r.id} className="pt-card">
-              <div className="pt-row" style={{ justifyContent: "space-between" }}>
-                <h3 style={{ fontSize: 20 }}>
+              <div className="pt-conn-head">
+                <h3>
                   {r.company.name} <span style={{ color: "var(--gold)" }}>and</span>{" "}
                   <Link href={`/admin/organisations/${r.charity.organisationId}`} style={{ textDecoration: "underline" }}>{r.charity.organisation.name}</Link>
                 </h3>
                 <span className={`pt-pill ${r.status === "NEW" ? "new" : r.status === "CLOSED" ? "" : "ok"}`}>{LABEL[r.status]}</span>
               </div>
-              <p className="pt-country" style={{ margin: "4px 0 10px" }}>
-                {r.company.country} and {r.charity.organisation.country} · requested {r.createdAt.toLocaleString("en-GB")}
+              <p className="pt-conn-meta">
+                <span>{r.company.country} and {r.charity.organisation.country}</span>
+                <span>Requested {r.createdAt.toLocaleString("en-GB")}</span>
               </p>
-              {r.note && <p style={{ margin: "0 0 12px", fontSize: 14 }}><strong>Company note:</strong> {r.note}</p>}
-              <dl className="pt-dl" style={{ margin: "0 0 14px" }}>
+              {r.note && <div className="pt-conn-note"><span>Company note</span>{r.note}</div>}
+              <dl className="pt-dl pt-conn-dl">
                 <dt>Company contact</dt>
                 <dd><Contact person={r.company.users[0]} /></dd>
                 <dt>Charity contact</dt>
@@ -110,8 +111,8 @@ export default async function ConnectionsPage({ searchParams }: { searchParams: 
                   <>
                     <dt>Company priorities</dt>
                     <dd style={{ whiteSpace: "pre-line" }}>
-                      {r.company.company?.industry && <strong>{r.company.company.industry}. </strong>}
-                      {r.company.company?.values}
+                      {r.company.company?.industry && <strong>{r.company.company.industry}</strong>}
+                      {r.company.company?.values && <span className="pt-block">{r.company.company.values}</span>}
                     </dd>
                   </>
                 )}
