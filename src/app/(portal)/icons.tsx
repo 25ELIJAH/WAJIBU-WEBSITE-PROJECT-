@@ -20,6 +20,11 @@ const PATHS = {
   alert: "M12 4l9 16H3zM12 10v4M12 17h.01",
   trash: "M5 7h14M10 7V5h4v2M7 7l1 13h8l1-13",
   arrow: "M5 12h14M13 6l6 6-6 6",
+  bell: "M6 16v-5a6 6 0 1112 0v5l2 2H4zM10 20a2 2 0 004 0",
+  help: "M12 4a8 8 0 100 16 8 8 0 000-16zM9.500 9.500a2.500 2.500 0 115 0c0 1.500-2.500 2-2.500 3.500M12 17h.01",
+  account: "M12 4a4 4 0 100 8 4 4 0 000-8zM4 20c.7-4 4-6 8-6s7.300 2 8 6",
+  signout: "M10 4H5v16h5M15 8l4 4-4 4M19 12H9",
+  directory: "M4 5h16v4H4zM4 11h16v4H4zM4 17h16v3H4z",
 } as const;
 
 export type IconName = keyof typeof PATHS;

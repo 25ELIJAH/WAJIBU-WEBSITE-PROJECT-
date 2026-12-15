@@ -13,6 +13,9 @@ import { COMPLIANCE_LEVELS, CONNECTION_STATUSES, parseSectors, slugify } from "@
 import { getAllSectors } from "@/lib/portal/sectors";
 import { prepareImage, type PreparedImage } from "@/lib/portal/storage";
 import { emailConfigured, sendMail } from "@/lib/portal/mail";
+import { absoluteUrl } from "@/lib/portal/origin";
+import { renderEmail } from "@/lib/portal/email-template";
+import { unsubscribePath } from "@/lib/portal/unsubscribe";
 import { missingForPublish } from "@/lib/portal/readiness";
 import { planImport, summarisePlan } from "@/lib/portal/import";
 import { mergedProfile, photoOffset, planShortlists, mergedNote } from "@/lib/portal/merge";
@@ -57,14 +60,14 @@ async function createOrganisationWithAdmin(actorId: string, d: z.infer<typeof ne
     },
   });
   await audit(actorId, "org.create", `${org.id} ${d.type} ${d.name}`);
-  await sendMail({
-    to: d.adminEmail,
-    subject: "Your WAJIBU Charity Portal account is ready",
-    text:
-      `Hello ${d.adminName},\n\nWAJIBU has approved ${d.name} and set you up as its portal administrator.\n` +
-      `Sign in at the WAJIBU Charity Portal with this email address. WAJIBU will give you your temporary password separately.\n\n` +
-      `WAJIBU, admin1@wajibu.uk`,
+  const signIn = await absoluteUrl("/login");
+  const welcome = renderEmail({
+    heading: "Your account is ready",
+    paragraphs: [`Hello ${d.adminName},`, `WAJIBU has approved ${d.name} and set you up as its portal administrator.`, "Sign in with this email address. WAJIBU will give you your temporary password separately."],
+    cta: signIn ? { label: "Sign in", href: signIn } : undefined,
+    note: "Questions? Write to Admin1@wajibu.uk.",
   });
+  await sendMail({ to: d.adminEmail, subject: "Your WAJIBU Charity Portal account is ready", ...welcome });
   return { org, temp };
 }
 
@@ -101,8 +104,13 @@ export async function rejectRequest(formData: FormData) {
   const admin = await requireUser("ADMIN");
   const id = cuid.safeParse(formData.get("requestId"));
   if (!id.success) redirect("/admin/requests?error=invalid");
-  await db.accessRequest.update({ where: { id: id.data }, data: { status: "REJECTED", decidedAt: new Date() } });
+  const rejected = await db.accessRequest.update({ where: { id: id.data }, data: { status: "REJECTED", decidedAt: new Date() } });
   await audit(admin.id, "request.reject", id.data);
+  const reply = renderEmail({
+    heading: "An update on your request",
+    paragraphs: [`Hello ${rejected.contactName},`, `Thank you for asking to join the WAJIBU Charity Portal for ${rejected.orgName}. We are not able to approve the request at this time.`, "If you would like to talk it through, reply to this email or write to Admin1@wajibu.uk."],
+  });
+  await sendMail({ to: rejected.email, subject: "An update on your WAJIBU access request", ...reply }).catch(() => false);
   revalidatePath("/admin/requests");
   redirect("/admin/requests?msg=rejected");
 }
@@ -135,7 +143,12 @@ export async function updateOrganisation(formData: FormData) {
   const p = orgSchema.safeParse(Object.fromEntries(formData));
   if (!p.success) redirect("/admin/organisations?error=invalid");
   const { orgId, ...data } = p.data;
+  const was = await db.organisation.findUnique({ where: { id: orgId }, select: { status: true } });
   await db.organisation.update({ where: { id: orgId }, data });
+  if (was && was.status !== data.status) {
+    if (data.status === "SUSPENDED") await notifyOrganisation(orgId, "Your account has been paused", "WAJIBU has paused access to your portal account. To find out why or to restore it, write to Admin1@wajibu.uk.");
+    else await notifyOrganisation(orgId, "Your account is active again", "WAJIBU has restored access to your portal account. You can sign in as before.", "/login");
+  }
   await audit(admin.id, "org.update", orgId);
   revalidatePath(`/admin/organisations/${orgId}`);
   redirect(`/admin/organisations/${orgId}?msg=saved`);
@@ -170,11 +183,17 @@ export async function bulkOrganisations(formData: FormData) {
       done++;
     }
   } else if (action === "unpublish") {
+    const live = await db.charityProfile.findMany({ where: { organisationId: { in: orgIds }, published: true }, select: { organisationId: true } });
     done = (await db.charityProfile.updateMany({ where: { organisationId: { in: orgIds }, published: true }, data: { published: false } })).count;
+    for (const c of live) await notifyOrganisation(c.organisationId, "Your profile is hidden for now", "WAJIBU has taken your charity profile out of the directory. Companies cannot see it until it is published again.", "/portal");
   } else if (action === "suspend") {
+    const target = await db.organisation.findMany({ where: { id: { in: orgIds }, status: "APPROVED" }, select: { id: true } });
     done = (await db.organisation.updateMany({ where: { id: { in: orgIds }, status: "APPROVED" }, data: { status: "SUSPENDED" } })).count;
+    for (const o of target) await notifyOrganisation(o.id, "Your account has been paused", "WAJIBU has paused access to your portal account. To find out why or to restore it, write to Admin1@wajibu.uk.");
   } else if (action === "activate") {
+    const target = await db.organisation.findMany({ where: { id: { in: orgIds }, status: "SUSPENDED" }, select: { id: true } });
     done = (await db.organisation.updateMany({ where: { id: { in: orgIds }, status: "SUSPENDED" }, data: { status: "APPROVED" } })).count;
+    for (const o of target) await notifyOrganisation(o.id, "Your account is active again", "WAJIBU has restored access to your portal account. You can sign in as before.", "/login");
   } else {
     go("error=invalid");
   }
@@ -220,6 +239,9 @@ export async function updateCharityProfile(formData: FormData) {
       "/portal"
     );
     await audit(admin.id, "charity.publish", orgId);
+  }
+  if (!published && before?.published) {
+    await notifyOrganisation(orgId, "Your profile is hidden for now", "WAJIBU has taken your charity profile out of the directory. Companies cannot see it until it is published again.", "/portal");
   }
   revalidatePath(`/admin/organisations/${orgId}`);
   redirect(`/admin/organisations/${orgId}?msg=saved`);
@@ -452,6 +474,11 @@ export async function updateConnection(formData: FormData) {
   await db.connection.update({ where: { id: before.id }, data: { status: p.data.status, adminNote: p.data.adminNote, events: { create: events } } });
   if (before.status !== p.data.status && p.data.status === "IN_PROGRESS") {
     await notifyOrganisation(before.companyId, "WAJIBU is in contact", `WAJIBU has started work on your connection with ${before.charity.organisation.name}.`, "/portal");
+    // company names stay private, so the charity only hears that someone is interested
+    await notifyOrganisation(before.charity.organisationId, "A company would like to connect", "WAJIBU is in touch about a company interested in your work. Company names stay private until WAJIBU introduces you.", "/portal");
+  }
+  if (before.status !== p.data.status && p.data.status === "CLOSED") {
+    await notifyOrganisation(before.companyId, "Your connection request is closed", `WAJIBU has closed your request to connect with ${before.charity.organisation.name}. Write to Admin1@wajibu.uk if you would like to pick it up again.`, "/portal");
   }
   await audit(admin.id, "connection.update", `${before.id} ${p.data.status}`);
   revalidatePath("/admin/connections");
@@ -476,6 +503,13 @@ export async function addStaff(formData: FormData) {
     data: { email: p.data.email, name: p.data.name, role: "ADMIN", passwordHash: await hashPassword(temp), mustChangePassword: true },
   });
   await audit(admin.id, "staff.add", p.data.email);
+  const staffUrl = await absoluteUrl("/login");
+  const hello = renderEmail({
+    heading: "You are now a WAJIBU administrator",
+    paragraphs: [`Hello ${p.data.name},`, "You can now manage the WAJIBU Charity Portal. Your temporary password will be passed on to you separately. You choose your own at first sign in."],
+    cta: staffUrl ? { label: "Sign in", href: staffUrl } : undefined,
+  });
+  await sendMail({ to: p.data.email, subject: "You are now a WAJIBU administrator", ...hello }).catch(() => false);
   await setFlash({
     title: `${p.data.name} added as a WAJIBU administrator`,
     lines: [`${p.data.email}`, `Temporary password (shown once, pass it on securely): ${temp}`],
@@ -517,6 +551,54 @@ export async function removeSubscriber(formData: FormData) {
   const id = cuid.safeParse(formData.get("id"));
   if (id.success) await db.subscriber.deleteMany({ where: { id: id.data } });
   revalidatePath("/admin/subscribers");
+}
+
+/* ───────────────────────── newsletter and article updates ───────────────────────── */
+
+const MAX_NEWSLETTER = 500;
+
+/** One email to everyone on the newsletter list, with a signed unsubscribe link in each. Three a day. */
+export async function sendNewsletter(formData: FormData) {
+  const admin = await requireUser("ADMIN");
+  const p = z
+    .object({
+      subject: text(120).min(2),
+      message: text(4000).min(2),
+      linkLabel: text(60).optional().default(""),
+      linkPath: text(300).optional().default(""),
+      confirm: z.literal("yes"),
+    })
+    .safeParse(Object.fromEntries(formData));
+  if (!p.success) redirect("/admin/subscribers?error=invalid");
+  // a link is either a page of the site ("/insights") or a full https address
+  if (p.data.linkPath && !/^(\/[A-Za-z0-9\-_/#?=&.%]*|https:\/\/[^\s]+)$/.test(p.data.linkPath)) redirect("/admin/subscribers?error=link");
+  if (!emailConfigured()) redirect("/admin/subscribers?error=email");
+  const recent = await db.auditLog.count({ where: { action: "newsletter.sent", actorId: admin.id, createdAt: { gte: new Date(Date.now() - 24 * 60 * 60 * 1000) } } });
+  if (recent >= 3) redirect("/admin/subscribers?error=limit");
+
+  const list = await db.subscriber.findMany({ orderBy: { createdAt: "asc" }, take: MAX_NEWSLETTER, select: { email: true } });
+  if (!list.length) redirect("/admin/subscribers?error=none");
+  const link = p.data.linkPath ? (p.data.linkPath.startsWith("/") ? await absoluteUrl(p.data.linkPath) : p.data.linkPath) : null;
+  await audit(admin.id, "newsletter.sent", `${p.data.subject} (${list.length})`);
+
+  let sent = 0;
+  for (let i = 0; i < list.length; i += 10) {
+    const results = await Promise.all(
+      list.slice(i, i + 10).map(async ({ email }) => {
+        const unsub = await absoluteUrl(unsubscribePath(email));
+        const mail = renderEmail({
+          heading: p.data.subject,
+          paragraphs: p.data.message.split(/\n{2,}/).filter(Boolean),
+          cta: link ? { label: p.data.linkLabel || "Read more", href: link } : undefined,
+          note: "You are receiving this because you subscribed to WAJIBU briefs on wajibu.uk.",
+          unsubscribe: unsub ?? undefined,
+        });
+        return sendMail({ to: email, subject: p.data.subject, ...mail, ...(unsub ? { headers: { "List-Unsubscribe": `<${unsub}>` } } : {}) });
+      })
+    );
+    sent += results.filter(Boolean).length;
+  }
+  redirect(`/admin/subscribers?sent=${sent}&of=${list.length}`);
 }
 
 /* ───────────────────────── deletion requests ───────────────────────── */

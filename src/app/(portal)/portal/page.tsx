@@ -10,6 +10,7 @@ import { suggest, words } from "@/lib/portal/matching";
 import { companyCompleteness } from "@/lib/portal/readiness";
 import CharityView from "../CharityView";
 import Meter from "../Meter";
+import Icon, { type IconName } from "../icons";
 import { removeFromShortlist, requestChange, requestConnection, saveShortlistNote } from "./actions";
 
 export const metadata = { title: "Dashboard" };
@@ -152,16 +153,29 @@ export default async function PortalHome({ searchParams }: { searchParams: Promi
 
   return (
     <main className="pt-main" id="main">
-      <p className="pt-eyebrow">{user.organisation!.name}</p>
-      <h1 className="pt-title">Your dashboard</h1>
-      <p className="pt-sub">
-        Shortlist the charities you are interested in, then ask WAJIBU to connect you. WAJIBU takes over from there and
-        both parties are notified.
-      </p>
-      <div className="pt-strip">
-        <div><b>{shortlist.length}</b><span>Shortlisted</span></div>
-        <div><b>{connections.filter((c) => c.status !== "CLOSED").length}</b><span>Open requests</span></div>
-        <div><b>{fresh.length}</b><span>New this month</span></div>
+      <header className="pt-welcome">
+        <p className="pt-welcome-kicker">{user.organisation!.name}</p>
+        <h1 className="pt-title">Your dashboard</h1>
+        <p>Shortlist charities, then ask WAJIBU to connect you.</p>
+        <nav className="pt-actions" aria-label="Quick actions">
+          <Link href="/portal/directory"><Icon name="directory" />Charity Directory</Link>
+          {shortlist.length >= 2 && <Link href="/portal/compare"><Icon name="reports" />Compare</Link>}
+          <Link href="/portal/account"><Icon name="account" />Your profile</Link>
+        </nav>
+      </header>
+      <div className="pt-stats">
+        {([
+          { n: shortlist.length, l: "Shortlisted", note: "Your saved charities", icon: "charity" },
+          { n: connections.filter((c) => c.status !== "CLOSED").length, l: "Open requests", note: "With WAJIBU", icon: "connections" },
+          { n: fresh.length, l: "New this month", note: "Added to the directory", icon: "status" },
+        ] as { n: number; l: string; note: string; icon: IconName }[]).map((x) => (
+          <div key={x.l} className="pt-statcard">
+            <span className="pt-chip-ico"><Icon name={x.icon} size={20} /></span>
+            <b>{x.n}</b>
+            <span className="pt-statcard-l">{x.l}</span>
+            <small>{x.note}</small>
+          </div>
+        ))}
       </div>
       {pw && <div className="pt-msg ok">Your password has been updated.</div>}
       {msg && MSG[msg] && <div className={`pt-msg ${msg === "none" || msg === "exists" ? "info" : "ok"}`} role="status">{MSG[msg]}</div>}

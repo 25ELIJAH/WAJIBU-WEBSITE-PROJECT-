@@ -6,6 +6,9 @@ import AdminSideNav, { AdminPageMark, type SideGroup } from "./AdminSideNav";
 import { getCurrentUser } from "@/lib/portal/session";
 import { db } from "@/lib/portal/db";
 import { logout } from "./auth-actions";
+import NavToggle from "./NavToggle";
+import FlipClock from "./FlipClock";
+import Icon from "./icons";
 
 export const metadata: Metadata = {
   title: { default: "WAJIBU Charity Portal", template: "%s | WAJIBU Portal" },
@@ -70,7 +73,8 @@ export default async function PortalLayout({ children }: { children: React.React
           : [];
 
   return (
-    <div className={`pt${user?.role === "ADMIN" ? " pt-admin" : ""}`}>
+    <div className={`pt${user ? " pt-signed" : ""}${user?.role === "ADMIN" ? " pt-admin" : ""}`}>
+      {user && <FlipClock />}
       <a href="#main" className="pt-skip">Skip to main content</a>
       <header className="pt-head">
         <div className="pt-head-in">
@@ -83,26 +87,28 @@ export default async function PortalLayout({ children }: { children: React.React
             </span>
           </Link>
           <nav className="pt-nav" aria-label="Portal">
-            {user ? (
-              <>
-                <PortalNav links={links} />
-                <Link href="/portal/notifications">
-                  Notifications{unread > 0 && <span className="pt-badge">{unread}</span>}
-                </Link>
-                <Link href="/help">Help</Link>
-                <Link href="/portal/account">Account</Link>
-                <form action={logout}>
-                  <button type="submit">Sign out</button>
-                </form>
-              </>
-            ) : (
-              <>
-                <Link href="/">Main site</Link>
-                <Link href="/help">How it works</Link>
-                <Link href="/request-access">Request access</Link>
-                <Link href="/login">Sign in</Link>
-              </>
-            )}
+            <NavToggle>
+              {user ? (
+                <>
+                  <PortalNav links={links} />
+                  <Link href="/portal/notifications">
+                    <Icon name="bell" size={16} />Notifications{unread > 0 && <span className="pt-badge">{unread}</span>}
+                  </Link>
+                  <Link href="/help"><Icon name="help" size={16} />Help</Link>
+                  <Link href="/portal/account"><Icon name="account" size={16} />Account</Link>
+                  <form action={logout}>
+                    <button type="submit"><Icon name="signout" size={16} />Sign out</button>
+                  </form>
+                </>
+              ) : (
+                <>
+                  <Link href="/">Main site</Link>
+                  <Link href="/help">How it works</Link>
+                  <Link href="/request-access">Request access</Link>
+                  <Link href="/login">Sign in</Link>
+                </>
+              )}
+            </NavToggle>
           </nav>
         </div>
       </header>

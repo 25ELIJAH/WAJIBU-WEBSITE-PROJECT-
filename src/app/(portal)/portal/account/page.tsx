@@ -65,7 +65,7 @@ export default async function AccountPage({ searchParams }: { searchParams: Prom
         <section className="pt-card" style={{ marginTop: 20 }} aria-labelledby="twostep">
           <h3 id="twostep">Two-step sign-in</h3>
           <p className="pt-hint" style={{ margin: "8px 0 14px" }}>
-            <strong>{user.totpEnabledAt ? "On" : "Off"}.</strong> A code from your phone is asked for after your password.
+            <strong>{user.totpEnabledAt ? "On" : "Off"}.</strong> WAJIBU emails you a code after your password.
           </p>
           <Link href="/admin/security" className="pt-btn small ghost">{user.totpEnabledAt ? "Manage" : "Set it up"}</Link>
         </section>

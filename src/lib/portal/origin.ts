@@ -8,6 +8,15 @@ import { headers } from "next/headers";
  * an attacker could request a reset for someone else's email with a forged Host and have the victim receive a
  * link pointing at the attacker's site. The Host header is only trusted for local development.
  */
+/** A full address for a path, or null when the public address is not set yet (so an email goes out without the button). */
+export async function absoluteUrl(path: string): Promise<string | null> {
+  try {
+    return `${await siteOrigin()}${path}`;
+  } catch {
+    return null;
+  }
+}
+
 export async function siteOrigin(): Promise<string> {
   const configured = process.env.NEXT_PUBLIC_SITE_URL?.replace(/\/$/, "");
   if (process.env.NODE_ENV === "production") {

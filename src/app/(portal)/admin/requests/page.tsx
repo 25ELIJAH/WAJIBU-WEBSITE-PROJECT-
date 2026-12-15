@@ -93,15 +93,15 @@ export default async function RequestsPage({ searchParams }: { searchParams: Pro
                     <input type="hidden" name="requestId" value={r.id} />
                     <input type="hidden" name="type" value={r.type} />
                     <div className="pt-grid cols2">
-                      <div className="pt-field"><label>Organisation name</label><input name="name" defaultValue={r.orgName} required /></div>
-                      <div className="pt-field"><label>Country</label><input name="country" defaultValue={r.country} required /></div>
+                      <div className="pt-field"><label htmlFor={`name-${r.id}`}>Organisation name</label><input id={`name-${r.id}`} name="name" defaultValue={r.orgName} required /></div>
+                      <div className="pt-field"><label htmlFor={`country-${r.id}`}>Country</label><input id={`country-${r.id}`} name="country" defaultValue={r.country} required /></div>
                     </div>
                     {r.type === "CHARITY" && (
-                      <div className="pt-field"><label>Registered charity number</label><input name="registeredNumber" defaultValue={r.registeredNumber} /></div>
+                      <div className="pt-field"><label htmlFor={`registeredNumber-${r.id}`}>Registered charity number</label><input id={`registeredNumber-${r.id}`} name="registeredNumber" defaultValue={r.registeredNumber} /></div>
                     )}
                     <div className="pt-grid cols2">
-                      <div className="pt-field"><label>Administrator name</label><input name="adminName" defaultValue={r.contactName} required /></div>
-                      <div className="pt-field"><label>Administrator email</label><input name="adminEmail" type="email" defaultValue={r.email} required /></div>
+                      <div className="pt-field"><label htmlFor={`adminName-${r.id}`}>Administrator name</label><input id={`adminName-${r.id}`} name="adminName" defaultValue={r.contactName} required /></div>
+                      <div className="pt-field"><label htmlFor={`adminEmail-${r.id}`}>Administrator email</label><input id={`adminEmail-${r.id}`} name="adminEmail" type="email" defaultValue={r.email} required /></div>
                     </div>
                     <p className="pt-hint">A temporary password is generated and shown to you once. The administrator must change it at first sign-in.</p>
                     <div><button type="submit" className="pt-btn">Approve &amp; create account</button></div>

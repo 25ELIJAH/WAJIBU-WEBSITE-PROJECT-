@@ -7,7 +7,6 @@ const EVENTS: Record<string, string> = {
   "twostep.enabled": "turned on two-step sign-in",
   "twostep.disabled": "turned off two-step sign-in",
   "twostep.reset": "turned off two-step sign-in for a colleague",
-  "twostep.recovery_used": "signed in with a recovery code",
   "charity.publish": "had a charity profile published",
   "org.create": "added an organisation",
   "org.delete": "deleted an organisation",
@@ -27,7 +26,7 @@ const LOG_ONLY: Record<string, string> = {
   "logout": "signed out",
   "session.revoke_all": "signed out on every device",
   "twostep.failed": "entered a wrong sign-in code",
-  "twostep.recovery_replaced": "made new recovery codes",
+  "twostep.sent": "was sent a sign-in code",
   "password.changed": "changed their password",
   "password.reset.requested": "asked for a password reset",
   "password.reset.completed": "reset their password",
@@ -57,6 +56,7 @@ const LOG_ONLY: Record<string, string> = {
   "mail.test": "sent a test email",
   "data.export": "downloaded their data",
   "backup.export": "downloaded a full backup",
+  "newsletter.sent": "sent a newsletter",
 };
 
 /** Plain wording for any audit action. An action with no wording yet reads as its own words. */

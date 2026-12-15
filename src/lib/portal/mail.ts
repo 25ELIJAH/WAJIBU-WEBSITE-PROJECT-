@@ -1,7 +1,7 @@
 import "server-only";
 
-type Mail = { to: string | string[]; subject: string; text: string };
-type Payload = { from: string; to: string[]; subject: string; text: string };
+type Mail = { to: string | string[]; subject: string; text: string; html?: string; headers?: Record<string, string> };
+type Payload = { from: string; to: string[]; subject: string; text: string; html?: string; headers?: Record<string, string> };
 export type SendResult = { ok: boolean; status: number | null };
 
 /** True when outgoing email is configured. Shown to administrators so a missing key is never a surprise. */
@@ -44,7 +44,7 @@ export async function sendWithRetry(
  * in-app notifications are always created regardless. A failed delivery never breaks the action that
  * triggered it, but it is written to the Activity log (subject only, never the message) so WAJIBU can see it.
  */
-export async function sendMail({ to, subject, text }: Mail): Promise<boolean> {
+export async function sendMail({ to, subject, text, html, headers }: Mail): Promise<boolean> {
   const key = process.env.RESEND_API_KEY;
   const from = process.env.MAIL_FROM ?? "WAJIBU <no-reply@wajibu.uk>";
   if (!key) {
@@ -55,7 +55,7 @@ ${text}`);
     return false;
   }
 
-  const result = await sendWithRetry(key, { from, to: [to].flat(), subject, text });
+  const result = await sendWithRetry(key, { from, to: [to].flat(), subject, text, ...(html ? { html } : {}), ...(headers ? { headers } : {}) });
   if (!result.ok) {
     console.error("[mail] delivery failed", result.status ?? "no response");
     try {

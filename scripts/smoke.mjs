@@ -2,7 +2,6 @@
 // users by forging a session cookie, and checks that the main pages respond as expected.
 // Usage: npm run smoke   (never run it against a production database; it refuses to)
 import { spawn, spawnSync } from "node:child_process";
-import { createHmac } from "node:crypto";
 import bcrypt from "bcryptjs";
 import fs from "node:fs";
 import { SignJWT } from "jose";
@@ -128,6 +127,7 @@ async function submitForm(path, cookie, pick, extra = {}) {
 const redirected = (r) => r.status >= 300 && r.status < 400;
 
 let server;
+let serverLog = "";
 function stopServer() {
   if (!server) return;
   if (isWin) spawnSync(`taskkill /pid ${server.pid} /T /F`, { shell: true, stdio: "ignore" });
@@ -366,30 +366,33 @@ async function edgeTests({ ta, tc, company }) {
   check("a deactivated login is locked out", inactive.status >= 300 && inactive.status < 400, `status ${inactive.status}`);
 }
 
-/** The six digits an authenticator app would show for this key, `ahead` half-minutes from now. */
-function appCode(key, ahead = 0) {
-  const abc = "ABCDEFGHIJKLMNOPQRSTUVWXYZ234567";
-  const bits = [...key].map((c) => abc.indexOf(c).toString(2).padStart(5, "0")).join("");
-  const counter = Buffer.alloc(8);
-  counter.writeBigUInt64BE(BigInt(Math.floor(Date.now() / 30000) + ahead));
-  const mac = createHmac("sha1", Buffer.from(bits.match(/.{8}/g).map((b) => parseInt(b, 2)))).update(counter).digest();
-  return String((mac.readUInt32BE(mac[19] & 15) & 0x7fffffff) % 1000000).padStart(6, "0");
+const mailedCodes = () => [...serverLog.matchAll(/Your code: (\d{6})/g)].map((m) => m[1]);
+/** Waits for a new sign-in code to appear in the server's output after `seen` earlier ones. */
+async function nextCode(seen) {
+  for (let i = 0; i < 40; i++) {
+    const all = mailedCodes();
+    if (all.length > seen) return all[all.length - 1];
+    await new Promise((r) => setTimeout(r, 250));
+  }
+  return "";
 }
+const jarOf = (cookies, prev = "") => {
+  const map = new Map(prev.split("; ").filter(Boolean).map((c) => [c.split("=")[0], c]));
+  for (const c of cookies) {
+    const pair = c.split(";")[0];
+    if (/;\s*Max-Age=0/i.test(c) || pair.endsWith("=")) map.delete(pair.split("=")[0]);
+    else map.set(pair.split("=")[0], pair);
+  }
+  return [...map.values()].join("; ");
+};
 
 /** Runs last: turning two-step sign-in on signs the admin out of every older session. */
 async function twoStepTests({ admin }) {
-  console.log("\nTwo-step sign-in");
+  console.log("\nTwo-step sign-in (emailed code)");
   const password = "Smoke-" + Math.random().toString(36).slice(2) + "-A9";
   await prisma.user.update({ where: { id: admin.id }, data: { passwordHash: await bcrypt.hash(password, 10), mustChangePassword: false } });
   const ta = await token(admin.id);
   const has = (name) => (f) => f.html.includes(`name="${name}"`);
-
-  await submitForm("/admin/security", ta, has("password"), { password });
-  const setup = await get("/admin/security?step=confirm", ta);
-  const key = (setup.text.match(/class="pt-key">([A-Z2-7 ]+)</)?.[1] ?? "").replace(/ /g, "");
-  check("setup shows a key", key.length === 32);
-  check("setup shows a QR code", setup.text.includes('class="pt-qr" src="data:image/svg+xml;base64,'));
-  if (!key) return;
 
   const post = async (path, cookieHeader, pick, extra) => {
     const page = await fetch(BASE + path, { headers: { cookie: cookieHeader } });
@@ -402,27 +405,51 @@ async function twoStepTests({ admin }) {
     return { status: res.status, location: res.headers.get("location") ?? "", cookies: res.headers.getSetCookie() };
   };
 
-  const on = await post("/admin/security?step=confirm", `wajibu_session=${ta}`, (f) => f.html.includes('inputMode="numeric"') || f.html.includes('inputmode="numeric"'), { code: appCode(key) });
+  // turning it on: password first, then the code that was emailed
+  let seen = mailedCodes().length;
+  const start = await post("/admin/security", `wajibu_session=${ta}`, has("password"), { password });
+  const setupCode = await nextCode(seen);
+  check("turning it on emails a code", /^\d{6}$/.test(setupCode) && start.location.includes("step=confirm"), start.location);
+  let jar = jarOf(start.cookies, `wajibu_session=${ta}`);
+  const badOn = await post("/admin/security?step=confirm", jar, has("code"), { code: setupCode === "000000" ? "111111" : "000000" });
+  check("a wrong code does not turn it on", badOn.location.includes("error=code"), badOn.location);
+  const on = await post("/admin/security?step=confirm", jar, has("code"), { code: setupCode });
   const stored = await prisma.user.findUnique({ where: { id: admin.id } });
-  check("a correct code turns it on", !!stored.totpEnabledAt && !stored.totpSecret.includes(key), on.location);
+  check("the right code turns it on", !!stored.totpEnabledAt, on.location);
 
+  // signing in: password, then a new emailed code
+  seen = mailedCodes().length;
   const signIn = await post("/login", "", has("email"), { email: admin.email, password });
-  const ticket = signIn.cookies.find((c) => c.startsWith("wajibu_2fa="))?.split(";")[0] ?? "";
+  const signInCode = await nextCode(seen);
+  jar = jarOf(signIn.cookies);
   check("the password alone does not sign in", signIn.location.includes("/login/verify") && !signIn.cookies.some((c) => c.startsWith("wajibu_session=")), signIn.location);
+  check("signing in emails a code", /^\d{6}$/.test(signInCode));
+  const ticket = signIn.cookies.find((c) => c.startsWith("wajibu_2fa="))?.split(";")[0] ?? "";
   const asSession = await get("/admin", ticket.split("=")[1]);
   check("the half-way ticket opens nothing", redirected(asSession), `status ${asSession.status}`);
 
-  const wrong = await post("/login/verify", ticket, has("code"), { code: "000000" });
+  const page = await fetch(BASE + "/login/verify", { headers: { cookie: jar } });
+  const shown = await page.text();
+  check("the page names where the code went, masked", shown.includes("@") && !shown.includes(admin.email), "");
+
+  const wrong = await post("/login/verify", jar, has("code"), { code: signInCode === "000000" ? "111111" : "000000" });
   check("a wrong code is refused", wrong.location.includes("error=wrong"), wrong.location);
-  // Built once: asking again after the 30 second window turns would give a new, valid code.
-  const code = appCode(key, 1);
-  const right = await post("/login/verify", ticket, has("code"), { code });
+
+  seen = mailedCodes().length;
+  const resend = await post("/login/verify", jar, (f) => f.html.includes("Send a new code"), {});
+  const freshCode = await nextCode(seen);
+  jar = jarOf(resend.cookies, jar);
+  check("a new code can be sent", /^\d{6}$/.test(freshCode) && resend.location.includes("sent=1"), resend.location);
+  const oldCode = await post("/login/verify", jar, has("code"), { code: signInCode });
+  check("the earlier code stops working", oldCode.location.includes("error=wrong"), oldCode.location);
+
+  const right = await post("/login/verify", jar, has("code"), { code: freshCode });
   check("the right code signs in", right.cookies.some((c) => c.startsWith("wajibu_session=")), right.location);
-  const again = await post("/login/verify", ticket, has("code"), { code });
-  check("a used code is refused", again.location.includes("error=wrong"), again.location);
+  const again = await post("/login/verify", ticket, has("code"), { code: freshCode });
+  check("a used code is refused", /error=(expired|wrong)/.test(again.location), again.location);
 
   let last;
-  for (let i = 0; i < 6; i++) last = await post("/login/verify", ticket, has("code"), { code: "000000" });
+  for (let i = 0; i < 6; i++) last = await post("/login/verify", jar, has("code"), { code: "000000" });
   check("repeated wrong codes are locked out", last.location.includes("error=locked"), last.location);
 }
 
@@ -440,7 +467,9 @@ async function main() {
   const [ta, tc, th] = await Promise.all([token(admin.id), token(company.id), token(charity.id)]);
   if (LOAD) await seedLoad(company);
   console.log("Starting the site on port " + PORT + "...");
-  server = spawn("npx next dev -p " + PORT, { shell: true, stdio: "ignore", env: { ...process.env, SESSION_SECRET: SECRET } });
+  server = spawn("npx next dev -p " + PORT, { shell: true, stdio: ["ignore", "pipe", "pipe"], env: { ...process.env, SESSION_SECRET: SECRET } });
+  // Without an email key the server prints each message, which is how the test reads the sign-in codes.
+  for (const stream of [server.stdout, server.stderr]) stream.on("data", (d) => { serverLog += d.toString(); });
   if (!(await waitForServer())) throw new Error("the site did not start in time");
 
   console.log("\nPublic pages");
