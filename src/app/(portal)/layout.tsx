@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import "./portal.css";
 import PortalNav from "./PortalNav";
-import AdminSideNav, { type SideGroup } from "./AdminSideNav";
+import AdminSideNav, { AdminPageMark, type SideGroup } from "./AdminSideNav";
 import { getCurrentUser } from "@/lib/portal/session";
 import { db } from "@/lib/portal/db";
 import { logout } from "./auth-actions";
@@ -110,7 +110,10 @@ export default async function PortalLayout({ children }: { children: React.React
       {user?.role === "ADMIN" ? (
         <div className="pt-shell">
           <AdminSideNav groups={adminGroups} />
-          <div className="pt-shell-body">{children}</div>
+          <div className="pt-shell-body">
+            <AdminPageMark groups={adminGroups} />
+            {children}
+          </div>
         </div>
       ) : (
         children
