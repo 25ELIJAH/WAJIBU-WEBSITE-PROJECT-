@@ -5,6 +5,7 @@ import { z } from "zod";
 import { db } from "@/lib/portal/db";
 import { clearPendingSignIn, createPendingSignIn, createSession, destroySession, getCurrentUser, readPendingSignIn } from "@/lib/portal/session";
 import { checkCode, sendCode } from "@/lib/portal/two-step";
+import { codeMode } from "@/lib/portal/otp";
 import { hashPassword, passwordProblem, verifyPassword } from "@/lib/portal/password";
 import { audit } from "@/lib/portal/notify";
 import { sendMail } from "@/lib/portal/mail";
@@ -71,7 +72,7 @@ export async function login(formData: FormData) {
   }
 
   await db.auditLog.deleteMany({ where: { action: "login.failed", detail: email } });
-  if (user.totpEnabledAt) {
+  if (user.totpEnabledAt || codeMode(process.env).everyone) {
     await createPendingSignIn(user.id, safeNext(next) ?? "");
     const sent = await sendCode(user, "signin");
     if (sent === "failed") {

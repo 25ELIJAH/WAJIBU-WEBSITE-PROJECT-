@@ -4,6 +4,7 @@ import { redirect } from "next/navigation";
 import { SignJWT, jwtVerify } from "jose";
 import { db } from "./db";
 import type { Role } from "./constants";
+import { codeMode } from "./otp";
 
 export const SESSION_COOKIE = "wajibu_session";
 const MAX_AGE_SECONDS = 60 * 60 * 8; // 8 hours
@@ -59,7 +60,7 @@ export async function readPendingSignIn() {
     const { payload } = await jwtVerify(token, secretKey());
     if (typeof payload.pending !== "string") return null;
     const user = await db.user.findUnique({ where: { id: payload.pending } });
-    if (!user || !user.active || !user.totpEnabledAt) return null;
+    if (!user || !user.active || !(user.totpEnabledAt || codeMode(process.env).everyone)) return null;
     if (user.sessionsValidFrom && (payload.iat ?? 0) < user.sessionsValidFrom.getTime() / 1000) return null;
     return { user, next: String(payload.next ?? "") };
   } catch {

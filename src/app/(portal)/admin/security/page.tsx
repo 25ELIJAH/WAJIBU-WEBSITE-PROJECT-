@@ -1,5 +1,5 @@
 import { requireUser } from "@/lib/portal/session";
-import { maskEmail } from "@/lib/portal/otp";
+import { codeMode, maskEmail } from "@/lib/portal/otp";
 import { confirmTwoStep, resendEnableCode, sendTurnOffCode, startTwoStep, turnOffTwoStep } from "./actions";
 
 export const metadata = { title: "Two-step sign-in" };
@@ -26,6 +26,18 @@ export default async function SecurityPage({ searchParams }: { searchParams: Pro
   const { step, error, msg } = await searchParams;
   const on = !!user.totpEnabledAt;
   const confirming = !on && step === "confirm";
+
+  if (codeMode(process.env).everyone) {
+    return (
+      <main className="pt-main narrow" id="main">
+        <p className="pt-eyebrow">WAJIBU administration</p>
+        <h1 className="pt-title">Two-step sign-in</h1>
+        <p className="pt-sub">
+          Two-step sign-in is on for everyone. After the password, WAJIBU emails a 6-digit code. Yours goes to {maskEmail(user.email)}.
+        </p>
+      </main>
+    );
+  }
 
   return (
     <main className="pt-main narrow" id="main">

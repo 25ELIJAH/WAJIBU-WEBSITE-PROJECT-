@@ -467,7 +467,7 @@ async function main() {
   const [ta, tc, th] = await Promise.all([token(admin.id), token(company.id), token(charity.id)]);
   if (LOAD) await seedLoad(company);
   console.log("Starting the site on port " + PORT + "...");
-  server = spawn("npx next dev -p " + PORT, { shell: true, stdio: ["ignore", "pipe", "pipe"], env: { ...process.env, SESSION_SECRET: SECRET } });
+  server = spawn("npx next dev -p " + PORT, { shell: true, stdio: ["ignore", "pipe", "pipe"], env: { ...process.env, SESSION_SECRET: SECRET, SIGNIN_CODE: "off" } });
   // Without an email key the server prints each message, which is how the test reads the sign-in codes.
   for (const stream of [server.stdout, server.stderr]) stream.on("data", (d) => { serverLog += d.toString(); });
   if (!(await waitForServer())) throw new Error("the site did not start in time");

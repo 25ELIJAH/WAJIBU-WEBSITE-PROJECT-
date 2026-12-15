@@ -5,12 +5,13 @@ import { db } from "./db";
 import { secretKey } from "./session";
 import { emailConfigured, sendMail } from "./mail";
 import { renderEmail } from "./email-template";
-import { OTP_MINUTES, cleanCode, digest, newCode, sameDigest } from "./otp";
+import { OTP_MINUTES, cleanCode, codeMode, digest, newCode, sameDigest } from "./otp";
 
 const WINDOW_MS = 15 * 60 * 1000;
 const MAX_CODE_ATTEMPTS = 5;
 const MAX_SENDS = 5;
 const COOKIE = "wajibu_otp";
+export const LOCAL_CODE_COOKIE = "wajibu_otp_local";
 
 export type Purpose = "signin" | "enable" | "disable";
 type Who = { id: string; email: string; name: string };
@@ -38,6 +39,10 @@ export async function sendCode(user: Who, purpose: Purpose): Promise<"sent" | "l
     .sign(secretKey());
   (await cookies()).set(COOKIE, token, { httpOnly: true, sameSite: "strict", secure: process.env.NODE_ENV === "production", path: "/", maxAge: OTP_MINUTES * 60 });
 
+  if (codeMode(process.env).onScreen) {
+    (await cookies()).set(LOCAL_CODE_COOKIE, code, { httpOnly: true, sameSite: "strict", path: "/", maxAge: OTP_MINUTES * 60 });
+  }
+
   const { heading, line } = WORDS[purpose];
   const mail = renderEmail({
     heading,
@@ -47,7 +52,7 @@ export async function sendCode(user: Who, purpose: Purpose): Promise<"sent" | "l
   });
   const delivered = await sendMail({ to: user.email, subject: `${code} is your WAJIBU code`, ...mail });
   // Without an email key, local development prints the message in the server window instead of sending it.
-  return delivered || (!emailConfigured() && process.env.NODE_ENV !== "production") ? "sent" : "failed";
+  return delivered || codeMode(process.env).onScreen || (!emailConfigured() && process.env.NODE_ENV !== "production") ? "sent" : "failed";
 }
 
 /**
@@ -73,7 +78,9 @@ export async function checkCode(user: { id: string }, purpose: Purpose, input: s
   if (!sameDigest(claim.h, digest(secretKey(), user.id, purpose, code))) return "wrong";
 
   (await cookies()).set(COOKIE, "", { path: "/", maxAge: 0 });
-  await db.auditLog.deleteMany({ where: attempt });
+  (await cookies()).set(LOCAL_CODE_COOKIE, "", { path: "/", maxAge: 0 });
+  // a finished sign-in also clears the count of codes sent, so signing in often is never blocked
+  await db.auditLog.deleteMany({ where: { action: { in: ["twostep.failed", "twostep.sent"] }, detail: user.id } });
   return "ok";
 }
 

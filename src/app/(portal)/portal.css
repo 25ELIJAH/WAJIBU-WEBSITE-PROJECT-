@@ -584,3 +584,28 @@ details.pt-card[open] { border-color: var(--line-strong); }
   .pt-conn-dl dt { padding: 14px 0 2px; font-size: 13px; }
   .pt-conn-dl dd { padding: 0 0 6px; border-top: 0; }
 }
+
+/* sign-in on laptops: a smaller card that fits the screen without scrolling */
+@media (min-width: 901px) {
+  .pt-auth { grid-template-columns: minmax(0, 390px) minmax(0, 520px); padding: 24px; }
+  .pt-auth-main { padding: 34px 40px; border-radius: 30px 0 0 30px; }
+  .pt-auth-side { border-radius: 0 30px 30px 0; padding: 10px 10px 10px 0; }
+  .pt-auth-main .pt-title { font-size: 31px; }
+  .pt-auth-main .pt-sub { margin: 8px auto 20px; font-size: 14px; }
+}
+@media (min-width: 901px) and (max-height: 820px) {
+  .pt-auth { padding: 14px 24px; }
+  .pt-auth-main { padding: 20px 36px; }
+  .pt-auth-brand { gap: 4px; margin-bottom: 8px; }
+  .pt-auth-brand img { width: 36px; height: 36px; }
+  .pt-auth-brand b { font-size: 16px; }
+  .pt-auth-main .pt-title { font-size: 26px; }
+  .pt-auth-main .pt-sub { margin: 6px auto 14px; font-size: 13px; line-height: 1.5; }
+  .pt-auth-main .pt-form { gap: 10px; }
+  .pt-auth-main .pt-field { gap: 4px; }
+  .pt-auth-main .pt-field input:not([type="checkbox"]):not([type="radio"]), .pt-auth-main .pt-field select { padding: 10px 16px; font-size: 14px; }
+  .pt-auth-main .pt-btn { padding: 11px 20px; font-size: 13px; }
+}
+.pt-otp-local { margin: 0 0 14px; padding: 10px 14px; border-radius: 12px; background: rgba(212, 160, 23, .16); color: #5c4304; font-size: 13px; text-align: center; text-shadow: none; }
+.pt-otp-local b { display: block; font-size: 24px; letter-spacing: 6px; }
+@media (min-width: 901px) { .pt-photo { min-height: min(520px, calc(100svh - 50px)); border-radius: 22px; } }

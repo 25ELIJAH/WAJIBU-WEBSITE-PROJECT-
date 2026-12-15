@@ -1,5 +1,17 @@
 import { createHmac, randomInt, timingSafeEqual } from "node:crypto";
 
+/**
+ * When the emailed code is asked for. Once email is set up, everyone gets one at every sign-in. Without an email key on a
+ * developer's own computer (local database, not on Vercel) the code is shown on the page so sign-in can be tried.
+ * SIGNIN_CODE=off goes back to asking only the people who turned it on.
+ */
+export function codeMode(env: Record<string, string | undefined>) {
+  if (env.SIGNIN_CODE === "off") return { everyone: false, onScreen: false };
+  const configured = !!env.RESEND_API_KEY;
+  const onScreen = !configured && !env.VERCEL && (env.DATABASE_URL ?? "").startsWith("file:");
+  return { everyone: configured || onScreen, onScreen };
+}
+
 /** How long an emailed code works. */
 export const OTP_MINUTES = 10;
 

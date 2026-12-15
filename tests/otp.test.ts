@@ -1,6 +1,6 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { cleanCode, digest, maskEmail, newCode, sameDigest } from "../src/lib/portal/otp";
+import { cleanCode, codeMode, digest, maskEmail, newCode, sameDigest } from "../src/lib/portal/otp";
 
 const key = new TextEncoder().encode("test-key-test-key-test-key-test-key-1234");
 
@@ -28,4 +28,12 @@ test("otp: a fingerprint only matches the same person, purpose and code", () => 
 test("otp: the address shown on screen is masked", () => {
   assert.equal(maskEmail("easterjames420@gmail.com"), "ea" + "•".repeat(12) + "@gmail.com");
   assert.ok(!maskEmail("ab@x.com").startsWith("ab@"));
+});
+
+test("otp: everyone is asked for a code once email is set up; on screen only on a local computer", () => {
+  assert.deepEqual(codeMode({ RESEND_API_KEY: "x", VERCEL: "1" }), { everyone: true, onScreen: false });
+  assert.deepEqual(codeMode({ DATABASE_URL: "file:./dev.db" }), { everyone: true, onScreen: true });
+  assert.deepEqual(codeMode({ VERCEL: "1", DATABASE_URL: "file:./dev.db" }), { everyone: false, onScreen: false });
+  assert.deepEqual(codeMode({ DATABASE_URL: "postgres://x" }), { everyone: false, onScreen: false });
+  assert.deepEqual(codeMode({ RESEND_API_KEY: "x", SIGNIN_CODE: "off" }), { everyone: false, onScreen: false });
 });
