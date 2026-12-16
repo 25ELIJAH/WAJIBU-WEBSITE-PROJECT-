@@ -106,7 +106,7 @@ export default function HomePage() {
           </div>
           <div>
             <h2>We have sat on both sides of the review</h2>
-            <p className="lead">WAJIBU was founded by regulatory lawyers and risk professionals. We know what the FCA looks for and where firms fall short.</p>
+            <p className="lead">Regulatory lawyers and risk professionals. We know what the FCA looks for.</p>
             <p className="actions">
               <Link href="/about" className="more">
                 About us
@@ -136,7 +136,7 @@ export default function HomePage() {
         <div className="wrap">
           <div className="head">
             <h2>The frameworks we work in</h2>
-            <p className="lead">One programme of work, mapped to the standards your board, lenders and regulator ask about.</p>
+            <p className="lead">One programme, mapped to every standard you answer to.</p>
           </div>
           <ul className="tags">
             {["FCA Consumer Duty", "Anti-Greenwashing Rule", "Modern Slavery Act", "CSRD", "ISSB", "TCFD", "GRI", "SASB", "SECR", "Science Based Targets", "UK Stewardship Code", "UN SDGs"].map((f) => (
@@ -176,7 +176,7 @@ export default function HomePage() {
         <div className="wrap split">
           <div>
             <h2>The WAJIBU portal</h2>
-            <p className="lead">A private space where companies find charities that fit their values, and charities are seen.</p>
+            <p className="lead">A private space where companies and charities find each other.</p>
             <div className="actions">
               <Link href="/login" className="btn">
                 Portal login

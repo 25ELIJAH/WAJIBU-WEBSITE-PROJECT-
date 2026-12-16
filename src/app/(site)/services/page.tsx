@@ -44,8 +44,8 @@ const CORE = [
 ];
 
 const MORE = [
-  ["ESG training", "Board masterclasses, management workshops and staff e-learning, in person or online."],
-  ["ESG audits", "Independent review of performance, data, disclosure and greenwashing risk, with a 90 day plan. 4 to 10 weeks."],
+  ["ESG training", "For boards, managers and staff. In person or online."],
+  ["ESG audits", "Independent review of data, disclosure and greenwashing risk. 90 day plan in 4 to 10 weeks."],
   ["ESG advisory", "A retained senior adviser for your board, deals, investors and difficult moments."],
 ];
 

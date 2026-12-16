@@ -207,6 +207,12 @@ html { scroll-behavior: smooth; scroll-padding-top: 7rem; }
   .form { grid-template-columns: minmax(0, 1fr); }
   .rows li { grid-template-columns: minmax(0, 1fr); }
   .news button, .news input { flex-basis: 100%; }
+  .ft { padding: 2.2rem 0 4.5rem; }
+  .ft-top { gap: 1.5rem; padding-bottom: 1.6rem; }
+  .ft address { margin-top: .8rem; font-size: .88rem; }
+  .ft-links { grid-template-columns: repeat(3, 1fr); gap: 0 .5rem; font-size: .9rem; }
+  .ft-base { gap: .6rem; padding-top: 1rem; font-size: .75rem; }
+  .ft-base span:last-child { gap: .4rem 1.1rem; }
 }
 /* Phones and tablets: the logo and three lines. The pages and portal login open on a clear glass panel. */
 .hd-menu { display: none; }

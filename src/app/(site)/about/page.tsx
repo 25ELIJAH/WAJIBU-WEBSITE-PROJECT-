@@ -44,8 +44,8 @@ export default function AboutPage() {
             <h2>Why we exist</h2>
           </div>
           <div>
-            <p className="lead">WAJIBU was founded by regulatory lawyers and risk professionals who built compliance frameworks inside regulated firms.</p>
-            <p className="lead">No templates. We start with an honest assessment, then build the framework and the evidence.</p>
+            <p className="lead">Founded by regulatory lawyers and risk professionals from inside regulated firms.</p>
+            <p className="lead">No templates. We assess, build the framework, then evidence it.</p>
             <ul className="list">
               {CAPABILITIES.map(([title, text]) => (
                 <li key={title}>
