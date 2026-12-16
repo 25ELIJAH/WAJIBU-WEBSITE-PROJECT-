@@ -63,6 +63,13 @@ if (task === "generate") {
   run(`npx prisma generate${schemaArg}`);
   // On a hosted build with a Postgres database, apply pending migrations automatically.
   if (postgres) migrate();
+  if (postgres && process.env.VERCEL_ENV === "production" && process.env.BOOTSTRAP_ADMIN_EMAIL) {
+    try {
+      run("node scripts/bootstrap-admin.mjs", { ...process.env, DATABASE_URL: directUrl });
+    } catch {
+      console.warn("Bootstrap admin: could not run. The deploy continues.");
+    }
+  }
   run("npx next build");
 } else {
   throw new Error("Usage: node scripts/db.mjs generate|deploy|build");

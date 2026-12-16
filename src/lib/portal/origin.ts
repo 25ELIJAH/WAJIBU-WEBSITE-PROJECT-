@@ -18,7 +18,8 @@ export async function absoluteUrl(path: string): Promise<string | null> {
 }
 
 export async function siteOrigin(): Promise<string> {
-  const configured = process.env.NEXT_PUBLIC_SITE_URL?.replace(/\/$/, "");
+  // MAIL_LINK_URL overrides the address in emails only, for while the public domain is not pointing at this site yet.
+  const configured = (process.env.MAIL_LINK_URL || process.env.NEXT_PUBLIC_SITE_URL)?.replace(/\/$/, "");
   if (process.env.NODE_ENV === "production") {
     if (!configured) throw new Error("NEXT_PUBLIC_SITE_URL must be set in production (used in emailed links).");
     return configured;
