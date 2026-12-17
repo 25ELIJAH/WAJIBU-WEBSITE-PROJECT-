@@ -636,3 +636,56 @@ details.pt-card[open] { border-color: var(--line-strong); }
   .pt-admin .pt-panel h2 { font-size: 19px; }
   .pt-admin .pt-btn { padding: 8px 16px; font-size: 12.5px; }
 }
+
+/* ---- premium glass: frosted menu, bar and cards over a soft wash of the brand colours ---- */
+@media screen {
+  .pt-signed { isolation: isolate; }
+  .pt-signed::before { content: ""; position: fixed; inset: 0; z-index: -1; pointer-events: none;
+    background:
+      radial-gradient(48% 55% at 6% 62%, rgba(12, 69, 48, .30), transparent 70%),
+      radial-gradient(42% 48% at 96% 26%, rgba(212, 160, 23, .28), transparent 70%),
+      radial-gradient(55% 50% at 66% 104%, rgba(12, 69, 48, .22), transparent 70%),
+      linear-gradient(rgba(248, 246, 240, .76), rgba(248, 246, 240, .76)),
+      url(/images/sky/city-dusk.jpg) center / cover no-repeat,
+      var(--cream); }
+  .pt-signed .pt-head { background: rgba(7, 43, 30, .68); border-bottom: 1px solid rgba(229, 196, 106, .55); -webkit-backdrop-filter: blur(18px) saturate(1.35); backdrop-filter: blur(18px) saturate(1.35); box-shadow: 0 10px 30px -18px rgba(7, 43, 30, .7); }
+  .pt-signed :is(.pt-card, .pt-panel, .pt-statcard, .pt-charity, .pt-facts, .pt-tablewrap) {
+    background: linear-gradient(145deg, rgba(255, 255, 255, .64), rgba(255, 255, 255, .38));
+    border: 1px solid rgba(255, 255, 255, .9);
+    -webkit-backdrop-filter: blur(24px) saturate(1.6); backdrop-filter: blur(24px) saturate(1.6);
+    box-shadow: 0 0 0 1px rgba(7, 43, 30, .055), 0 14px 34px -20px rgba(7, 43, 30, .34), inset 0 1px 0 rgba(255, 255, 255, .95); }
+  .pt-signed :is(a.pt-card, .pt-statcard, .pt-charity):hover { border-color: rgba(212, 160, 23, .75); }
+}
+@media screen and (min-width: 761px) {
+  .pt-signed:not(.pt-admin) .pt-head-in { min-height: 78px; }
+  .pt-signed:not(.pt-admin) .pt-nav a, .pt-signed:not(.pt-admin) .pt-nav button { border-radius: 999px; transition: background .2s, color .2s; }
+  .pt-signed:not(.pt-admin) .pt-nav a:hover, .pt-signed:not(.pt-admin) .pt-nav button:hover { background: rgba(255, 255, 255, .1); }
+  .pt-signed:not(.pt-admin) .pt-nav a[aria-current="page"] { background: rgba(255, 255, 255, .14); box-shadow: inset 0 0 0 1px rgba(229, 196, 106, .45); }
+}
+@media screen and (min-width: 1001px) {
+  .pt-admin .pt-side {
+    display: flex; flex-direction: column; box-sizing: border-box;
+    height: calc(100vh - 76px); max-height: none; padding: 16px 10px; border-radius: 22px;
+    background: linear-gradient(165deg, rgba(14, 78, 54, .70), rgba(7, 43, 30, .64) 60%, rgba(7, 43, 30, .74));
+    border: 1px solid rgba(255, 255, 255, .28);
+    -webkit-backdrop-filter: blur(28px) saturate(1.7); backdrop-filter: blur(28px) saturate(1.7);
+    box-shadow: 0 24px 48px -26px rgba(7, 43, 30, .65), inset 0 1px 0 rgba(255, 255, 255, .24), inset 0 0 0 1px rgba(229, 196, 106, .12); }
+  .pt-admin .pt-side-list { flex: 1 0 auto; display: flex; flex-direction: column; justify-content: space-between; gap: 10px; }
+  .pt-admin .pt-side-group + .pt-side-group { border-top: 1px solid rgba(255, 255, 255, .1); padding-top: clamp(8px, 1.4vh, 16px); }
+  .pt-admin .pt-side a { padding: clamp(4px, calc(2.6vh - 12px), 10px) 10px; border-radius: 11px; }
+  .pt-admin .pt-side a:hover { background: rgba(255, 255, 255, .11); box-shadow: inset 0 0 0 1px rgba(255, 255, 255, .14); }
+  .pt-admin .pt-side a[aria-current="page"] { background: linear-gradient(135deg, #F1D98C, var(--golds)); color: var(--gdp); box-shadow: 0 8px 20px -10px rgba(229, 196, 106, .8), inset 0 1px 0 rgba(255, 255, 255, .6); }
+}
+@media screen and (min-width: 761px) {
+  .pt-signed:not(.pt-admin) .pt-nav a, .pt-signed:not(.pt-admin) .pt-nav button { align-self: center; min-height: 40px; height: auto; padding-left: 14px; padding-right: 14px; border-bottom-color: transparent; }
+}
+@media screen and (min-width: 1101px) {
+  .pt-signed:not(.pt-admin) .fc:not(.placed) { top: 92px; }
+}
+@media screen and (min-width: 1001px) {
+  /* the menu starts right under the top bar, frosted over the London photo */
+  .pt-admin > .pt-banner { --strip: clamp(96px, 14vw, 190px); height: var(--strip); margin-bottom: calc(-1 * var(--strip)); }
+  .pt-admin .pt-shell { position: relative; }
+  .pt-admin .pt-shell-body { padding-top: clamp(96px, 14vw, 190px); }
+  .pt-admin .pt-side { top: 82px; height: calc(100vh - 94px); }
+}
