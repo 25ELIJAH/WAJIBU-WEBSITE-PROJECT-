@@ -1,7 +1,6 @@
 import Link from "next/link";
 import { redirect } from "next/navigation";
 import AuthSide from "../../AuthSide";
-import AuthBrand from "../../AuthBrand";
 import CodeForm from "./CodeForm";
 import { readPendingSignIn } from "@/lib/portal/session";
 import { cookies } from "next/headers";
@@ -30,14 +29,13 @@ export default async function VerifyPage({ searchParams }: { searchParams: Promi
     <main className="pt-auth" id="main">
       <AuthSide sky="city" />
       <div className="pt-auth-main">
-      <AuthBrand />
-        <p className="pt-eyebrow">Two-step sign-in</p>
+        <CodeForm action={verifySignInCode} errors={ERRORS}>
         <h1 className="pt-title">Check your email</h1>
         <p className="pt-sub">WAJIBU sent a 6-digit code to {maskEmail(pending.user.email)}. It lasts 10 minutes.</p>
         {sent && !error && <div className="pt-msg ok" role="status">A new code is on its way.</div>}
         {error && <div className="pt-msg err" role="alert">{ERRORS[error] ?? ERRORS.wrong}</div>}
         {localCode && <div className="pt-otp-local">Email is not set up on this computer, so your code is shown here:<b>{localCode}</b></div>}
-        <CodeForm action={verifySignInCode} errors={ERRORS} />
+        </CodeForm>
         <form action={resendSignInCode} style={{ marginTop: 16 }}>
           <button type="submit" className="pt-btn small ghost">Send a new code</button>
         </form>

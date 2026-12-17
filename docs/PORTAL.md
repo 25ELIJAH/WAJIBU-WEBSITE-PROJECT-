@@ -90,7 +90,7 @@ Photos are stored in the database, so no separate file storage is needed.
 
 ## Security notes
 
-- Passwords are hashed with bcrypt (cost 12); minimum 10 characters; temporary passwords force a change at first sign-in.
+- Passwords are hashed with bcrypt (cost 12); minimum 12 characters, checked against known data leaks; 5 wrong passwords lock the address for 15 minutes; sessions end after 30 minutes without activity; temporary passwords force a change at first sign-in.
 - Sessions are signed (HS256) httpOnly cookies, 8 hours, re-checked against the database on every request, so suspending
   an account takes effect immediately. `/portal`, `/admin` and `/api/portal` redirect to sign-in without a cookie.
 - Every admin action re-checks the ADMIN role on the server; companies can act only on their own shortlist and requests.

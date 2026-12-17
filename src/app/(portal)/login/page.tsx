@@ -12,6 +12,7 @@ const ERRORS: Record<string, string> = {
   invalid: "That email and password combination was not recognised.",
   locked: "Too many attempts. Please wait 15 minutes and try again.",
   expired: "That took too long. Please sign in again.",
+  idle: "You were signed out after 30 minutes without activity. Please sign in again.",
   mail: "We could not send your sign-in code. Try again, or ask another WAJIBU administrator for help.",
 };
 

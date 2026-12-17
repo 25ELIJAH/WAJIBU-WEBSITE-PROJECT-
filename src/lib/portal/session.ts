@@ -5,6 +5,7 @@ import { SignJWT, jwtVerify } from "jose";
 import { db } from "./db";
 import type { Role } from "./constants";
 import { codeMode } from "./otp";
+import { SEEN_COOKIE, isIdle, lastSeen } from "./idle";
 
 export const SESSION_COOKIE = "wajibu_session";
 const MAX_AGE_SECONDS = 60 * 60 * 8; // 8 hours
@@ -85,6 +86,8 @@ export async function getCurrentUser() {
   try {
     const { payload } = await jwtVerify(token, secretKey());
     if (typeof payload.uid !== "string") return null;
+    const session = { uid: payload.uid, iat: payload.iat ?? 0 };
+    if (isIdle(await lastSeen(session, (await cookies()).get(SEEN_COOKIE)?.value, secretKey()), Math.floor(Date.now() / 1000))) return null;
     const user = await db.user.findUnique({
       where: { id: payload.uid },
       include: { organisation: true },

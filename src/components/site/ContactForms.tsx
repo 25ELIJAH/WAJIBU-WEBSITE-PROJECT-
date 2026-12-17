@@ -66,6 +66,7 @@ export default function ContactForms() {
     e.preventDefault();
     const fields: Record<string, string> = { subject: form.subject };
     for (const [name, value] of new FormData(e.currentTarget).entries()) fields[name] = String(value);
+    if (fields.botcheck) return router.push(`/thank-you?for=${form.id}`); // only a script ticks the hidden box
     setState("sending");
     if (await sendForm(fields)) router.push(`/thank-you?for=${form.id}`);
     else setState("failed");
@@ -112,6 +113,7 @@ export default function ContactForms() {
             )}
           </label>
         ))}
+        <input type="checkbox" name="botcheck" aria-label="Leave unticked" tabIndex={-1} autoComplete="off" aria-hidden="true" style={{ display: "none" }} />
         <label className="wide check">
           <input type="checkbox" name="consent" value="yes" required />
           <span>

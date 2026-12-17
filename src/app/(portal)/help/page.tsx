@@ -47,7 +47,7 @@ const FAQ: { q: string; a: React.ReactNode }[] = [
       <>
         Use <Link href="/forgot-password" style={{ textDecoration: "underline" }}>Forgot your password?</Link> on the sign-in page. We email a one-time link that works
         for one hour and only once. If the email does not arrive, WAJIBU can reset your password for you; contact Admin1@wajibu.uk. A password needs at least
-        10 characters with upper-case, lower-case and a number. Changing your password signs you out everywhere else.
+        12 characters with upper-case, lower-case and a number. Changing your password signs you out everywhere else.
       </>
     ),
   },

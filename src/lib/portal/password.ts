@@ -6,7 +6,7 @@ export const verifyPassword = (plain: string, hash: string) => bcrypt.compare(pl
 
 /** Strength rule used everywhere a password is set. */
 export function passwordProblem(pw: string): string | null {
-  if (pw.length < 10) return "Use at least 10 characters.";
+  if (pw.length < 12) return "Use at least 12 characters.";
   if (!/[a-z]/.test(pw) || !/[A-Z]/.test(pw) || !/[0-9]/.test(pw)) return "Include upper-case, lower-case and a number.";
   return null;
 }

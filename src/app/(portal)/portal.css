@@ -721,3 +721,29 @@ details.pt-card[open] { border-color: var(--line-strong); }
   .pt-code[data-phase="failed"] .pt-code-row { background: #5A1512; }
 }
 @media (prefers-reduced-motion: reduce) { .pt-code *, .pt-code-row { animation: none !important; transition: none !important; } }
+
+/* sign-in code: the globe of digits above the boxes */
+.pt-sphere { position: relative; width: 124px; height: 124px; margin: -6px auto 4px; color: #0A3D2A; transition: color .4s; }
+.pt-sphere[data-phase="failed"] { color: #B3261E; animation: pt-code-shake .42s ease; }
+.pt-sphere canvas { display: block; width: 100%; height: 100%; color: inherit; transition: color .4s; }
+.pt-sphere img { position: absolute; left: 50%; top: 50%; width: 34px; height: 34px; border-radius: 50%; transform: translate(-50%, -50%); box-shadow: 0 0 0 1.5px #D4A017, 0 6px 16px -6px rgba(7, 43, 30, .6); transition: opacity .3s, transform .4s; }
+.pt-sphere[data-phase="checking"] img { animation: pt-sphere-pulse 1s ease-in-out infinite; }
+@keyframes pt-sphere-pulse { 50% { transform: translate(-50%, -50%) scale(1.12); } }
+.pt-sphere[data-phase="passed"] img { opacity: 0; transform: translate(-50%, -50%) scale(.4); }
+.pt-sphere svg { position: absolute; left: 50%; top: 50%; width: 84px; height: 84px; transform: translate(-50%, -50%); fill: none; stroke: #0F7A4F; stroke-width: 2.4; stroke-linecap: round; stroke-linejoin: round; opacity: 0; border-radius: 50%; }
+.pt-sphere svg > * { stroke-dasharray: 1; stroke-dashoffset: 1; }
+.pt-sphere[data-phase="passed"] svg { opacity: 1; animation: pt-sphere-glow 1.4s .35s ease both; }
+.pt-sphere[data-phase="passed"] svg circle { animation: pt-sphere-draw .7s .2s cubic-bezier(.5, .1, .2, 1) forwards; }
+.pt-sphere[data-phase="passed"] svg path { animation: pt-sphere-draw .45s .75s cubic-bezier(.5, .1, .2, 1) forwards; }
+@keyframes pt-sphere-draw { to { stroke-dashoffset: 0; } }
+@keyframes pt-sphere-glow { 50% { box-shadow: 0 0 38px 10px rgba(46, 204, 138, .38); } 100% { box-shadow: 0 0 26px 4px rgba(46, 204, 138, .2); } }
+@media (max-width: 900px) {
+  .pt-sphere { color: #fff; }
+  .pt-sphere[data-phase="failed"] { color: #FF8A80; }
+  .pt-sphere svg { stroke: #5EE6A8; }
+}
+@media (min-width: 901px) and (max-height: 820px) { .pt-sphere { width: 108px; height: 108px; margin: -4px auto 0; } .pt-sphere svg { width: 74px; height: 74px; } }
+@media (prefers-reduced-motion: reduce) {
+  .pt-sphere, .pt-sphere * { animation: none !important; transition: none !important; }
+  .pt-sphere[data-phase="passed"] svg > * { stroke-dashoffset: 0; }
+}

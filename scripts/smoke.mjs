@@ -364,6 +364,16 @@ async function edgeTests({ ta, tc, company }) {
   const inactive = await get("/portal", tc);
   await prisma.user.update({ where: { id: company.id }, data: { active: true } });
   check("a deactivated login is locked out", inactive.status >= 300 && inactive.status < 400, `status ${inactive.status}`);
+
+  // half an hour without activity signs the session out; recent activity keeps it open
+  const old = await token(company.id, 40 * 60);
+  const idle = await fetch(BASE + "/portal", { redirect: "manual", headers: { cookie: `wajibu_session=${old}` } });
+  check("a session unused for 30 minutes is signed out", redirected(idle) && (idle.headers.get("location") ?? "").includes("error=idle"), `status ${idle.status}`);
+  const iat = JSON.parse(Buffer.from(old.split(".")[1], "base64url").toString()).iat;
+  const seen = await new SignJWT({ seen: company.id, sid: iat, at: Math.floor(Date.now() / 1000) - 5 * 60 }).setProtectedHeader({ alg: "HS256" }).sign(secret);
+  const inUse = await fetch(BASE + "/portal", { redirect: "manual", headers: { cookie: `wajibu_session=${old}; wajibu_seen=${seen}` } });
+  check("a session used 5 minutes ago stays signed in", inUse.status === 200, `status ${inUse.status}`);
+  check("using the portal restarts the 30 minutes", inUse.headers.getSetCookie().some((c) => c.startsWith("wajibu_seen=")));
 }
 
 const mailedCodes = () => [...serverLog.matchAll(/Your code: (\d{6})/g)].map((m) => m[1]);
@@ -451,6 +461,15 @@ async function twoStepTests({ admin }) {
   let last;
   for (let i = 0; i < 6; i++) last = await post("/login/verify", jar, has("code"), { code: "000000" });
   check("repeated wrong codes are locked out", last.location.includes("error=locked"), last.location);
+
+  // five wrong passwords lock the address, even for the right password
+  await prisma.auditLog.deleteMany({ where: { action: { in: ["login.failed", "login.failed.ip"] } } });
+  const tries = [];
+  for (let i = 0; i < 5; i++) tries.push(await post("/login", "", has("email"), { email: admin.email, password: "Not-the-password-1" }));
+  check("the first five wrong passwords are simply refused", tries.every((t) => t.location.includes("error=invalid")), tries.map((t) => t.location).join(" "));
+  const sixth = await post("/login", "", has("email"), { email: admin.email, password });
+  check("after five wrong passwords the account is locked", sixth.location.includes("error=locked"), sixth.location);
+  await prisma.auditLog.deleteMany({ where: { action: { in: ["login.failed", "login.failed.ip"] } } });
 }
 
 async function main() {

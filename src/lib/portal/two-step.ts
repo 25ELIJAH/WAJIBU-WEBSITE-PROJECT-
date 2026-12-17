@@ -50,7 +50,7 @@ export async function sendCode(user: Who, purpose: Purpose): Promise<"sent" | "l
     code,
     note: "If this was not you, do not share the code. Change your password and tell Admin1@wajibu.uk. WAJIBU will never ask you for this code.",
   });
-  const delivered = await sendMail({ to: user.email, subject: `${code} is your WAJIBU code`, ...mail });
+  const delivered = await sendMail({ to: user.email, subject: `${code} is your WAJIBU code`, logAs: "WAJIBU sign-in code", ...mail });
   // Without an email key, local development prints the message in the server window instead of sending it.
   return delivered || codeMode(process.env).onScreen || (!emailConfigured() && process.env.NODE_ENV !== "production") ? "sent" : "failed";
 }

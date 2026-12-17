@@ -11,7 +11,8 @@ export const dynamic = "force-dynamic";
 const ERRORS: Record<string, string> = {
   missing: "Please fill in both fields.",
   mismatch: "The two passwords do not match.",
-  weak: "Use at least 10 characters with upper-case, lower-case and a number.",
+  weak: "Use at least 12 characters with upper-case, lower-case and a number.",
+  leaked: "That password has appeared in a data leak on another website, so it is not safe. Please choose a different one.",
 };
 
 export default async function ResetPasswordPage({ searchParams }: { searchParams: Promise<{ token?: string; error?: string }> }) {
@@ -51,7 +52,7 @@ export default async function ResetPasswordPage({ searchParams }: { searchParams
         <div className="pt-field">
           <label htmlFor="next">New password</label>
           <input id="next" name="next" type="password" autoComplete="new-password" required minLength={10} />
-          <span className="pt-hint">At least 10 characters, with upper-case, lower-case and a number.</span>
+          <span className="pt-hint">At least 12 characters, with upper-case, lower-case and a number.</span>
         </div>
         <div className="pt-field">
           <label htmlFor="confirm">Confirm new password</label>

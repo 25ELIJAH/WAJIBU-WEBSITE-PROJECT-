@@ -7,6 +7,7 @@ import { clearPendingSignIn, createPendingSignIn, createSession, destroySession,
 import { checkCode, sendCode } from "@/lib/portal/two-step";
 import { codeMode } from "@/lib/portal/otp";
 import { hashPassword, passwordProblem, verifyPassword } from "@/lib/portal/password";
+import { passwordLeaked } from "@/lib/portal/leaked";
 import { audit } from "@/lib/portal/notify";
 import { finishSignIn } from "@/lib/portal/finish-sign-in";
 import { sendMail } from "@/lib/portal/mail";
@@ -18,7 +19,7 @@ import { headers } from "next/headers";
 // Throttle: failed sign-ins are already recorded in the audit log, so the limit is enforced from the
 // database and holds across server instances and restarts.
 const WINDOW_MS = 15 * 60 * 1000;
-const MAX_ATTEMPTS = 8;
+const MAX_ATTEMPTS = 5;
 
 // A second limit per network address, so one source cannot try many different accounts one after another.
 const MAX_ATTEMPTS_PER_IP = 25;
@@ -142,6 +143,7 @@ export async function changePassword(formData: FormData) {
   if (passwordProblem(next)) redirect("/portal/account?error=weak");
   if (!(await verifyPassword(current, user.passwordHash))) redirect("/portal/account?error=current");
   if (current === next) redirect("/portal/account?error=same");
+  if (await passwordLeaked(next)) redirect("/portal/account?error=leaked");
 
   await db.user.update({
     where: { id: user.id },
@@ -202,6 +204,7 @@ export async function resetWithToken(formData: FormData) {
   if (!next || !confirm) back("missing");
   if (next !== confirm) back("mismatch");
   if (passwordProblem(next)) back("weak");
+  if (await passwordLeaked(next)) back("leaked");
 
   const user = reset.user;
   await db.$transaction([

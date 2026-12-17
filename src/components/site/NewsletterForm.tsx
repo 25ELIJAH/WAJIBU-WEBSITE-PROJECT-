@@ -22,7 +22,9 @@ export default function NewsletterForm({ button = "Subscribe" }: { button?: stri
 
   async function onSubmit(e: React.FormEvent<HTMLFormElement>) {
     e.preventDefault();
-    const email = String(new FormData(e.currentTarget).get("email") ?? "");
+    const data = new FormData(e.currentTarget);
+    if (data.get("botcheck")) return router.push("/thank-you?for=newsletter"); // only a script ticks the hidden box
+    const email = String(data.get("email") ?? "");
     setState("sending");
     if (await subscribe(email, pathname)) router.push("/thank-you?for=newsletter");
     else setState("failed");
@@ -31,6 +33,7 @@ export default function NewsletterForm({ button = "Subscribe" }: { button?: stri
   return (
     <form className="news" onSubmit={onSubmit}>
       <input type="email" name="email" placeholder="Email address" aria-label="Email address" autoComplete="email" required maxLength={200} />
+      <input type="checkbox" name="botcheck" aria-label="Leave unticked" tabIndex={-1} autoComplete="off" aria-hidden="true" style={{ display: "none" }} />
       <button type="submit" disabled={state === "sending"}>
         {state === "sending" ? "Sending" : button}
       </button>

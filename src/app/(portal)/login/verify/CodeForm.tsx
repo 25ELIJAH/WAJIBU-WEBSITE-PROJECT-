@@ -1,8 +1,7 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
-
-type Phase = "typing" | "checking" | "passed" | "failed";
+import DigitSphere, { type Phase } from "./DigitSphere";
 type Answer = { ok: true; to: string } | { ok: false; error: string };
 
 const GLYPHS = "0123456789ABCDEFGHJKLMNPRSTUVWXYZ";
@@ -12,8 +11,9 @@ const wait = (ms: number) => new Promise<void>((done) => setTimeout(done, ms));
 /**
  * Six boxes that join into one bar while the code is checked, then spell PASSED or FAILED. One real input sits on top, so
  * pasting, phone autofill and screen readers work as normal, and without JavaScript the form still posts to the action.
+ * The page heading and messages come in as children and sit between the globe of digits and the boxes.
  */
-export default function CodeForm({ action, errors }: { action: (data: FormData) => void; errors: Record<string, string> }) {
+export default function CodeForm({ action, errors, children }: { action: (data: FormData) => void; errors: Record<string, string>; children: React.ReactNode }) {
   const input = useRef<HTMLInputElement>(null);
   const busy = useRef(false);
   const [ready, setReady] = useState(false);
@@ -58,7 +58,7 @@ export default function CodeForm({ action, errors }: { action: (data: FormData) 
     setPhase(answer.ok ? "passed" : "failed");
     setShown(answer.ok ? "PASSED" : "FAILED");
     if (answer.ok) {
-      await wait(1300);
+      await wait(1900);
       window.location.assign(answer.to);
       return;
     }
@@ -72,6 +72,9 @@ export default function CodeForm({ action, errors }: { action: (data: FormData) 
 
   if (!ready)
     return (
+      <>
+      <DigitSphere phase="typing" />
+      {children}
       <form action={action} className="pt-card pt-form">
         <div className="pt-field">
           <label htmlFor="code">Code</label>
@@ -79,11 +82,15 @@ export default function CodeForm({ action, errors }: { action: (data: FormData) 
         </div>
         <button type="submit" className="pt-btn">Continue</button>
       </form>
+      </>
     );
 
   const typing = phase === "typing";
   const chars = typing ? code : shown;
   return (
+    <>
+    <DigitSphere phase={phase} />
+    {children}
     <form
       className="pt-card pt-form"
       onSubmit={(e) => {
@@ -121,5 +128,6 @@ export default function CodeForm({ action, errors }: { action: (data: FormData) 
       </div>
       <button type="submit" className="pt-btn" disabled={!typing || code.length !== 6}>Continue</button>
     </form>
+    </>
   );
 }

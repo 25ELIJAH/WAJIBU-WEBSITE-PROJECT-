@@ -1,6 +1,6 @@
 import "server-only";
 
-type Mail = { to: string | string[]; subject: string; text: string; html?: string; headers?: Record<string, string> };
+type Mail = { to: string | string[]; subject: string; /** What the Activity log calls this message if it fails, when the subject holds something secret. */ logAs?: string; text: string; html?: string; headers?: Record<string, string> };
 type Payload = { from: string; to: string[]; subject: string; text: string; html?: string; headers?: Record<string, string> };
 export type SendResult = { ok: boolean; status: number | null };
 
@@ -44,7 +44,7 @@ export async function sendWithRetry(
  * in-app notifications are always created regardless. A failed delivery never breaks the action that
  * triggered it, but it is written to the Activity log (subject only, never the message) so WAJIBU can see it.
  */
-export async function sendMail({ to, subject, text, html, headers }: Mail): Promise<boolean> {
+export async function sendMail({ to, subject, logAs, text, html, headers }: Mail): Promise<boolean> {
   const key = process.env.RESEND_API_KEY;
   const from = process.env.MAIL_FROM ?? "WAJIBU <no-reply@wajibu.uk>";
   if (!key) {
@@ -60,7 +60,7 @@ ${text}`);
     console.error("[mail] delivery failed", result.status ?? "no response");
     try {
       const { db } = await import("./db");
-      await db.auditLog.create({ data: { actorId: null, action: "mail.failed", detail: `"${subject}" (${result.status ?? "no response"})` } });
+      await db.auditLog.create({ data: { actorId: null, action: "mail.failed", detail: `"${logAs ?? subject}" (${result.status ?? "no response"})` } });
     } catch {
       /* logging must never break the caller */
     }
