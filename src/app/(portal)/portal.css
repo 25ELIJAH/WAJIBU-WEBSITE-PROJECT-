@@ -696,6 +696,10 @@ details.pt-card[open] { border-color: var(--line-strong); }
 .otp-card { position: relative; isolation: isolate; overflow: hidden; border-radius: 28px; padding: 26px 22px 22px; text-align: center; color: #f2f2f3; background: linear-gradient(180deg, #1d1d20, #121214); border: 1px solid rgba(255, 255, 255, .06); box-shadow: 0 40px 80px -40px #000, inset 0 1px 0 rgba(255, 255, 255, .05); }
 .otp-card::after { content: ""; position: absolute; inset: 0; z-index: -1; pointer-events: none; background: radial-gradient(75% 48% at 50% 66%, rgba(38, 190, 110, .26), transparent 70%); opacity: 0; transition: opacity .8s .6s; }
 .otp-card:has(.otp-code[data-phase="passed"])::after { opacity: 1; }
+.otp-film { position: fixed; inset: 0; z-index: -1; background: #070708 url(/images/london.jpg) center / cover no-repeat; }
+.otp-film video { display: block; width: 100%; height: 100%; object-fit: cover; }
+.otp-film::after { content: ""; position: absolute; inset: 0; background: rgba(4, 10, 8, .5); }
+.otp-logo { display: block; width: 52px; height: 52px; margin: 0 auto 10px; border-radius: 50%; object-fit: cover; object-position: center 18%; border: 1.5px solid #D4A017; box-shadow: 0 8px 20px -8px #000; }
 .otp-sphere { position: relative; width: 196px; height: 196px; margin: -6px auto 2px; }
 .otp-sphere canvas { display: block; width: 100%; height: 100%; }
 .otp-sphere svg { position: absolute; left: 50%; top: 50%; width: 76px; height: 76px; transform: translate(-50%, -50%); fill: none; stroke: #6ebea5; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; opacity: 0; }
@@ -753,4 +757,4 @@ details.pt-card[open] { border-color: var(--line-strong); }
 .otp-plain label { font-size: 12px; color: #8d8d94; }
 .otp-plain input { padding: 13px; border-radius: 13px; border: 1px solid rgba(255, 255, 255, .12); background: #19191c; color: #f5f5f6; text-align: center; font-size: 18px; }
 .otp-plain button { padding: 12px; border-radius: 999px; border: 0; background: #f2f2f3; color: #121214; font-weight: 600; cursor: pointer; }
-@media (max-height: 700px) { .otp-sphere { width: 156px; height: 156px; } .otp-card { padding-top: 18px; padding-bottom: 14px; } .otp-card .otp-sub { margin-bottom: 14px; } }
+@media (max-height: 700px) { .otp-logo { width: 42px; height: 42px; margin-bottom: 6px; } .otp-sphere { width: 146px; height: 146px; } .otp-card { padding-top: 18px; padding-bottom: 14px; } .otp-card .otp-sub { margin-bottom: 14px; } }

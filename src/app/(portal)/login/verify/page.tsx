@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { redirect } from "next/navigation";
 import CodeForm from "./CodeForm";
+import FilmBackground from "./FilmBackground";
 import { readPendingSignIn } from "@/lib/portal/session";
 import { cookies } from "next/headers";
 import { codeMode, maskEmail } from "@/lib/portal/otp";
@@ -26,7 +27,10 @@ export default async function VerifyPage({ searchParams }: { searchParams: Promi
 
   return (
     <main className="pt-auth otp" id="main">
+      <FilmBackground />
       <div className="otp-card">
+        {/* eslint-disable-next-line @next/next/no-img-element */}
+        <img className="otp-logo" src="/images/wajibu_logo.jpeg" alt="WAJIBU" width={52} height={52} />
         <CodeForm action={verifySignInCode} errors={ERRORS} sentTo={maskEmail(pending.user.email)}>
           {sent && !error && <div className="otp-note" role="status">A new code is on its way.</div>}
           {error && <div className="otp-note bad" role="alert">{ERRORS[error] ?? ERRORS.wrong}</div>}
