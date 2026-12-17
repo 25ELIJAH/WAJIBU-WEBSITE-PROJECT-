@@ -8,6 +8,7 @@ import { checkCode, sendCode } from "@/lib/portal/two-step";
 import { codeMode } from "@/lib/portal/otp";
 import { hashPassword, passwordProblem, verifyPassword } from "@/lib/portal/password";
 import { audit } from "@/lib/portal/notify";
+import { finishSignIn } from "@/lib/portal/finish-sign-in";
 import { sendMail } from "@/lib/portal/mail";
 import { siteOrigin } from "@/lib/portal/origin";
 import { RESET_TTL_MS, generateToken, hashToken, sessionCutoff } from "@/lib/portal/token";
@@ -81,16 +82,7 @@ export async function login(formData: FormData) {
     }
     redirect(sent === "limit" ? "/login/verify?error=limit" : "/login/verify");
   }
-  await finishSignIn(user, next);
-}
-
-async function finishSignIn(user: { id: string; role: string; mustChangePassword: boolean }, next?: string): Promise<never> {
-  await db.user.update({ where: { id: user.id }, data: { lastLoginAt: new Date() } });
-  await createSession(user.id);
-  await audit(user.id, "login.ok");
-
-  if (user.mustChangePassword) redirect("/portal/account?first=1");
-  redirect(safeNext(next) ?? (user.role === "ADMIN" ? "/admin" : "/portal"));
+  redirect(await finishSignIn(user, next));
 }
 
 /** Second step of signing in: the six digit code WAJIBU emailed. */
@@ -100,7 +92,7 @@ export async function verifySignInCode(formData: FormData) {
   const result = await checkCode(pending.user, "signin", String(formData.get("code") ?? ""));
   if (result !== "ok") redirect(`/login/verify?error=${result}`);
   await clearPendingSignIn();
-  await finishSignIn(pending.user, pending.next);
+  redirect(await finishSignIn(pending.user, pending.next));
 }
 
 /** Sends a new code to the address on the account, while the password step is still open. */

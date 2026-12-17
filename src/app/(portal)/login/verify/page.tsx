@@ -2,6 +2,7 @@ import Link from "next/link";
 import { redirect } from "next/navigation";
 import AuthSide from "../../AuthSide";
 import AuthBrand from "../../AuthBrand";
+import CodeForm from "./CodeForm";
 import { readPendingSignIn } from "@/lib/portal/session";
 import { cookies } from "next/headers";
 import { codeMode, maskEmail } from "@/lib/portal/otp";
@@ -36,13 +37,7 @@ export default async function VerifyPage({ searchParams }: { searchParams: Promi
         {sent && !error && <div className="pt-msg ok" role="status">A new code is on its way.</div>}
         {error && <div className="pt-msg err" role="alert">{ERRORS[error] ?? ERRORS.wrong}</div>}
         {localCode && <div className="pt-otp-local">Email is not set up on this computer, so your code is shown here:<b>{localCode}</b></div>}
-        <form action={verifySignInCode} className="pt-card pt-form">
-          <div className="pt-field">
-            <label htmlFor="code">Code</label>
-            <input id="code" name="code" inputMode="numeric" autoComplete="one-time-code" maxLength={12} required autoFocus />
-          </div>
-          <button type="submit" className="pt-btn">Continue</button>
-        </form>
+        <CodeForm action={verifySignInCode} errors={ERRORS} />
         <form action={resendSignInCode} style={{ marginTop: 16 }}>
           <button type="submit" className="pt-btn small ghost">Send a new code</button>
         </form>
