@@ -18,9 +18,9 @@ export default function ContactPage() {
       <section id="enquiry" className="s">
         <div className="wrap split">
           <div className="dir">
-            <figure className="dir-card">
+            <figure className="dir-card" tabIndex={0}>
               <span className="dir-photo">
-                <Image src="/images/director.jpg" alt="Samuel Orie, Founder and CEO of WAJIBU" fill priority sizes="(max-width: 900px) 100vw, 42vw" />
+                <Image src="/images/director.jpg" alt="Samuel Orie, Founder and CEO of WAJIBU" fill priority sizes="384px" />
               </span>
               <figcaption>
                 <blockquote>Every engagement starts with an honest conversation. Tell us where you stand and we will show you what to do next.</blockquote>
