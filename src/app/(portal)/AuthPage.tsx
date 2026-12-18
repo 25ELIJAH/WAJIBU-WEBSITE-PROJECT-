@@ -69,13 +69,15 @@ export default function AuthPage({ initial, login: l = {}, request: r = {} }: Au
             <input id="rq-country" name="country" required maxLength={80} />
           </div>
         </div>
-        <div className="pt-field">
-          <label htmlFor="rq-org">Organisation name</label>
-          <input id="rq-org" name="orgName" required maxLength={160} />
-        </div>
-        <div className="pt-field">
-          <label htmlFor="rq-reg">Registered charity or company number</label>
-          <input id="rq-reg" name="registeredNumber" maxLength={60} />
+        <div className="pt-row2">
+          <div className="pt-field">
+            <label htmlFor="rq-org">Organisation name</label>
+            <input id="rq-org" name="orgName" required maxLength={160} />
+          </div>
+          <div className="pt-field">
+            <label htmlFor="rq-reg">Registered number</label>
+            <input id="rq-reg" name="registeredNumber" maxLength={60} />
+          </div>
         </div>
         <div className="pt-row2">
           <div className="pt-field">
@@ -93,7 +95,7 @@ export default function AuthPage({ initial, login: l = {}, request: r = {} }: Au
         </div>
         <div className="pt-field">
           <label htmlFor="rq-msg">Anything else we should know?</label>
-          <textarea id="rq-msg" name="message" maxLength={2000} rows={2} />
+          <textarea id="rq-msg" name="message" maxLength={2000} rows={1} />
         </div>
         {/* honeypot */}
         <div aria-hidden="true" style={{ position: "absolute", left: "-9999px" }}>
