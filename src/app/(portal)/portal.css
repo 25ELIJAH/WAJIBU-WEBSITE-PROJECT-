@@ -816,3 +816,18 @@ details.pt-card[open] { border-color: var(--line-strong); }
   @keyframes pt-tab-in { from { opacity: 0; translate: 16px 0; } }
 }
 @media (max-width: 420px) { .pt-row2 { grid-template-columns: 1fr; } }
+
+/* admin menu: taller, roomier rows, clear frosted glass over the London photo */
+@media screen and (min-width: 1001px) {
+  .pt-admin .pt-side { top: 70px; height: calc(100vh - 96px); padding: 18px 10px 18px 12px; overflow-y: auto; scrollbar-width: thin; scrollbar-color: rgba(255, 255, 255, .45) transparent;
+    background: linear-gradient(165deg, rgba(255, 255, 255, .24), rgba(255, 255, 255, .07) 52%, rgba(255, 255, 255, .14)), rgba(7, 43, 30, .34);
+    border: 1px solid rgba(255, 255, 255, .5);
+    -webkit-backdrop-filter: blur(22px) saturate(1.5); backdrop-filter: blur(22px) saturate(1.5);
+    box-shadow: 0 24px 48px -26px rgba(7, 43, 30, .55), inset 0 1px 0 rgba(255, 255, 255, .55), inset 0 -1px 0 rgba(255, 255, 255, .12); }
+  .pt-admin .pt-side-list { gap: 12px; }
+  .pt-admin .pt-side-group + .pt-side-group { border-top-color: rgba(255, 255, 255, .22); padding-top: clamp(10px, 1.8vh, 18px); }
+  .pt-admin .pt-side-title { color: #fff; opacity: .9; margin-bottom: 8px; text-shadow: 0 1px 8px rgba(4, 28, 19, .6); }
+  .pt-admin .pt-side a { min-height: 34px; padding: clamp(5px, calc(1.3vh - 3px), 11px) 12px; font-size: 14.5px; color: #fff; text-shadow: 0 1px 8px rgba(4, 28, 19, .6); }
+  .pt-admin .pt-side a:hover { background: rgba(255, 255, 255, .2); box-shadow: inset 0 0 0 1px rgba(255, 255, 255, .3); }
+  .pt-admin .pt-side a[aria-current="page"] { text-shadow: none; }
+}
