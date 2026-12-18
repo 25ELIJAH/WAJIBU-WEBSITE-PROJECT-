@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import Image from "next/image";
 import ContactForms from "@/components/site/ContactForms";
 import PageHead from "@/components/site/PageHead";
 import { ADDRESS, EMAIL, HOURS, MAIL_HREF, PHONE, PHONE_HREF } from "@/components/site/contact-details";
@@ -16,10 +17,18 @@ export default function ContactPage() {
 
       <section id="enquiry" className="s">
         <div className="wrap split">
-          <div>
-            <h2>Samuel Orie</h2>
-            <p className="note">Founder and CEO</p>
-            <ul className="list">
+          <div className="dir">
+            <figure className="dir-card">
+              <span className="dir-photo">
+                <Image src="/images/director.jpg" alt="Samuel Orie, Founder and CEO of WAJIBU" fill priority sizes="(max-width: 900px) 100vw, 42vw" />
+              </span>
+              <figcaption>
+                <blockquote>Every engagement starts with an honest conversation. Tell us where you stand and we will show you what to do next.</blockquote>
+                <strong>Samuel Orie</strong>
+                <span>Founder and CEO</span>
+              </figcaption>
+            </figure>
+            <ul className="dir-list">
               <li>{ADDRESS}</li>
               <li>
                 <a href={MAIL_HREF} target="_blank" rel="noopener noreferrer">

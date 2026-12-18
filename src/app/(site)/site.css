@@ -31,21 +31,21 @@ html { scroll-behavior: smooth; scroll-padding-top: 7rem; }
 /* Header and menu */
 .brand { display: inline-flex; align-items: center; gap: .8rem; text-decoration: none; font: 1.35rem var(--serif); letter-spacing: .18em; }
 .brand img { width: 2.75rem; height: 2.75rem; border-radius: 50%; object-fit: cover; object-position: center 18%; border: 1px solid rgba(229, 196, 106, .6); }
-.hd { position: fixed; inset: 0 0 auto; z-index: 60; color: #fff; padding: .8rem clamp(.8rem, 4vw, 5rem) 0; }
-.hd-bar { display: flex; align-items: center; gap: 1rem; max-width: 108rem; margin-inline: auto; padding: .3rem .7rem .3rem .3rem; position: relative; z-index: 2; border-radius: 3rem; }
+.hd { position: fixed; inset: 0 0 auto; z-index: 60; color: #fff; padding: .6rem clamp(.8rem, 4vw, 5rem) 0; }
+.hd-bar { display: flex; align-items: center; gap: 1rem; max-width: 108rem; margin-inline: auto; padding: .22rem .6rem .22rem .25rem; position: relative; z-index: 2; border-radius: 3rem; }
 /* The glass sits on its own layer, so the section lists below can blur the page too. */
 .hd-bar::before, .nav-drop::before { content: ""; position: absolute; inset: 0; z-index: -1; border-radius: inherit; -webkit-backdrop-filter: blur(18px) saturate(160%); backdrop-filter: blur(18px) saturate(160%); }
 .hd-bar::before { background: linear-gradient(100deg, rgba(255, 255, 255, .13), rgba(255, 255, 255, .06) 45%, rgba(212, 160, 23, .12)), rgba(7, 43, 30, .28); border: 1px solid rgba(255, 255, 255, .22); box-shadow: 0 18px 40px -24px rgba(0, 0, 0, .7), inset 0 1px 0 rgba(255, 255, 255, .14); transition: background .35s, border-color .35s; }
 .hd-solid .hd-bar::before { background: linear-gradient(100deg, rgba(255, 255, 255, .08), transparent 45%, rgba(212, 160, 23, .12)), rgba(7, 43, 30, .82); border-color: rgba(229, 196, 106, .3); }
-.hd .brand img { width: 4rem; height: 4rem; border: 2px solid var(--gold-soft); box-shadow: 0 0 18px -2px rgba(229, 196, 106, .55); }
+.hd .brand img { width: 2.9rem; height: 2.9rem; border: 1.5px solid var(--gold-soft); box-shadow: 0 0 14px -2px rgba(229, 196, 106, .5); }
 .brand-name { display: flex; flex-direction: column; font-weight: 600; line-height: 1.1; }
-.hd .brand-name { font-size: 1.55rem; }
-.brand-name small { display: none; margin-top: .3rem; font: 600 .58rem var(--sans); letter-spacing: .24em; text-transform: uppercase; color: var(--gold-soft); white-space: nowrap; }
+.hd .brand-name { font-size: 1.2rem; }
+.brand-name small { display: none; margin-top: .2rem; font: 600 .5rem var(--sans); letter-spacing: .22em; text-transform: uppercase; color: var(--gold-soft); white-space: nowrap; }
 @media (min-width: 1280px) { .hd .brand-name small { display: block; } }
 .nav { margin-inline: auto; }
 .nav ul { display: flex; gap: clamp(0rem, 1vw, 1rem); margin: 0; padding: 0; list-style: none; }
 .nav li { position: relative; }
-.nav-page { display: block; padding: 1.1rem clamp(.45rem, .8vw, .9rem); font-size: .82rem; font-weight: 600; letter-spacing: .12em; text-transform: uppercase; text-decoration: none; white-space: nowrap; transition: color .25s; }
+.nav-page { display: block; padding: .8rem clamp(.4rem, .7vw, .8rem); font-size: .74rem; font-weight: 600; letter-spacing: .12em; text-transform: uppercase; text-decoration: none; white-space: nowrap; transition: color .25s; }
 .nav-page:hover, .nav-page:focus-visible, .site .nav-page.lit { color: var(--gold-soft); }
 .nav-drop { position: absolute; top: 100%; left: 50%; translate: -50% .8rem; min-width: 14rem; padding: .5rem; display: flex; flex-direction: column; opacity: 0; visibility: hidden; transition: opacity .25s, translate .35s cubic-bezier(.16, 1, .3, 1), visibility .25s; }
 .nav-drop { border-radius: 1rem; }
@@ -55,7 +55,7 @@ html { scroll-behavior: smooth; scroll-padding-top: 7rem; }
 .nav-drop a { padding: .6rem .8rem; font-size: .9rem; text-decoration: none; white-space: nowrap; border-left: 2px solid transparent; transition: background .2s, border-color .2s, padding .25s, color .2s; }
 .nav-drop a:hover, .nav-drop a:focus-visible { background: rgba(255, 255, 255, .1); border-color: var(--gold); padding-left: 1.15rem; color: var(--gold-soft) !important; }
 /* The way into the portal: solid gold, with a light that sweeps across it. */
-.hd-login { position: relative; overflow: hidden; display: inline-flex; align-items: center; font: 700 .74rem var(--sans); letter-spacing: .14em; text-transform: uppercase; text-decoration: none; white-space: nowrap; padding: .9rem 1.6rem; border-radius: 3rem; color: var(--deep) !important; background: linear-gradient(135deg, var(--gold-soft), var(--gold)); box-shadow: 0 10px 26px -14px rgba(212, 160, 23, .95), inset 0 0 0 1px rgba(255, 255, 255, .35); transition: box-shadow .3s, translate .25s, scale .15s; }
+.hd-login { position: relative; overflow: hidden; display: inline-flex; align-items: center; font: 700 .68rem var(--sans); letter-spacing: .12em; text-transform: uppercase; text-decoration: none; white-space: nowrap; padding: .62rem 1.2rem; border-radius: 3rem; color: var(--deep) !important; background: linear-gradient(135deg, var(--gold-soft), var(--gold)); box-shadow: 0 10px 26px -14px rgba(212, 160, 23, .95), inset 0 0 0 1px rgba(255, 255, 255, .35); transition: box-shadow .3s, translate .25s, scale .15s; }
 .hd-login::after { content: ""; position: absolute; inset: 0; background: linear-gradient(105deg, transparent 35%, rgba(255, 255, 255, .55) 50%, transparent 65%); translate: -110% 0; transition: translate .6s ease; }
 .hd-login:hover { translate: 0 -2px; box-shadow: 0 16px 32px -14px rgba(212, 160, 23, 1), inset 0 0 0 1px rgba(255, 255, 255, .55); }
 .hd-login:hover::after { translate: 110% 0; }
@@ -306,3 +306,17 @@ html { scroll-behavior: smooth; scroll-padding-top: 7rem; }
 .card.pic { position: relative; }
 .card.pic .more::after { content: ""; position: absolute; inset: 0; z-index: 1; }
 .card.pic:focus-within { border-color: var(--gold); }
+
+/* Contact: the director's own card, with his words, above the ways to reach WAJIBU. */
+.dir { display: grid; gap: 1.2rem; }
+.dir-card { margin: 0; overflow: hidden; border-radius: 1.2rem; background: var(--deep); color: #fff; box-shadow: 0 30px 60px -36px rgba(4, 28, 19, .8); }
+.dir-photo { position: relative; display: block; aspect-ratio: 4 / 3.7; }
+.dir-photo img { object-fit: cover; object-position: center 20%; }
+.dir-photo::after { content: ""; position: absolute; inset: auto 0 0; height: 55%; background: linear-gradient(180deg, transparent, var(--deep)); }
+.dir-card figcaption { position: relative; display: grid; gap: .25rem; padding: 0 1.6rem 1.7rem; margin-top: -3rem; z-index: 1; }
+.dir-card blockquote { margin: 0 0 1rem; padding-left: 1rem; border-left: 2px solid var(--gold); font: 400 1.2rem/1.5 var(--serif); }
+.dir-card strong { font: 400 1.35rem var(--serif); letter-spacing: .04em; }
+.dir-card figcaption > span { font: 600 .68rem var(--sans); letter-spacing: .2em; text-transform: uppercase; color: var(--gold-soft); }
+.dir-list { list-style: none; margin: 0; padding: 0; }
+.dir-list li { padding: .7rem 0; border-top: 1px solid var(--line); font-size: .95rem; }
+@media (min-width: 901px) { .dir { position: sticky; top: 7rem; } }
